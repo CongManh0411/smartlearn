@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Import Học liệu từ JSON{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small mb-0">
+        <li class="breadcrumb-item"><a href="/instructor">Không gian Giảng viên</a></li>
+        <li class="breadcrumb-item active">Công cụ Import Học liệu JSON</li>
+    </ol>
+</nav>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h3 class="fw-bold mb-0"><i class="bi bi-filetype-json text-primary"></i> Công cụ Import Nhanh Học liệu từ JSON</h3>
+        <p class="text-muted small mb-0">
+            Nhập đồng loạt Khóa học, Chủ đề, Cạnh tiên quyết DAG (có kiểm tra chu trình DFS), Bài giảng Markdown, Câu hỏi 4 dạng & Bài tập Code
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="/instructor/import/sample.json" class="btn btn-outline-dark btn-sm">
+            <i class="bi bi-download"></i> Tải file JSON mẫu (08 chủ đề)
+        </a>
+        <form action="/instructor/import/sample" method="post" class="d-inline">
+            <button type="submit" class="btn btn-success btn-sm fw-semibold">
+                <i class="bi bi-lightning-charge-fill"></i> Đồng bộ Bộ học liệu chuẩn (PY-BASIC → PY-OOP)
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h6 class="fw-bold mb-0"><i class="bi bi-cloud-arrow-up-fill text-primary"></i> Tải tệp `.json` hoặc Dán trực tiếp JSON</h6>
+            </div>
+            <div class="card-body">
+                <form action="/instructor/import" method="post" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Cách 1: Chọn tệp JSON từ máy tính (UTF-8)</label>
+                        <input type="file" name="json_file" accept=".json,application/json" class="form-control form-control-sm">
+                        <div class="form-text">Nếu bạn chọn tệp, hệ thống sẽ ưu tiên đọc dữ liệu từ tệp tải lên.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Cách 2: Hoặc dán trực tiếp nội dung JSON học liệu</label>
+                        <textarea name="json_text" rows="15"
+                                  class="form-control md-editor-textarea"
+                                  placeholder='{"code": "PY-NEW", "title": "...", "topics": [...]}'></textarea>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <a href="/instructor" class="btn btn-outline-secondary btn-sm">Quay lại</a>
+                        <button type="submit" class="btn btn-primary fw-semibold">
+                            <i class="bi bi-check2-circle"></i> Kiểm tra DAG & Nhập Học liệu
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h6 class="fw-bold mb-0"><i class="bi bi-code-square"></i> Cấu trúc JSON Chuẩn được hỗ trợ</h6>
+            </div>
+            <div class="card-body">
+                <ul class="small text-muted ps-3 mb-3">
+                    <li>Hỗ trợ nhập <strong>1 khóa học</strong> (<code>{"code", "title", "topics"}</code>) hoặc <strong>gói nhiều khóa học</strong> (<code>{"courses": [...]}</code>).</li>
+                    <li><strong>Tiên quyết nội bộ &amp; liên môn:</strong> Dùng mã chủ đề <code>"T1"</code> trong cùng khóa hoặc <code>"PY-BASIC:T4"</code> cho tiên quyết liên khóa học.</li>
+                    <li><strong>An toàn giao dịch (Atomic):</strong> Nếu JSON sai cú pháp hoặc tạo chu trình trên đồ thị DAG, toàn bộ lượt import sẽ tự động <em>rollback</em> sạch sẽ.</li>
+                    <li><strong>Chống trùng lặp (Idempotent Upsert):</strong> Khi import lại cùng mã khóa/chủ đề, hệ thống tự cập nhật nội dung mới thay vì tạo bản ghi trùng.</li>
+                </ul>
+                <pre class="bg-dark text-light p-3 rounded small mb-0" style="max-height: 340px; overflow: auto;"><code>{{ sample_json_str }}</code></pre>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

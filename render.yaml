@@ -1,0 +1,47 @@
+# Blueprint deploy miễn phí lên Render (Web Service Free + TiDB Cloud / Aiven MySQL Free)
+services:
+  - type: web
+    name: smartlearn-web
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /health
+    envVars:
+      - key: DEBUG
+        value: "false"
+      - key: SHOW_DEMO_ACCOUNTS
+        value: "false"
+      - key: WEB_CONCURRENCY
+        value: "1"
+      - key: AUTO_INIT_DB
+        value: "true"
+      - key: AUTO_SEED_DEMO_USERS
+        value: "false"
+      - key: AUTO_BOOTSTRAP_ROADMAP
+        value: "true"
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: MYSQL_SSL
+        value: "true"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: MYSQL_HOST
+        sync: false
+      - key: MYSQL_PORT
+        value: "4000"
+      - key: MYSQL_USER
+        sync: false
+      - key: MYSQL_PASSWORD
+        sync: false
+      - key: MYSQL_DATABASE
+        value: "smartlearn"
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: TRUSTED_ORIGINS
+        sync: false
+      - key: BOOTSTRAP_ADMIN_USERNAME
+        value: "admin_sl"
+      - key: BOOTSTRAP_ADMIN_EMAIL
+        sync: false
+      - key: BOOTSTRAP_ADMIN_PASSWORD
+        sync: false

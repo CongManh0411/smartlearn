@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="SmartLearn — Nền tảng học lập trình Python, Khoa học dữ liệu & AI miễn phí với lộ trình cá nhân hóa và thực hành viết code trực tiếp trên trình duyệt.">
+    <meta property="og:title" content="SmartLearn — Học Lập Trình Python & AI Miễn Phí">
+    <meta property="og:description" content="Học Python từ cơ bản đến Machine Learning miễn phí 100%, chấm code trực tiếp trên trình duyệt, chẩn đoán lỗ hổng kiến thức và ôn tập thông minh.">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="vi_VN">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <title>{% block title %}SmartLearn{% endblock %} – Nền tảng Học Lập trình Miễn phí</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="/static/css/style.css" rel="stylesheet">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="/">
+            <i class="bi bi-code-square text-info"></i>
+            <span>SmartLearn</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link" href="/">Trang chủ</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/app">Vào ứng dụng học</a>
+                </li>
+                {% if user and enable_legacy_routes | default(true) %}
+                    {% if user.role == 'admin' %}
+                    <li class="nav-item"><a class="nav-link" href="/admin">Quản trị (Admin)</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/instructor">Giảng viên</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/student">Học viên</a></li>
+                    {% elif user.role == 'instructor' %}
+                    <li class="nav-item"><a class="nav-link" href="/instructor">Không gian Giảng viên</a></li>
+                    {% else %}
+                    <li class="nav-item"><a class="nav-link" href="/student">Lộ trình Học tập</a></li>
+                    {% endif %}
+                {% endif %}
+            </ul>
+            <div class="d-flex align-items-center gap-2">
+                {% if user %}
+                <span class="badge role-badge-{{ user.role }} text-uppercase">{{ user.role }}</span>
+                <span class="text-light small me-2">{{ user.full_name }}</span>
+                <a href="/app" class="btn btn-info btn-sm fw-semibold">Vào học</a>
+                {% else %}
+                <a href="/app/login" class="btn btn-outline-light btn-sm">Đăng nhập</a>
+                <a href="/app/register" class="btn btn-info btn-sm fw-semibold">Học miễn phí</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</nav>
+
+<main class="container py-4">
+    {% if flashes %}
+        {% for msg in flashes %}
+        <div class="alert alert-{{ msg.category }} alert-dismissible fade show" role="alert">
+            {{ msg.text }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="bg-white border-top py-3 mt-5">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2 text-muted small">
+        <span>&copy; SmartLearn &bull; Nền tảng học lập trình Python &amp; AI miễn phí cho cộng đồng</span>
+        <div class="d-flex gap-3">
+            <a href="/app/terms" class="text-muted text-decoration-none">Điều khoản sử dụng</a>
+            <a href="/app/privacy" class="text-muted text-decoration-none">Chính sách bảo mật</a>
+        </div>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/static/js/markdown_render.js"></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

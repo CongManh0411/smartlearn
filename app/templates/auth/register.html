@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Đăng ký Sinh viên{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-3">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h4 class="fw-bold mb-1 text-center">Tạo tài khoản Sinh viên</h4>
+                <p class="text-muted small text-center mb-4">Tài khoản tự đăng ký mặc định mang vai trò Sinh viên (Student)</p>
+
+                <form action="/auth/register" method="post">
+                    <div class="mb-3">
+                        <label for="full_name" class="form-label fw-semibold">Họ và tên</label>
+                        <input type="text" class="form-control" id="full_name" name="full_name" required placeholder="Nguyễn Văn A">
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="username" class="form-label fw-semibold">Tên đăng nhập</label>
+                            <input type="text" class="form-control" id="username" name="username" required minlength="3" placeholder="nguyenvana">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="email" class="form-label fw-semibold">Email</label>
+                            <input type="email" class="form-control" id="email" name="email" required placeholder="a@sv.edu.vn">
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label for="password" class="form-label fw-semibold">Mật khẩu</label>
+                            <input type="password" class="form-control" id="password" name="password" required minlength="6">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="confirm_password" class="form-label fw-semibold">Xác nhận mật khẩu</label>
+                            <input type="password" class="form-control" id="confirm_password" name="confirm_password" required minlength="6">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 fw-semibold">
+                        <i class="bi bi-person-plus"></i> Đăng ký tài khoản
+                    </button>
+                </form>
+
+                <hr class="my-4">
+                <p class="text-center small mb-0">
+                    Đã có tài khoản? <a href="/auth/login" class="fw-semibold">Đăng nhập</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

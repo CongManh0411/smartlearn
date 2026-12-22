@@ -1,0 +1,283 @@
+{% extends "base.html" %}
+{% block title %}Quản lý DAG & Chủ đề – {{ course.code }}{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small mb-0">
+        <li class="breadcrumb-item"><a href="/instructor">Không gian Giảng viên</a></li>
+        <li class="breadcrumb-item active">{{ course.code }} – {{ course.title }}</li>
+    </ol>
+</nav>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-primary fs-6">{{ course.code }}</span>
+            <h3 class="fw-bold mb-0">{{ course.title }}</h3>
+            {% if course.is_published %}
+            <span class="badge bg-success">Đã xuất bản</span>
+            {% else %}
+            <span class="badge bg-secondary">Bản nháp</span>
+            {% endif %}
+        </div>
+        {% if course.description %}
+        <p class="text-muted small mb-0 mt-1">{{ course.description }}</p>
+        {% endif %}
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="/instructor/courses/{{ course.id }}/analytics" class="btn btn-success btn-sm fw-semibold">
+            <i class="bi bi-bar-chart-line-fill"></i> Chẩn đoán Lớp học (Chart.js)
+        </a>
+        <a href="/courses/{{ course.id }}" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-eye"></i> Xem giao diện Sinh viên
+        </a>
+        <a href="/instructor/courses/{{ course.id }}/export.json" class="btn btn-outline-dark btn-sm">
+            <i class="bi bi-filetype-json"></i> Export JSON
+        </a>
+        <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#editCourseBox">
+            <i class="bi bi-pencil-square"></i> Sửa / Xóa khóa học
+        </button>
+    </div>
+</div>
+
+<div class="collapse mb-4" id="editCourseBox">
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-2 fw-bold small">Cập nhật thông tin khóa học</div>
+        <div class="card-body">
+            <form action="/instructor/courses/{{ course.id }}/update" method="post" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Mã khóa học</label>
+                    <input type="text" name="code" class="form-control form-control-sm text-uppercase" value="{{ course.code }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Tên khóa học</label>
+                    <input type="text" name="title" class="form-control form-control-sm" value="{{ course.title }}" required>
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
+                    <div class="form-check mb-1">
+                        <input class="form-check-input" type="checkbox" name="is_published" value="1" id="editCoursePub"
+                               {% if course.is_published %}checked{% endif %}>
+                        <label class="form-check-label small" for="editCoursePub">Xuất bản khóa học</label>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <label class="form-label small fw-semibold">Mô tả</label>
+                    <textarea name="description" class="form-control form-control-sm" rows="2">{{ course.description or '' }}</textarea>
+                </div>
+                <div class="col-12 d-flex justify-content-between">
+                    <button type="submit" class="btn btn-primary btn-sm fw-semibold">
+                        <i class="bi bi-save"></i> Lưu thay đổi
+                    </button>
+                </div>
+            </form>
+            <hr class="my-3">
+            <form action="/instructor/courses/{{ course.id }}/delete" method="post"
+                  onsubmit="return confirm('Xác nhận xóa vĩnh viễn khóa học {{ course.code }} cùng toàn bộ chủ đề và bài giảng?');">
+                <button type="submit" class="btn btn-outline-danger btn-sm">
+                    <i class="bi bi-trash"></i> Xóa khóa học này
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% if mermaid_dag %}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h6 class="fw-bold mb-0"><i class="bi bi-diagram-3-fill text-primary"></i> Sơ đồ Đồ thị Chủ đề Tiên quyết (DAG Không chu trình)</h6>
+        <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">DFS Cycle-Checked</span>
+    </div>
+    <div class="card-body bg-white overflow-auto text-center">
+        <pre class="mermaid mb-0">{{ mermaid_dag }}</pre>
+    </div>
+</div>
+{% endif %}
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h6 class="fw-bold mb-0"><i class="bi bi-list-ol"></i> Danh sách Chủ đề theo Thứ tự Topo ({{ topic_rows|length }})</h6>
+                <span class="small text-muted">Chỉ số chặn B(u) = |Desc(u)| / (|V| - 1)</span>
+            </div>
+            {% if topic_rows %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Topo</th>
+                            <th>Chủ đề</th>
+                            <th>Tiên quyết trực tiếp Pred(t)</th>
+                            <th class="text-center">B(u)</th>
+                            <th class="text-center">3 Trụ cột Học liệu</th>
+                            <th class="text-end">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in topic_rows %}
+                        {% set t = row.topic %}
+                        <tr>
+                            <td><span class="badge bg-light text-dark border">#{{ row.topo_rank }}</span></td>
+                            <td>
+                                <div class="fw-bold">
+                                    <span class="text-primary">{{ t.code }}</span> – {{ t.title }}
+                                </div>
+                                {% if t.description %}
+                                <div class="text-muted" style="max-width: 280px;">{{ t.description }}</div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if row.prerequisites %}
+                                <div class="d-flex flex-wrap gap-1">
+                                    {% for p in row.prerequisites %}
+                                    <form action="/instructor/courses/{{ course.id }}/prerequisites/{{ p.edge_id }}/delete"
+                                          method="post" class="d-inline">
+                                        <span class="badge {% if p.is_external %}bg-warning-subtle text-warning-emphasis border border-warning-subtle{% else %}bg-primary-subtle text-primary border border-primary-subtle{% endif %} d-inline-flex align-items-center gap-1">
+                                            {{ p.label }}
+                                            <button type="submit" class="btn btn-link p-0 text-danger text-decoration-none"
+                                                    style="font-size: 0.75rem; line-height: 1;" title="Gỡ cạnh tiên quyết">&times;</button>
+                                        </span>
+                                    </form>
+                                    {% endfor %}
+                                </div>
+                                {% else %}
+                                <span class="text-muted fst-italic">Đỉnh gốc (Root)</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                <span class="badge bg-secondary-subtle text-dark">{{ "%.2f"|format(row.blocking_b) }}</span>
+                            </td>
+                            <td class="text-center">
+                                <div class="d-inline-flex flex-wrap justify-content-center gap-1">
+                                    <a href="/instructor/topics/{{ t.id }}" class="badge bg-info-subtle text-info-emphasis text-decoration-none border border-info-subtle">
+                                        {{ row.lesson_count }} bài đọc
+                                    </a>
+                                    <a href="/instructor/topics/{{ t.id }}#questions-section" class="badge bg-success-subtle text-success text-decoration-none border border-success-subtle">
+                                        {{ row.question_count }} câu quiz
+                                    </a>
+                                    <a href="/instructor/topics/{{ t.id }}#coding-section" class="badge bg-warning-subtle text-warning-emphasis text-decoration-none border border-warning-subtle">
+                                        {{ row.exercise_count }} bài code
+                                    </a>
+                                </div>
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    <a href="/instructor/topics/{{ t.id }}" class="btn btn-primary btn-sm" title="Quản lý Bài giảng, Trắc nghiệm & Bài tập Gõ Code">
+                                        <i class="bi bi-sliders"></i> Học liệu
+                                    </a>
+                                    <a href="/instructor/topics/{{ t.id }}/edit" class="btn btn-outline-secondary btn-sm" title="Sửa chủ đề">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form action="/instructor/topics/{{ t.id }}/delete" method="post" class="d-inline"
+                                          onsubmit="return confirm('Xóa chủ đề {{ t.code }} và các bài giảng bên trong?');">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm" title="Xóa chủ đề">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="card-body text-center py-4 text-muted small">
+                Khóa học chưa có chủ đề nào. Hãy thêm chủ đề đầu tiên ở cột bên phải.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3">
+                <h6 class="fw-bold mb-0"><i class="bi bi-node-plus-fill text-primary"></i> Thêm Chủ đề Mới</h6>
+            </div>
+            <div class="card-body">
+                <form action="/instructor/courses/{{ course.id }}/topics/create" method="post">
+                    <div class="row g-2 mb-2">
+                        <div class="col-5">
+                            <label class="form-label small fw-semibold">Mã chủ đề</label>
+                            <input type="text" name="code" class="form-control form-control-sm text-uppercase"
+                                   placeholder="VD: T5" required maxlength="32">
+                        </div>
+                        <div class="col-7">
+                            <label class="form-label small fw-semibold">Thứ tự hiển thị</label>
+                            <input type="number" name="order_index" class="form-control form-control-sm"
+                                   value="{{ next_order_index }}" min="0">
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Tên chủ đề kiến thức</label>
+                        <input type="text" name="title" class="form-control form-control-sm"
+                               placeholder="VD: Xử lý Ngoại lệ try/except" required maxlength="160">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Mô tả ngắn</label>
+                        <textarea name="description" class="form-control form-control-sm" rows="2"></textarea>
+                    </div>
+                    {% if candidate_prereq_topics %}
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Chủ đề tiên quyết ban đầu (tùy chọn, giữ Ctrl để chọn nhiều)</label>
+                        <select name="prerequisite_ids" class="form-select form-select-sm" multiple size="4">
+                            {% for cand in candidate_prereq_topics %}
+                            <option value="{{ cand.id }}">{{ cand.display }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% endif %}
+                    <button type="submit" class="btn btn-primary btn-sm w-100 fw-semibold">
+                        <i class="bi bi-plus-circle"></i> Thêm chủ đề vào khóa học
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        {% if ordered_topics %}
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h6 class="fw-bold mb-0"><i class="bi bi-arrow-left-right text-success"></i> Khai báo Cạnh Tiên quyết (DAG)</h6>
+            </div>
+            <div class="card-body">
+                <p class="text-muted small mb-2">
+                    Hệ thống tự động chạy DFS kiểm tra chu trình (kể cả tiên quyết liên môn) trước khi lưu.
+                </p>
+                <form action="/instructor/courses/{{ course.id }}/prerequisites/add" method="post">
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Chủ đề phải nắm trước (Prerequisite u)</label>
+                        <select name="prerequisite_topic_id" class="form-select form-select-sm" required>
+                            {% for cand in candidate_prereq_topics %}
+                            <option value="{{ cand.id }}">{{ cand.display }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Chủ đề phụ thuộc đích (Target v)</label>
+                        <select name="topic_id" class="form-select form-select-sm" required>
+                            {% for t in ordered_topics %}
+                            <option value="{{ t.id }}">{{ t.code }} – {{ t.title }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-success btn-sm w-100 fw-semibold">
+                        <i class="bi bi-shield-check"></i> Kiểm tra DFS & Thêm cạnh u → v
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+{% if mermaid_dag %}
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+    if (window.mermaid) {
+        window.mermaid.initialize({ startOnLoad: true, securityLevel: "strict", theme: "default" });
+    }
+</script>
+{% endif %}
+{% endblock %}

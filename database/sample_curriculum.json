@@ -1,0 +1,2837 @@
+{
+  "courses": [
+    {
+      "code": "PY-BASIC",
+      "title": "Lập trình Python Cơ bản",
+      "description": "Nền tảng cốt lõi về biến, kiểu dữ liệu, cấu trúc điều khiển, tập hợp dữ liệu và hàm trong Python 3.",
+      "is_published": true,
+      "topics": [
+        {
+          "code": "T1",
+          "title": "Biến, Kiểu dữ liệu & Cấu trúc Rẽ nhánh",
+          "description": "Cách cấp phát biến động, ép kiểu an toàn, toán tử so sánh/logic và cấu trúc if-elif-else.",
+          "order_index": 1,
+          "prerequisites": [],
+          "lessons": [
+            {
+              "title": "Bài 1.1: Biến, Tham chiếu Đối tượng và Kiểu dữ liệu cơ bản",
+              "order_index": 1,
+              "estimated_minutes": 10,
+              "content_md": "# Biến và Kiểu dữ liệu cơ bản trong Python\n\nTrong Python, **biến không phải là hộp chứa giá trị cố định** như C/C++, mà là **nhãn tham chiếu (reference)** trỏ tới một đối tượng trong bộ nhớ.\n\n## 1. Bốn kiểu dữ liệu nguyên thủy thường gặp\n\n```python\nstudent_name: str = \"Nguyễn Minh\"   # Chuỗi ký tự (immutable)\nage: int = 20                        # Số nguyên độ chính xác tùy ý\ngpa: float = 3.65                    # Số thực dấu phẩy động\nis_passed: bool = gpa >= 2.0         # Kiểu logic True / False\n\nprint(f\"Sinh viên {student_name} ({age} tuổi) - GPA: {gpa} -> Đạt: {is_passed}\")\n```\n\n## 2. Phân biệt phép chia `/` và `//`\n- `/` luôn trả về số thực `float` (ví dụ `7 / 2 == 3.5`).\n- `//` là phép chia lấy phần nguyên làm tròn xuống (`7 // 2 == 3`, `-7 // 2 == -4`).\n- `%` là phép chia lấy số dư (`7 % 2 == 1`).\n\n> **Lưu ý lỗi thường gặp (Syntax & Concept Error):** Tên biến không được bắt đầu bằng chữ số và không trùng với từ khóa của Python (`class`, `def`, `return`, `if`)."
+            },
+            {
+              "title": "Bài 1.2: Cấu trúc Rẽ nhánh if / elif / else và Biểu thức Logic",
+              "order_index": 2,
+              "estimated_minutes": 12,
+              "content_md": "# Cấu trúc Rẽ nhánh `if - elif - else`\n\nPython sử dụng **thụt lề 4 khoảng trắng (indentation)** để phân tách khối lệnh thay cho cặp dấu `{}`.\n\n```python\ndef classify_score(score: float) -> str:\n    if score < 0 or score > 10:\n        return \"Điểm không hợp lệ\"\n    elif score >= 8.5:\n        return \"Giỏi\"\n    elif score >= 7.0:\n        return \"Khá\"\n    elif score >= 5.0:\n        return \"Trung bình\"\n    else:\n        return \"Yếu\"\n\nprint(classify_score(8.8))  # Kết quả: Giỏi\n```\n\n## Thứ tự kiểm tra điều kiện (Tránh Logic Error)\nCác nhánh `elif` được kiểm tra **tuần tự từ trên xuống dưới**. Ngay khi một nhánh thỏa mãn (`True`), các nhánh bên dưới sẽ được bỏ qua hoàn toàn.\n\n| Biểu thức | Ý nghĩa | Ví dụ |\n| :--- | :--- | :--- |\n| `a == b` | So sánh bằng giá trị | `5 == 5.0` (`True`) |\n| `0 <= x <= 10` | So sánh chuỗi liên tiếp trong Python | Gọn và rõ hơn `x >= 0 and x <= 10` |\n| `not`, `and`, `or` | Thứ tự ưu tiên: `not` > `and` > `or` | Dùng ngoặc `()` khi kết hợp phức tạp |"
+            }
+          ],
+          "questions": [
+            {
+              "question_type": "concept_mcq",
+              "skill_dimension": "theory",
+              "difficulty_weight": 1,
+              "prompt_md": "Kết quả của biểu thức `7 / 2` và `7 // 2` trong Python 3 lần lượt là gì?",
+              "code_snippet": "print(7 / 2, 7 // 2)",
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "3.5 và 3",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "B",
+                  "text": "3 và 3.5",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "C",
+                  "text": "3 và 3",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "D",
+                  "text": "TypeError do chia hai số nguyên",
+                  "distractor_error_type": "syntax"
+                }
+              ],
+              "correct_answer": "A",
+              "explanation_md": "Toán tử `/` trong Python 3 luôn thực hiện chia thực (`3.5`), trong khi `//` thực hiện chia lấy nguyên làm tròn xuống (`3`).",
+              "primary_error_type": "concept"
+            },
+            {
+              "question_type": "code_tracing",
+              "skill_dimension": "theory",
+              "difficulty_weight": 2,
+              "prompt_md": "Đoạn mã dưới đây in ra màn hình kết quả nào?",
+              "code_snippet": "x = 85\nif x >= 90:\n    label = 'A'\nelif x >= 80:\n    label = 'B'\nelif x >= 70:\n    label = 'C'\nelse:\n    label = 'D'\nprint(label)",
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "A",
+                  "distractor_error_type": "logic"
+                },
+                {
+                  "key": "B",
+                  "text": "B",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "C",
+                  "text": "B rồi C (chạy cả hai nhánh elif)",
+                  "distractor_error_type": "code_tracing"
+                },
+                {
+                  "key": "D",
+                  "text": "D",
+                  "distractor_error_type": "code_tracing"
+                }
+              ],
+              "correct_answer": "B",
+              "explanation_md": "Với `x = 85`, điều kiện `x >= 90` sai, sang nhánh `elif x >= 80` đúng nên gán `label = 'B'` và bỏ qua toàn bộ các nhánh phía sau.",
+              "primary_error_type": "code_tracing"
+            },
+            {
+              "question_type": "find_bug",
+              "skill_dimension": "code",
+              "difficulty_weight": 2,
+              "prompt_md": "Hàm `is_leap_score(score)` cần kiểm tra `score` có bằng đúng `10` hay không, nhưng đang bị lỗi. Dòng nào chứa lỗi và thuộc bản chất lỗi gì?",
+              "code_snippet": "def is_perfect(score):\n    if score = 10:\n        return True\n    return False",
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "Dòng 2: dùng phép gán `=` thay vì toán tử so sánh `==`",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "B",
+                  "text": "Dòng 4: thiếu từ khóa `else:` nên báo lỗi cú pháp",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "C",
+                  "text": "Dòng 1: thiếu khai báo kiểu dữ liệu cho tham số `score`",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "D",
+                  "text": "Không có dòng nào lỗi, hàm trả về `True` khi `score = 10`",
+                  "distractor_error_type": "syntax"
+                }
+              ],
+              "correct_answer": "A",
+              "explanation_md": "Trong Python, điều kiện `if` bắt buộc dùng `==` để so sánh bằng; viết `if score = 10:` sẽ gây `SyntaxError` ngay khi biên dịch.",
+              "primary_error_type": "syntax"
+            },
+            {
+              "question_type": "fill_in_code",
+              "skill_dimension": "code",
+              "difficulty_weight": 2,
+              "prompt_md": "Điền biểu thức điều kiện còn thiếu vào chỗ `___` để hàm trả về `'VALID'` khi `score` nằm trong đoạn từ `0` đến `10` (bao gồm cả hai đầu mút):",
+              "code_snippet": "def check_range(score: float) -> str:\n    if ___:\n        return 'VALID'\n    return 'INVALID'",
+              "options_json": null,
+              "correct_answer": "0 <= score <= 10 || score >= 0 and score <= 10 || 0.0 <= score <= 10.0",
+              "explanation_md": "Python hỗ trợ so sánh chuỗi liên tiếp `0 <= score <= 10` (tương đương `score >= 0 and score <= 10`) để kiểm tra cả hai biên.",
+              "primary_error_type": "logic"
+            },
+            {
+              "question_type": "concept_mcq",
+              "skill_dimension": "theory",
+              "difficulty_weight": 1,
+              "prompt_md": "Trong Python 3, tên biến nào sau đây là **HỢP LỆ** theo quy tắc đặt tên định danh?",
+              "code_snippet": null,
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "`student_score_1`",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "B",
+                  "text": "`1st_score`",
+                  "distractor_error_type": "syntax"
+                },
+                {
+                  "key": "C",
+                  "text": "`class`",
+                  "distractor_error_type": "syntax"
+                },
+                {
+                  "key": "D",
+                  "text": "`student-score`",
+                  "distractor_error_type": "syntax"
+                }
+              ],
+              "correct_answer": "A",
+              "explanation_md": "Tên biến chỉ chứa chữ cái, chữ số và dấu gạch dưới `_`, không bắt đầu bằng chữ số và không trùng từ khóa (`class`).",
+              "primary_error_type": "syntax"
+            },
+            {
+              "question_type": "concept_mcq",
+              "skill_dimension": "theory",
+              "difficulty_weight": 3,
+              "prompt_md": "Giá trị của biểu thức `bool('0')` và `int(float('7.9'))` trong Python lần lượt là gì?",
+              "code_snippet": "print(bool('0'), int(float('7.9')))",
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "`False` và `8`",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "B",
+                  "text": "`True` và `7`",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "C",
+                  "text": "`False` và `7`",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "D",
+                  "text": "`True` và `8`",
+                  "distractor_error_type": "logic"
+                }
+              ],
+              "correct_answer": "B",
+              "explanation_md": "Mọi chuỗi khác rỗng (kể cả `'0'`) đều có giá trị chân lý `True`; hàm `int()` cắt bỏ phần thập phân nên `int(7.9) == 7`.",
+              "primary_error_type": "concept"
+            },
+            {
+              "question_type": "code_tracing",
+              "skill_dimension": "theory",
+              "difficulty_weight": 3,
+              "prompt_md": "Đoạn mã sau in ra giá trị nào trên màn hình?",
+              "code_snippet": "a = 5\nb = 12\nif a > 3 and not (b < 10 or a == 5):\n    print('X')\nelif b % a == 2:\n    print('Y')\nelse:\n    print('Z')",
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "X",
+                  "distractor_error_type": "code_tracing"
+                },
+                {
+                  "key": "B",
+                  "text": "Y",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "C",
+                  "text": "Z",
+                  "distractor_error_type": "logic"
+                },
+                {
+                  "key": "D",
+                  "text": "X rồi Y",
+                  "distractor_error_type": "code_tracing"
+                }
+              ],
+              "correct_answer": "B",
+              "explanation_md": "Vì `a == 5` đúng nên `(b < 10 or a == 5)` là `True`, suy ra `not (...)` là `False`. Chuyển sang `elif`: `12 % 5 == 2` đúng nên in `'Y'`.",
+              "primary_error_type": "code_tracing"
+            },
+            {
+              "question_type": "find_bug",
+              "skill_dimension": "code",
+              "difficulty_weight": 3,
+              "prompt_md": "Hàm `ticket_price(age)` cần tính vé miễn phí cho trẻ `< 6` tuổi, nửa giá cho `< 18` tuổi, còn lại nguyên giá. Vì sao hàm luôn trả về `50000` cho trẻ 4 tuổi?",
+              "code_snippet": "def ticket_price(age):\n    if age < 18:\n        return 50000\n    elif age < 6:\n        return 0\n    return 100000",
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "Thứ tự nhánh sai: `age < 18` bao trùm `age < 6` nên nhánh `elif age < 6` không bao giờ chạy",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "B",
+                  "text": "Thiếu từ khóa `else:` trước dòng `return 100000`",
+                  "distractor_error_type": "syntax"
+                },
+                {
+                  "key": "C",
+                  "text": "Phải dùng toán tử `<=` thay cho `<` ở cả hai nhánh",
+                  "distractor_error_type": "logic"
+                },
+                {
+                  "key": "D",
+                  "text": "Python không cho phép nhiều lệnh `return` trong một hàm",
+                  "distractor_error_type": "concept"
+                }
+              ],
+              "correct_answer": "A",
+              "explanation_md": "Với `age = 4`, điều kiện `age < 18` đúng ngay ở nhánh đầu nên hàm trả về `50000` mà không kiểm tra `elif age < 6`. Cần đặt nhánh hẹp hơn `age < 6` lên trước.",
+              "primary_error_type": "logic"
+            },
+            {
+              "question_type": "fill_in_code",
+              "skill_dimension": "code",
+              "difficulty_weight": 1,
+              "prompt_md": "Điền biểu thức vào chỗ `___` để kiểm tra số nguyên `n` là **số chẵn và lớn hơn 0**:",
+              "code_snippet": "def is_positive_even(n: int) -> bool:\n    return ___",
+              "options_json": null,
+              "correct_answer": "n > 0 and n % 2 == 0 || n % 2 == 0 and n > 0",
+              "explanation_md": "Một số nguyên dương chẵn cần đồng thời thỏa mãn `n > 0` và `n % 2 == 0`.",
+              "primary_error_type": "application"
+            }
+          ],
+          "coding_exercises": [
+            {
+              "title": "Phân loại học lực theo thang điểm 10",
+              "problem_md": "Viết hàm `classify_grade(score)` nhận điểm số thực `score` và trả về `\"PASS\"` nếu `score >= 5.0`, ngược lại trả về `\"FAIL\"`.",
+              "starter_code": "def classify_grade(score: float) -> str:\n    # Viết mã của bạn tại đây\n    pass\n",
+              "solution_code": "def classify_grade(score: float) -> str:\n    return \"PASS\" if score >= 5.0 else \"FAIL\"\n",
+              "difficulty_weight": 1,
+              "hint_level_1": "Sử dụng câu lệnh điều kiện `if score >= 5.0:` để kiểm tra điểm đạt.",
+              "hint_level_2": "Chú ý trường hợp biên `score == 5.0` vẫn được tính là `\"PASS\"` (dùng `>=` thay vì `>`).",
+              "primary_error_type": "logic",
+              "time_limit_sec": 3,
+              "test_cases": [
+                {
+                  "input_data": "print(classify_grade(7.5))",
+                  "expected_output": "PASS",
+                  "is_hidden": false,
+                  "order_index": 1,
+                  "description": "Điểm trên trung bình"
+                },
+                {
+                  "input_data": "print(classify_grade(5.0))",
+                  "expected_output": "PASS",
+                  "is_hidden": false,
+                  "order_index": 2,
+                  "description": "Điểm biên 5.0"
+                },
+                {
+                  "input_data": "print(classify_grade(4.9))",
+                  "expected_output": "FAIL",
+                  "is_hidden": true,
+                  "order_index": 3,
+                  "description": "Điểm sát dưới biên"
+                }
+              ]
+            },
+            {
+              "title": "Tính tiền điện bậc thang rút gọn",
+              "problem_md": "Viết hàm `calc_electricity_bill(kwh: int) -> int` tính tiền điện theo 2 bậc:\n- 50 kWh đầu tiên: `1800` đ/kWh.\n- Phần vượt trên 50 kWh: `2500` đ/kWh.\n- Nếu `kwh <= 0` trả về `0`.",
+              "starter_code": "def calc_electricity_bill(kwh: int) -> int:\n    # Viết mã của bạn tại đây\n    pass\n",
+              "solution_code": "def calc_electricity_bill(kwh: int) -> int:\n    if kwh <= 0:\n        return 0\n    if kwh <= 50:\n        return kwh * 1800\n    return 50 * 1800 + (kwh - 50) * 2500\n",
+              "difficulty_weight": 2,
+              "hint_level_1": "Chia làm 3 nhánh rẽ: `kwh <= 0`, `kwh <= 50` và `kwh > 50`.",
+              "hint_level_2": "Với `kwh > 50`, phần vượt bậc 2 chỉ là `(kwh - 50)`, cộng thêm cố định `50 * 1800`.",
+              "primary_error_type": "logic",
+              "time_limit_sec": 3,
+              "test_cases": [
+                {
+                  "input_data": "print(calc_electricity_bill(30))",
+                  "expected_output": "54000",
+                  "is_hidden": false,
+                  "order_index": 1,
+                  "description": "Trong bậc 1 (30 kWh)"
+                },
+                {
+                  "input_data": "print(calc_electricity_bill(70))",
+                  "expected_output": "140000",
+                  "is_hidden": false,
+                  "order_index": 2,
+                  "description": "Vượt bậc 2 (70 kWh)"
+                },
+                {
+                  "input_data": "print(calc_electricity_bill(50))",
+                  "expected_output": "90000",
+                  "is_hidden": true,
+                  "order_index": 3,
+                  "description": "Đúng biên 50 kWh"
+                },
+                {
+                  "input_data": "print(calc_electricity_bill(-5))",
+                  "expected_output": "0",
+                  "is_hidden": true,
+                  "order_index": 4,
+                  "description": "Giá trị âm trả về 0"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "T2",
+          "title": "Vòng lặp for / while & Điều khiển luồng",
+          "description": "Duyệt dãy với range(), vòng lặp có điều kiện dừng while, cùng từ khóa break và continue.",
+          "order_index": 2,
+          "prerequisites": [
+            "T1"
+          ],
+          "lessons": [
+            {
+              "title": "Bài 2.1: Vòng lặp for và hàm sinh dãy range()",
+              "order_index": 1,
+              "estimated_minutes": 12,
+              "content_md": "# Vòng lặp `for` và hàm `range()`\n\nHàm `range(start, stop, step)` sinh dãy số nguyên từ `start` đến **`stop - 1`** (cận trên `stop` **không bao gồm**).\n\n```python\ntotal = 0\nfor i in range(1, 6):  # Duyệt qua 1, 2, 3, 4, 5\n    total += i\n\nprint(\"Tổng 1..5 =\", total)  # 15\n```\n\n## Lỗi lệch biên (Off-by-one Logic Error)\nKhi cần tính tổng từ `1` đến `n`, rất nhiều sinh viên viết nhầm `range(1, n)` khiến vòng lặp bỏ sót giá trị `n`. Cách viết đúng là `range(1, n + 1)`."
+            },
+            {
+              "title": "Bài 2.2: Vòng lặp while, break và continue",
+              "order_index": 2,
+              "estimated_minutes": 10,
+              "content_md": "# Vòng lặp `while` và Kiểm soát dừng\n\nDùng `while` khi chưa biết trước số lần lặp cố định, ví dụ tách từng chữ số của một số nguyên dương:\n\n```python\ndef sum_digits(n: int) -> int:\n    n = abs(n)\n    s = 0\n    while n > 0:\n        s += n % 10\n        n //= 10  # Bắt buộc cập nhật biến điều kiện để tránh lặp vô hạn!\n    return s\n\nprint(sum_digits(2026))  # 10\n```\n\n- `break`: Thoát ngay lập tức khỏi vòng lặp gần nhất.\n- `continue`: Bỏ qua phần còn lại của lần lặp hiện tại và chuyển sang bước kế tiếp."
+            }
+          ],
+          "questions": [
+            {
+              "question_type": "concept_mcq",
+              "skill_dimension": "theory",
+              "difficulty_weight": 1,
+              "prompt_md": "Lời gọi hàm `list(range(2, 9, 3))` sinh ra danh sách các số nguyên nào?",
+              "code_snippet": "print(list(range(2, 9, 3)))",
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "[2, 5, 8]",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "B",
+                  "text": "[2, 5, 8, 9]",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "C",
+                  "text": "[2, 3, 4, 5, 6, 7, 8]",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "D",
+                  "text": "[3, 6, 9]",
+                  "distractor_error_type": "logic"
+                }
+              ],
+              "correct_answer": "A",
+              "explanation_md": "`range(start=2, stop=9, step=3)` bắt đầu từ 2, cộng bước nhảy 3 được `2, 5, 8` và dừng trước cận trên `9`.",
+              "primary_error_type": "concept"
+            },
+            {
+              "question_type": "code_tracing",
+              "skill_dimension": "theory",
+              "difficulty_weight": 2,
+              "prompt_md": "Giá trị của `res` được in ra sau khi vòng lặp dưới đây kết thúc là bao nhiêu?",
+              "code_snippet": "res = 0\nfor k in range(1, 6):\n    if k % 2 == 0:\n        continue\n    res += k\nprint(res)",
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "15",
+                  "distractor_error_type": "code_tracing"
+                },
+                {
+                  "key": "B",
+                  "text": "9",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "C",
+                  "text": "6",
+                  "distractor_error_type": "logic"
+                },
+                {
+                  "key": "D",
+                  "text": "1",
+                  "distractor_error_type": "concept"
+                }
+              ],
+              "correct_answer": "B",
+              "explanation_md": "Từ khóa `continue` bỏ qua các số chẵn (`2, 4`), chỉ cộng các số lẻ `1 + 3 + 5 = 9`.",
+              "primary_error_type": "code_tracing"
+            },
+            {
+              "question_type": "find_bug",
+              "skill_dimension": "code",
+              "difficulty_weight": 2,
+              "prompt_md": "Hàm `sum_1_to_n(n)` cần tính tổng $1 + 2 + \\dots + n$, nhưng luôn trả về kết quả bị thiếu mất `n`. Nguyên nhân nằm ở đâu?",
+              "code_snippet": "def sum_1_to_n(n: int) -> int:\n    total = 0\n    for i in range(1, n):\n        total += i\n    return total",
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "Dòng 3: `range(1, n)` dừng ở `n - 1`, phải sửa thành `range(1, n + 1)`",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "B",
+                  "text": "Dòng 2: biến `total` phải khởi tạo bằng `1` thay vì `0`",
+                  "distractor_error_type": "logic"
+                },
+                {
+                  "key": "C",
+                  "text": "Dòng 5: lệnh `return total` phải thụt vào bên trong vòng `for`",
+                  "distractor_error_type": "logic"
+                },
+                {
+                  "key": "D",
+                  "text": "Dòng 4: toán tử `+=` không hợp lệ trong Python",
+                  "distractor_error_type": "syntax"
+                }
+              ],
+              "correct_answer": "A",
+              "explanation_md": "Đây là lỗi lệch biên kinh điển (*Off-by-one Logic Error*): cận trên của `range` không bao gồm nên cần `range(1, n + 1)`.",
+              "primary_error_type": "logic"
+            },
+            {
+              "question_type": "fill_in_code",
+              "skill_dimension": "code",
+              "difficulty_weight": 2,
+              "prompt_md": "Điền từ khóa điều khiển vòng lặp vào chỗ `___` để thoát ngay khỏi vòng lặp `for` khi gặp số âm đầu tiên:",
+              "code_snippet": "for x in nums:\n    if x < 0:\n        ___\n    total += x",
+              "options_json": null,
+              "correct_answer": "break",
+              "explanation_md": "Từ khóa `break` kết thúc ngay vòng lặp bao quanh gần nhất.",
+              "primary_error_type": "syntax"
+            },
+            {
+              "question_type": "concept_mcq",
+              "skill_dimension": "theory",
+              "difficulty_weight": 2,
+              "prompt_md": "Khi nào nhánh `else:` gắn với vòng lặp `for ... else:` trong Python được thực thi?",
+              "code_snippet": "for x in items:\n    if x == target:\n        break\nelse:\n    print('NOT FOUND')",
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "Khi vòng lặp kết thúc bình thường mà KHÔNG gặp lệnh `break`",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "B",
+                  "text": "Khi vòng lặp bị ngắt sớm bởi lệnh `break`",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "C",
+                  "text": "Luôn luôn chạy sau vòng lặp `for` bất kể có `break` hay không",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "D",
+                  "text": "Cú pháp sai vì `else:` chỉ đi kèm với `if`",
+                  "distractor_error_type": "syntax"
+                }
+              ],
+              "correct_answer": "A",
+              "explanation_md": "Trong Python, khối `else` của vòng lặp `for`/`while` chỉ chạy khi vòng lặp hoàn tất tự nhiên mà không thoát bằng `break`.",
+              "primary_error_type": "concept"
+            },
+            {
+              "question_type": "code_tracing",
+              "skill_dimension": "theory",
+              "difficulty_weight": 1,
+              "prompt_md": "Đoạn mã sau in ra giá trị bao nhiêu?",
+              "code_snippet": "count = 0\nfor i in range(1, 10, 2):\n    if i == 7:\n        break\n    count += 1\nprint(count)",
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "3",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "B",
+                  "text": "4",
+                  "distractor_error_type": "code_tracing"
+                },
+                {
+                  "key": "C",
+                  "text": "5",
+                  "distractor_error_type": "code_tracing"
+                },
+                {
+                  "key": "D",
+                  "text": "7",
+                  "distractor_error_type": "logic"
+                }
+              ],
+              "correct_answer": "A",
+              "explanation_md": "Dãy `range(1, 10, 2)` sinh `1, 3, 5, 7, 9`. Tại `1, 3, 5`, `count` tăng lên 3; đến `i == 7` thì `break` ngay nên in `3`.",
+              "primary_error_type": "code_tracing"
+            },
+            {
+              "question_type": "code_tracing",
+              "skill_dimension": "theory",
+              "difficulty_weight": 3,
+              "prompt_md": "Giá trị của `s` được in ra sau vòng lặp lồng nhau dưới đây là gì?",
+              "code_snippet": "s = 0\nfor i in range(3):\n    for j in range(i + 1):\n        s += j\nprint(s)",
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "3",
+                  "distractor_error_type": "code_tracing"
+                },
+                {
+                  "key": "B",
+                  "text": "4",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "C",
+                  "text": "6",
+                  "distractor_error_type": "logic"
+                },
+                {
+                  "key": "D",
+                  "text": "9",
+                  "distractor_error_type": "code_tracing"
+                }
+              ],
+              "correct_answer": "B",
+              "explanation_md": "`i=0 -> j in [0] (+0)`; `i=1 -> j in [0,1] (+1)`; `i=2 -> j in [0,1,2] (+3)`. Tổng `s = 0 + 1 + 3 = 4`.",
+              "primary_error_type": "code_tracing"
+            },
+            {
+              "question_type": "find_bug",
+              "skill_dimension": "code",
+              "difficulty_weight": 3,
+              "prompt_md": "Đoạn mã sau nhằm tính tổng các số chẵn từ `2` đến `n` nhưng gặp lỗi khi chạy. Nguyên nhân chính xác là gì?",
+              "code_snippet": "def sum_even(n):\n    i = 2\n    total = 0\n    while i <= n:\n        if i % 2 == 0:\n            total += i\n            i += 2\n    return total",
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "Không có lỗi với `i = 2`, nhưng nếu `i` bắt đầu lẻ thì vòng lặp vô hạn do `i += 2` nằm bên trong khối `if`",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "B",
+                  "text": "Vòng lặp luôn vô hạn ngay cả khi `n = 6` vì `i <= n` sai",
+                  "distractor_error_type": "code_tracing"
+                },
+                {
+                  "key": "C",
+                  "text": "Lỗi cú pháp `SyntaxError` ở dòng `while i <= n:`",
+                  "distractor_error_type": "syntax"
+                },
+                {
+                  "key": "D",
+                  "text": "Biến `total` chưa được khai báo kiểu `int`",
+                  "distractor_error_type": "concept"
+                }
+              ],
+              "correct_answer": "A",
+              "explanation_md": "Cập nhật biến đếm `i` bên trong nhánh `if` là mẫu lỗi logic nguy hiểm; với bước nhảy bất kỳ không thỏa `if`, vòng lặp `while` sẽ treo vô hạn.",
+              "primary_error_type": "logic"
+            },
+            {
+              "question_type": "fill_in_code",
+              "skill_dimension": "code",
+              "difficulty_weight": 2,
+              "prompt_md": "Điền lệnh gọi `range(...)` vào chỗ `___` để duyệt ngược các số nguyên từ `n` về `1` (bao gồm cả `n` và `1`):",
+              "code_snippet": "def countdown(n: int) -> list[int]:\n    return [i for i in ___]",
+              "options_json": null,
+              "correct_answer": "range(n, 0, -1)",
+              "explanation_md": "Để đếm ngược từ `n` xuống `1`, cận dừng phải là `0` (không bao gồm) với bước nhảy `-1`: `range(n, 0, -1)`.",
+              "primary_error_type": "logic"
+            }
+          ],
+          "coding_exercises": [
+            {
+              "title": "Tính tổng các số chẵn từ 1 đến n",
+              "problem_md": "Viết hàm `sum_even_up_to(n: int) -> int` trả về tổng tất cả các số nguyên dương **chẵn** từ `1` đến `n` (bao gồm cả `n` nếu `n` chẵn). Nếu `n < 2`, trả về `0`.",
+              "starter_code": "def sum_even_up_to(n: int) -> int:\n    # Viết vòng lặp tính tổng số chẵn trong đoạn [1..n]\n    pass\n",
+              "solution_code": "def sum_even_up_to(n: int) -> int:\n    total = 0\n    for i in range(2, n + 1, 2):\n        total += i\n    return total\n",
+              "difficulty_weight": 2,
+              "hint_level_1": "Duyệt `i` qua `range(1, n + 1)` và kiểm tra `i % 2 == 0` (hoặc nhảy bước 2 với `range(2, n + 1, 2)`).",
+              "hint_level_2": "Đừng quên cận trên của `range` là `n + 1` để không bỏ sót trường hợp `n` là số chẵn!",
+              "primary_error_type": "logic",
+              "time_limit_sec": 3,
+              "test_cases": [
+                {
+                  "input_data": "print(sum_even_up_to(6))",
+                  "expected_output": "12",
+                  "is_hidden": false,
+                  "order_index": 1,
+                  "description": "n = 6 chẵn (2 + 4 + 6)"
+                },
+                {
+                  "input_data": "print(sum_even_up_to(5))",
+                  "expected_output": "6",
+                  "is_hidden": false,
+                  "order_index": 2,
+                  "description": "n = 5 lẻ (2 + 4)"
+                },
+                {
+                  "input_data": "print(sum_even_up_to(1))",
+                  "expected_output": "0",
+                  "is_hidden": true,
+                  "order_index": 3,
+                  "description": "Biên n < 2"
+                },
+                {
+                  "input_data": "print(sum_even_up_to(10))",
+                  "expected_output": "30",
+                  "is_hidden": true,
+                  "order_index": 4,
+                  "description": "Kiểm tra biên chẵn n = 10"
+                }
+              ]
+            },
+            {
+              "title": "Đếm số nguyên tố trong đoạn [a, b]",
+              "problem_md": "Viết hàm `count_primes(a: int, b: int) -> int` đếm số lượng số nguyên tố nằm trong đoạn `[a, b]` (bao gồm cả `a` và `b`). Biết số nguyên tố là số nguyên `>= 2` chỉ chia hết cho 1 và chính nó.",
+              "starter_code": "def count_primes(a: int, b: int) -> int:\n    # Viết mã của bạn tại đây\n    pass\n",
+              "solution_code": "def count_primes(a: int, b: int) -> int:\n    count = 0\n    for n in range(max(2, a), b + 1):\n        is_prime = True\n        d = 2\n        while d * d <= n:\n            if n % d == 0:\n                is_prime = False\n                break\n            d += 1\n        if is_prime:\n            count += 1\n    return count\n",
+              "difficulty_weight": 3,
+              "hint_level_1": "Dùng `range(max(2, a), b + 1)` để không bỏ sót cận `b` và loại các số `< 2`.",
+              "hint_level_2": "Để kiểm tra `n` nguyên tố, chỉ cần thử ước `d` từ `2` tới `d * d <= n` rồi `break` sớm khi chia hết.",
+              "primary_error_type": "logic",
+              "time_limit_sec": 3,
+              "test_cases": [
+                {
+                  "input_data": "print(count_primes(1, 10))",
+                  "expected_output": "4",
+                  "is_hidden": false,
+                  "order_index": 1,
+                  "description": "Đoạn [1, 10] có 2, 3, 5, 7"
+                },
+                {
+                  "input_data": "print(count_primes(10, 20))",
+                  "expected_output": "4",
+                  "is_hidden": false,
+                  "order_index": 2,
+                  "description": "Đoạn [10, 20] có 11, 13, 17, 19"
+                },
+                {
+                  "input_data": "print(count_primes(-5, 2))",
+                  "expected_output": "1",
+                  "is_hidden": true,
+                  "order_index": 3,
+                  "description": "Có số âm và biên 2"
+                },
+                {
+                  "input_data": "print(count_primes(14, 16))",
+                  "expected_output": "0",
+                  "is_hidden": true,
+                  "order_index": 4,
+                  "description": "Đoạn không có số nguyên tố"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "T3",
+          "title": "Cấu trúc dữ liệu List, Tuple & Dict",
+          "description": "Thao tác trên danh sách khả biến (list), bộ bất biến (tuple) và bảng băm ánh xạ khóa-giá trị (dict).",
+          "order_index": 3,
+          "prerequisites": [
+            "T2"
+          ],
+          "lessons": [
+            {
+              "title": "Bài 3.1: List, Slicing và Tham chiếu Bộ nhớ (Aliasing)",
+              "order_index": 1,
+              "estimated_minutes": 14,
+              "content_md": "# Danh sách `list` và Phép cắt lát (Slicing)\n\n`list` là cấu trúc tuần tự **khả biến (mutable)**, hỗ trợ truy cập chỉ số âm từ cuối dãy (`a[-1]`).\n\n```python\nscores = [7.5, 8.0, 6.5, 9.0]\nscores.append(8.5)\ntop_three = sorted(scores, reverse=True)[:3]\nprint(top_three)  # [9.0, 8.5, 8.0]\n```\n\n## Cảnh báo Code Tracing Error: Gán tham chiếu vs. Sao chép\n```python\na = [1, 2, 3]\nb = a          # b và a cùng trỏ tới MỘT đối tượng list!\nc = a.copy()   # c là bản sao độc lập\nb.append(4)\nprint(a)       # [1, 2, 3, 4] -> a bị thay đổi theo b!\nprint(c)       # [1, 2, 3]\n```"
+            },
+            {
+              "title": "Bài 3.2: Tuple bất biến và Từ điển Dictionary (dict)",
+              "order_index": 2,
+              "estimated_minutes": 12,
+              "content_md": "# `tuple` và `dict` trong Python\n\n`dict` lưu các cặp `key: value` với thời gian tra cứu trung bình $O(1)$, trong đó `key` bắt buộc phải là kiểu **bất biến** (`str`, `int`, `tuple`).\n\n```python\nword_freq: dict[str, int] = {}\nfor word in [\"python\", \"dag\", \"python\", \"oop\", \"python\"]:\n    word_freq[word] = word_freq.get(word, 0) + 1\n\nfor key, count in word_freq.items():\n    print(f\"{key}: {count}\")\n```"
+            }
+          ],
+          "questions": [
+            {
+              "question_type": "concept_mcq",
+              "skill_dimension": "theory",
+              "difficulty_weight": 1,
+              "prompt_md": "Kiểu dữ liệu nào sau đây **KHÔNG** thể dùng làm khóa (`key`) của `dict` trong Python?",
+              "code_snippet": null,
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "list (ví dụ `[1, 2]`)",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "B",
+                  "text": "str (ví dụ `'B22DCCN001'`)",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "C",
+                  "text": "int (ví dụ `2026`)",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "D",
+                  "text": "tuple chứa các số nguyên (ví dụ `(3, 4)`)",
+                  "distractor_error_type": "concept"
+                }
+              ],
+              "correct_answer": "A",
+              "explanation_md": "`list` là kiểu khả biến (*mutable*, không băm được – `unhashable type: 'list'`), trong khi khóa của `dict` bắt buộc phải bất biến (*hashable*).",
+              "primary_error_type": "concept"
+            },
+            {
+              "question_type": "code_tracing",
+              "skill_dimension": "theory",
+              "difficulty_weight": 3,
+              "prompt_md": "Đoạn mã dưới đây in ra kết quả gì (chú ý cơ chế gán tham chiếu `list`)?",
+              "code_snippet": "a = [10, 20]\nb = a\nc = a[:]\nb.append(30)\nprint(len(a), len(c))",
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "2 2",
+                  "distractor_error_type": "code_tracing"
+                },
+                {
+                  "key": "B",
+                  "text": "3 2",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "C",
+                  "text": "3 3",
+                  "distractor_error_type": "code_tracing"
+                },
+                {
+                  "key": "D",
+                  "text": "2 3",
+                  "distractor_error_type": "concept"
+                }
+              ],
+              "correct_answer": "B",
+              "explanation_md": "`b = a` trỏ chung tới cùng một đối tượng `list` với `a` nên `b.append(30)` làm `len(a) == 3`; còn `c = a[:]` tạo bản sao nông độc lập nên `len(c) == 2`.",
+              "primary_error_type": "code_tracing"
+            },
+            {
+              "question_type": "find_bug",
+              "skill_dimension": "code",
+              "difficulty_weight": 2,
+              "prompt_md": "Đoạn mã đếm tần suất từ dưới đây văng lỗi `KeyError` ngay ở từ đầu tiên. Cách sửa nào đúng chuẩn Python nhất?",
+              "code_snippet": "freq = {}\nfor w in ['py', 'oop', 'py']:\n    freq[w] = freq[w] + 1",
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "Dùng `freq[w] = freq.get(w, 0) + 1` để lấy giá trị mặc định `0` khi khóa chưa tồn tại",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "B",
+                  "text": "Đổi `freq = {}` thành `freq = []`",
+                  "distractor_error_type": "application"
+                },
+                {
+                  "key": "C",
+                  "text": "Đổi `freq[w]` thành `freq(w)`",
+                  "distractor_error_type": "syntax"
+                },
+                {
+                  "key": "D",
+                  "text": "Dùng `freq.append(w)`",
+                  "distractor_error_type": "concept"
+                }
+              ],
+              "correct_answer": "A",
+              "explanation_md": "Khi khóa `w` chưa có trong `freq`, truy cập trực tiếp `freq[w]` gây `KeyError`. Phương thức `freq.get(w, 0)` trả về `0` an toàn.",
+              "primary_error_type": "application"
+            },
+            {
+              "question_type": "fill_in_code",
+              "skill_dimension": "code",
+              "difficulty_weight": 1,
+              "prompt_md": "Điền biểu thức truy cập phần tử cuối cùng của danh sách không rỗng `scores` bằng chỉ số âm:",
+              "code_snippet": "last_item = ___",
+              "options_json": null,
+              "correct_answer": "scores[-1]",
+              "explanation_md": "Trong Python, chỉ số `-1` luôn tham chiếu trực tiếp tới phần tử cuối cùng của `list` hoặc `tuple`.",
+              "primary_error_type": "syntax"
+            },
+            {
+              "question_type": "concept_mcq",
+              "skill_dimension": "theory",
+              "difficulty_weight": 1,
+              "prompt_md": "Sự khác biệt cốt lõi giữa `list` và `tuple` trong Python là gì?",
+              "code_snippet": null,
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "`list` có thể thay đổi phần tử (mutable), còn `tuple` là bất biến (immutable)",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "B",
+                  "text": "`tuple` chỉ chứa được số nguyên, còn `list` chứa được mọi kiểu",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "C",
+                  "text": "`tuple` không hỗ trợ truy cập chỉ số `t[0]`",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "D",
+                  "text": "`list` không thể chứa phần tử trùng lặp",
+                  "distractor_error_type": "concept"
+                }
+              ],
+              "correct_answer": "A",
+              "explanation_md": "`list` là cấu trúc mutable (thêm/xóa/sửa được), trong khi `tuple` là immutable nên có thể làm khóa (key) của `dict`.",
+              "primary_error_type": "concept"
+            },
+            {
+              "question_type": "code_tracing",
+              "skill_dimension": "theory",
+              "difficulty_weight": 3,
+              "prompt_md": "Đoạn mã sau in ra kết quả nào?",
+              "code_snippet": "a = [1, 2, 3]\nb = a\nb.append(4)\nc = a[:]\nc.append(5)\nprint(len(a), len(c))",
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "3 4",
+                  "distractor_error_type": "code_tracing"
+                },
+                {
+                  "key": "B",
+                  "text": "4 5",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "C",
+                  "text": "5 5",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "D",
+                  "text": "4 4",
+                  "distractor_error_type": "code_tracing"
+                }
+              ],
+              "correct_answer": "B",
+              "explanation_md": "`b = a` tạo tham chiếu cùng trỏ tới danh sách `[1, 2, 3]`, nên `b.append(4)` làm `a` có độ dài 4. `c = a[:]` tạo bản sao nông mới nên `c.append(5)` không ảnh hưởng `a`.",
+              "primary_error_type": "code_tracing"
+            },
+            {
+              "question_type": "find_bug",
+              "skill_dimension": "code",
+              "difficulty_weight": 2,
+              "prompt_md": "Đoạn mã đếm tần suất ký tự trong chuỗi dưới đây phát sinh `KeyError` ngay ở ký tự đầu tiên. Lỗi nằm ở đâu?",
+              "code_snippet": "def char_freq(text):\n    freq = {}\n    for ch in text:\n        freq[ch] += 1\n    return freq",
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "Dòng 4: `freq[ch] += 1` đọc khóa `ch` khi chưa tồn tại; cần dùng `freq[ch] = freq.get(ch, 0) + 1`",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "B",
+                  "text": "Dòng 2: phải khởi tạo `freq = []` thay vì `{}`",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "C",
+                  "text": "Dòng 3: không thể dùng vòng `for` duyệt trực tiếp chuỗi `text`",
+                  "distractor_error_type": "syntax"
+                },
+                {
+                  "key": "D",
+                  "text": "Dòng 5: không thể trả về kiểu `dict` từ hàm",
+                  "distractor_error_type": "concept"
+                }
+              ],
+              "correct_answer": "A",
+              "explanation_md": "Truy cập `freq[ch]` khi khóa `ch` chưa có trong `dict` sẽ văng `KeyError`. Dùng `freq.get(ch, 0) + 1` giúp khởi tạo an toàn.",
+              "primary_error_type": "application"
+            },
+            {
+              "question_type": "find_bug",
+              "skill_dimension": "code",
+              "difficulty_weight": 3,
+              "prompt_md": "Hàm `remove_evens(nums)` muốn xóa mọi số chẵn trong danh sách, nhưng với `[2, 4, 6]` lại trả về `[4]`. Vì sao?",
+              "code_snippet": "def remove_evens(nums):\n    for x in nums:\n        if x % 2 == 0:\n            nums.remove(x)\n    return nums",
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "Xóa phần tử ngay trên danh sách đang duyệt làm dịch chỉ số và bỏ sót phần tử kế tiếp",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "B",
+                  "text": "`nums.remove(x)` xóa theo chỉ số chứ không xóa theo giá trị",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "C",
+                  "text": "Điều kiện `x % 2 == 0` chỉ đúng với số `2`",
+                  "distractor_error_type": "logic"
+                },
+                {
+                  "key": "D",
+                  "text": "Danh sách `nums` là bất biến nên không gọi được `remove()`",
+                  "distractor_error_type": "concept"
+                }
+              ],
+              "correct_answer": "A",
+              "explanation_md": "Thay đổi kích thước `list` trong lúc đang lặp trực tiếp trên nó gây trượt chỉ số. Cách đúng là dùng list comprehension `[x for x in nums if x % 2 != 0]`.",
+              "primary_error_type": "logic"
+            },
+            {
+              "question_type": "fill_in_code",
+              "skill_dimension": "code",
+              "difficulty_weight": 1,
+              "prompt_md": "Điền biểu thức vào chỗ `___` để truy xuất giá trị khóa `'score'` trong `data`, trả về `0` nếu khóa không tồn tại:",
+              "code_snippet": "def get_score(data: dict) -> int:\n    return ___",
+              "options_json": null,
+              "correct_answer": "data.get('score', 0) || data.get(\"score\", 0)",
+              "explanation_md": "Phương thức `dict.get(key, default)` giúp tra cứu an toàn mà không ném `KeyError`.",
+              "primary_error_type": "application"
+            }
+          ],
+          "coding_exercises": [
+            {
+              "title": "Đếm tần suất xuất hiện của từ khóa",
+              "problem_md": "Viết hàm `count_words(words: list[str]) -> dict[str, int]` nhận danh sách chuỗi `words` và trả về từ điển `dict` ánh xạ mỗi từ (đã chuyển về chữ thường `.lower()`) sang số lần xuất hiện của nó.",
+              "starter_code": "def count_words(words: list[str]) -> dict[str, int]:\n    # Trả về dict tần suất từ không phân biệt hoa/thường\n    pass\n",
+              "solution_code": "def count_words(words: list[str]) -> dict[str, int]:\n    freq: dict[str, int] = {}\n    for w in words:\n        key = w.lower()\n        freq[key] = freq.get(key, 0) + 1\n    return freq\n",
+              "difficulty_weight": 2,
+              "hint_level_1": "Khởi tạo `freq = {}`, chuẩn hóa mỗi từ bằng `key = w.lower()` trước khi cập nhật.",
+              "hint_level_2": "Dùng `freq[key] = freq.get(key, 0) + 1` để tránh ngoại lệ `KeyError` ở lần gặp đầu tiên.",
+              "primary_error_type": "application",
+              "time_limit_sec": 3,
+              "test_cases": [
+                {
+                  "input_data": "res = count_words(['Py', 'dag', 'PY'])\nprint(res.get('py'), res.get('dag'))",
+                  "expected_output": "2 1",
+                  "is_hidden": false,
+                  "order_index": 1,
+                  "description": "Gộp chữ hoa và chữ thường"
+                },
+                {
+                  "input_data": "print(count_words([]))",
+                  "expected_output": "{}",
+                  "is_hidden": false,
+                  "order_index": 2,
+                  "description": "Danh sách rỗng"
+                },
+                {
+                  "input_data": "res = count_words(['OOP', 'oop', 'Oop', 'Class'])\nprint(res['oop'], res['class'])",
+                  "expected_output": "3 1",
+                  "is_hidden": true,
+                  "order_index": 3,
+                  "description": "Nhiều biến thể chữ hoa/thường"
+                }
+              ]
+            },
+            {
+              "title": "Thống kê tần suất từ trong câu",
+              "problem_md": "Viết hàm `word_frequency(sentence: str) -> dict[str, int]` chuyển câu về chữ thường, tách các từ theo khoảng trắng và trả về `dict` ánh xạ từng từ sang số lần xuất hiện.",
+              "starter_code": "def word_frequency(sentence: str) -> dict[str, int]:\n    # Viết mã của bạn tại đây\n    pass\n",
+              "solution_code": "def word_frequency(sentence: str) -> dict[str, int]:\n    counts: dict[str, int] = {}\n    for word in sentence.lower().split():\n        counts[word] = counts.get(word, 0) + 1\n    return counts\n",
+              "difficulty_weight": 2,
+              "hint_level_1": "Chuẩn hóa chữ thường bằng `.lower()` và tách từ bằng `.split()` (tự bỏ khoảng trắng thừa).",
+              "hint_level_2": "Cập nhật bộ đếm an toàn bằng `counts[word] = counts.get(word, 0) + 1` để tránh `KeyError`.",
+              "primary_error_type": "application",
+              "time_limit_sec": 3,
+              "test_cases": [
+                {
+                  "input_data": "print(word_frequency('Python is fun and python is easy'))",
+                  "expected_output": "{'python': 2, 'is': 2, 'fun': 1, 'and': 1, 'easy': 1}",
+                  "is_hidden": false,
+                  "order_index": 1,
+                  "description": "Câu có từ lặp khác hoa/thường"
+                },
+                {
+                  "input_data": "print(word_frequency('  AI   ai  '))",
+                  "expected_output": "{'ai': 2}",
+                  "is_hidden": false,
+                  "order_index": 2,
+                  "description": "Khoảng trắng thừa hai đầu và giữa"
+                },
+                {
+                  "input_data": "print(word_frequency(''))",
+                  "expected_output": "{}",
+                  "is_hidden": true,
+                  "order_index": 3,
+                  "description": "Chuỗi rỗng"
+                },
+                {
+                  "input_data": "print(word_frequency('Code code CODE'))",
+                  "expected_output": "{'code': 3}",
+                  "is_hidden": true,
+                  "order_index": 4,
+                  "description": "Một từ lặp 3 kiểu hoa thường"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "T4",
+          "title": "Hàm (def), Tham số & Phạm vi biến (Scope)",
+          "description": "Đóng gói logic với hàm, giá trị trả về return, tham số mặc định và quy tắc phạm vi LEGB.",
+          "order_index": 4,
+          "prerequisites": [
+            "T2",
+            "T3"
+          ],
+          "lessons": [
+            {
+              "title": "Bài 4.1: Định nghĩa Hàm, Tham số và Giá trị trả về return",
+              "order_index": 1,
+              "estimated_minutes": 13,
+              "content_md": "# Hàm (`def`) và Từ khóa `return`\n\nHàm giúp tách bài toán lớn thành các đơn vị tái sử dụng được và dễ kiểm thử theo từng Test Case.\n\n```python\ndef find_first_even(numbers: list[int]) -> int | None:\n    for num in numbers:\n        if num % 2 == 0:\n            return num  # Kết thúc hàm ngay khi tìm thấy số chẵn đầu tiên\n    return None         # Chỉ trả về None sau khi đã duyệt HẾT danh sách!\n\nprint(find_first_even([3, 7, 8, 10]))  # 8\n```\n\n> **Lỗi kinh điển (Early Return Logic Error):** Đặt `else: return None` ngay bên trong vòng lặp `for` sẽ khiến hàm dừng ngay ở phần tử đầu tiên!"
+            },
+            {
+              "title": "Bài 4.2: Phạm vi biến LEGB và Bẫy tham số mặc định khả biến",
+              "order_index": 2,
+              "estimated_minutes": 12,
+              "content_md": "# Phạm vi biến (LEGB) và Tham số mặc định\n\nPython phân giải tên biến theo thứ tự **L**ocal $\\to$ **E**nclosing $\\to$ **G**lobal $\\to$ **B**uilt-in.\n\n## Không dùng `list` / `dict` trực tiếp làm giá trị mặc định của tham số\n```python\n# SAI: list mặc định được dùng chung qua mọi lần gọi hàm!\ndef append_wrong(item, bucket=[]):\n    bucket.append(item)\n    return bucket\n\n# ĐÚNG: Dùng None làm giá trị mặc định rồi khởi tạo list mới bên trong\ndef append_safe(item, bucket=None):\n    if bucket is None:\n        bucket = []\n    bucket.append(item)\n    return bucket\n```"
+            }
+          ],
+          "questions": [
+            {
+              "question_type": "concept_mcq",
+              "skill_dimension": "theory",
+              "difficulty_weight": 1,
+              "prompt_md": "Nếu một hàm Python kết thúc mà không gặp lệnh `return` nào (hoặc chỉ viết `return` trống), giá trị mặc định hàm trả về là gì?",
+              "code_snippet": "def log_msg(msg):\n    x = msg.upper()\n\nprint(log_msg('hi'))",
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "None",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "B",
+                  "text": "0",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "C",
+                  "text": "Chuỗi rỗng ''",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "D",
+                  "text": "Ngoại lệ SyntaxError do thiếu return",
+                  "distractor_error_type": "syntax"
+                }
+              ],
+              "correct_answer": "A",
+              "explanation_md": "Mọi hàm trong Python nếu không trả về giá trị tường minh đều tự động trả về đối tượng `None`.",
+              "primary_error_type": "concept"
+            },
+            {
+              "question_type": "code_tracing",
+              "skill_dimension": "theory",
+              "difficulty_weight": 3,
+              "prompt_md": "Đoạn mã minh họa bẫy tham số mặc định khả biến dưới đây in ra kết quả nào?",
+              "code_snippet": "def add_tag(tag, tags=[]):\n    tags.append(tag)\n    return tags\n\na = add_tag('python')\nb = add_tag('dag')\nprint(b)",
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "['dag']",
+                  "distractor_error_type": "code_tracing"
+                },
+                {
+                  "key": "B",
+                  "text": "['python', 'dag']",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "C",
+                  "text": "None",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "D",
+                  "text": "TypeError do tham số mặc định là list",
+                  "distractor_error_type": "syntax"
+                }
+              ],
+              "correct_answer": "B",
+              "explanation_md": "Giá trị mặc định `tags=[]` chỉ được khởi tạo **một lần duy nhất** khi định nghĩa hàm `def`, nên mọi lời gọi không truyền `tags` đều dùng chung một `list`.",
+              "primary_error_type": "code_tracing"
+            },
+            {
+              "question_type": "find_bug",
+              "skill_dimension": "code",
+              "difficulty_weight": 3,
+              "prompt_md": "Hàm `contains_even(nums)` bị lỗi *Early Return* nên kiểm tra `[3, 4, 5]` lại trả về `False`. Dòng nào đặt sai vị trí?",
+              "code_snippet": "def contains_even(nums):\n    for n in nums:\n        if n % 2 == 0:\n            return True\n        else:\n            return False",
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "Nhánh `else: return False` đặt bên trong vòng lặp khiến hàm kết thúc ngay ở phần tử lẻ đầu tiên",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "B",
+                  "text": "Dòng 3: điều kiện kiểm tra chẵn phải là `n / 2 == 0`",
+                  "distractor_error_type": "logic"
+                },
+                {
+                  "key": "C",
+                  "text": "Dòng 4: phải dùng `break` thay cho `return True`",
+                  "distractor_error_type": "application"
+                },
+                {
+                  "key": "D",
+                  "text": "Dòng 2: phải duyệt bằng `while` mới dùng được `return`",
+                  "distractor_error_type": "concept"
+                }
+              ],
+              "correct_answer": "A",
+              "explanation_md": "Chỉ được `return False` **sau khi vòng lặp `for` đã duyệt hết** toàn bộ danh sách mà không tìm thấy số chẵn nào.",
+              "primary_error_type": "logic"
+            },
+            {
+              "question_type": "fill_in_code",
+              "skill_dimension": "code",
+              "difficulty_weight": 1,
+              "prompt_md": "Điền câu lệnh trả về bình phương của tham số `x` trong hàm dưới đây:",
+              "code_snippet": "def square(x: int) -> int:\n    ___",
+              "options_json": null,
+              "correct_answer": "return x * x || return x ** 2",
+              "explanation_md": "Hàm cần dùng từ khóa `return` kèm biểu thức `x * x` hoặc `x ** 2` để xuất giá trị ra cho nơi gọi (thay vì `print`).",
+              "primary_error_type": "application"
+            },
+            {
+              "question_type": "concept_mcq",
+              "skill_dimension": "theory",
+              "difficulty_weight": 2,
+              "prompt_md": "Theo quy tắc tìm kiếm phạm vi biến **LEGB** trong Python, thứ tự tra cứu tên biến từ trong ra ngoài là gì?",
+              "code_snippet": null,
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "Local → Enclosing → Global → Built-in",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "B",
+                  "text": "Global → Local → Enclosing → Built-in",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "C",
+                  "text": "Built-in → Global → Local → Enclosing",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "D",
+                  "text": "Local → Global → Built-in → Enclosing",
+                  "distractor_error_type": "concept"
+                }
+              ],
+              "correct_answer": "A",
+              "explanation_md": "Python luôn tìm biến theo thứ tự LEGB: Local (trong hàm) → Enclosing (hàm bao ngoài) → Global (mô-đun) → Built-in (tích hợp sẵn).",
+              "primary_error_type": "concept"
+            },
+            {
+              "question_type": "code_tracing",
+              "skill_dimension": "theory",
+              "difficulty_weight": 3,
+              "prompt_md": "Đoạn mã sau in ra kết quả nào?",
+              "code_snippet": "x = 10\ndef update(v):\n    x = v + 5\n    return x\n\nres = update(x)\nprint(x, res)",
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "10 15",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "B",
+                  "text": "15 15",
+                  "distractor_error_type": "code_tracing"
+                },
+                {
+                  "key": "C",
+                  "text": "10 10",
+                  "distractor_error_type": "code_tracing"
+                },
+                {
+                  "key": "D",
+                  "text": "UnboundLocalError",
+                  "distractor_error_type": "concept"
+                }
+              ],
+              "correct_answer": "A",
+              "explanation_md": "Phép gán `x = v + 5` tạo biến cục bộ `x` mới trong `update`, hoàn toàn không thay đổi biến toàn cục `x = 10` bên ngoài.",
+              "primary_error_type": "code_tracing"
+            },
+            {
+              "question_type": "find_bug",
+              "skill_dimension": "code",
+              "difficulty_weight": 3,
+              "prompt_md": "Hàm `add_tag(tag, tags=[])` bị lỗi: gọi lần 1 `add_tag('py')` trả về `['py']`, nhưng gọi lần 2 `add_tag('oop')` lại trả về `['py', 'oop']`. Nguyên nhân là gì?",
+              "code_snippet": "def add_tag(tag, tags=[]):\n    tags.append(tag)\n    return tags",
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "Tham số mặc định kiểu mutable `[]` chỉ được tạo 1 lần khi định nghĩa hàm nên bị dùng chung giữa các lần gọi",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "B",
+                  "text": "Phương thức `append()` luôn ghi vào bộ nhớ toàn cục",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "C",
+                  "text": "Thiếu từ khóa `global tags` trong thân hàm",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "D",
+                  "text": "Cú pháp gán giá trị mặc định `tags=[]` sai quy tắc Python",
+                  "distractor_error_type": "syntax"
+                }
+              ],
+              "correct_answer": "A",
+              "explanation_md": "Không bao giờ dùng `[]` hay `{}` làm giá trị mặc định cho tham số. Hãy dùng `tags=None` rồi kiểm tra `if tags is None: tags = []`.",
+              "primary_error_type": "application"
+            },
+            {
+              "question_type": "fill_in_code",
+              "skill_dimension": "code",
+              "difficulty_weight": 1,
+              "prompt_md": "Điền phần khai báo tham số vào chỗ `___` để hàm `sum_all` nhận số lượng đối số vị trí tùy ý:",
+              "code_snippet": "def sum_all(___):\n    return sum(args)",
+              "options_json": null,
+              "correct_answer": "*args",
+              "explanation_md": "Dấu `*args` gom toàn bộ đối số vị trí truyền vào thành một `tuple` tên `args`.",
+              "primary_error_type": "syntax"
+            },
+            {
+              "question_type": "fill_in_code",
+              "skill_dimension": "code",
+              "difficulty_weight": 2,
+              "prompt_md": "Điền biểu thức đệ quy vào chỗ `___` để hoàn thiện hàm tính giai thừa `n!` (với `n >= 0`):",
+              "code_snippet": "def factorial(n: int) -> int:\n    if n <= 1:\n        return 1\n    return ___",
+              "options_json": null,
+              "correct_answer": "n * factorial(n - 1) || factorial(n - 1) * n",
+              "explanation_md": "Với điểm neo `n <= 1` trả về `1`, bước đệ quy tính `n * factorial(n - 1)`.",
+              "primary_error_type": "logic"
+            }
+          ],
+          "coding_exercises": [
+            {
+              "title": "Tìm giá trị chẵn đầu tiên vượt ngưỡng",
+              "problem_md": "Viết hàm `first_even_above(nums: list[int], threshold: int) -> int` trả về số **chẵn** đầu tiên trong `nums` lớn hơn nghiêm ngặt `threshold` (`n > threshold`). Nếu duyệt hết danh sách không có số nào thỏa mãn, trả về `-1`.",
+              "starter_code": "def first_even_above(nums: list[int], threshold: int) -> int:\n    # Lưu ý tránh lỗi Early Return bên trong vòng lặp!\n    pass\n",
+              "solution_code": "def first_even_above(nums: list[int], threshold: int) -> int:\n    for n in nums:\n        if n % 2 == 0 and n > threshold:\n            return n\n    return -1\n",
+              "difficulty_weight": 2,
+              "hint_level_1": "Kết hợp đồng thời hai điều kiện `n % 2 == 0 and n > threshold` trong vòng lặp `for`.",
+              "hint_level_2": "Đặt lệnh `return -1` ở bên ngoài (sau khi kết thúc vòng lặp `for`), tuyệt đối không đặt trong `else` bên trong vòng lặp.",
+              "primary_error_type": "logic",
+              "time_limit_sec": 3,
+              "test_cases": [
+                {
+                  "input_data": "print(first_even_above([3, 8, 12, 15], 10))",
+                  "expected_output": "12",
+                  "is_hidden": false,
+                  "order_index": 1,
+                  "description": "Phần tử thỏa mãn nằm ở giữa danh sách"
+                },
+                {
+                  "input_data": "print(first_even_above([2, 4, 9], 5))",
+                  "expected_output": "-1",
+                  "is_hidden": false,
+                  "order_index": 2,
+                  "description": "Không có số chẵn nào vượt ngưỡng"
+                },
+                {
+                  "input_data": "print(first_even_above([10, 12], 10))",
+                  "expected_output": "12",
+                  "is_hidden": true,
+                  "order_index": 3,
+                  "description": "Kiểm tra lớn hơn nghiêm ngặt n > threshold"
+                }
+              ]
+            },
+            {
+              "title": "Hàm tính điểm trung bình có trọng số an toàn",
+              "problem_md": "Viết hàm `weighted_average(scores: list[float], weights: list[float] | None = None) -> float`:\n- Nếu `scores` rỗng trả về `0.0`.\n- Nếu `weights` là `None`, mặc định mọi phần tử có trọng số `1.0`.\n- Trả về điểm trung bình có trọng số làm tròn 2 chữ số thập phân (`round(..., 2)`).",
+              "starter_code": "def weighted_average(scores: list[float], weights: list[float] | None = None) -> float:\n    # Viết mã của bạn tại đây\n    pass\n",
+              "solution_code": "def weighted_average(scores: list[float], weights: list[float] | None = None) -> float:\n    if not scores:\n        return 0.0\n    if weights is None:\n        weights = [1.0] * len(scores)\n    total_w = sum(weights)\n    if total_w == 0:\n        return 0.0\n    total = sum(s * w for s, w in zip(scores, weights))\n    return round(total / total_w, 2)\n",
+              "difficulty_weight": 2,
+              "hint_level_1": "Kiểm tra `if not scores: return 0.0` trước khi chia để tránh `ZeroDivisionError`.",
+              "hint_level_2": "Dùng `zip(scores, weights)` để nhân từng cặp điểm và trọng số, sau đó gọi `round(total / total_w, 2)`.",
+              "primary_error_type": "application",
+              "time_limit_sec": 3,
+              "test_cases": [
+                {
+                  "input_data": "print(weighted_average([8.0, 9.0, 10.0]))",
+                  "expected_output": "9.0",
+                  "is_hidden": false,
+                  "order_index": 1,
+                  "description": "Không truyền weights"
+                },
+                {
+                  "input_data": "print(weighted_average([6.0, 9.0], [1, 2]))",
+                  "expected_output": "8.0",
+                  "is_hidden": false,
+                  "order_index": 2,
+                  "description": "Có trọng số [1, 2]"
+                },
+                {
+                  "input_data": "print(weighted_average([]))",
+                  "expected_output": "0.0",
+                  "is_hidden": true,
+                  "order_index": 3,
+                  "description": "Danh sách rỗng"
+                },
+                {
+                  "input_data": "print(weighted_average([7.0, 8.0, 9.0], [1, 2, 4]))",
+                  "expected_output": "8.43",
+                  "is_hidden": true,
+                  "order_index": 4,
+                  "description": "Làm tròn 2 chữ số thập phân"
+                }
+              ]
+            },
+            {
+              "title": "Đệ quy tính tổng chữ số tới khi còn 1 chữ số (Digital Root)",
+              "problem_md": "Viết hàm đệ quy `digital_root(n: int) -> int` nhận số nguyên không âm `n`. Nếu `n < 10` trả về `n`; ngược lại tính tổng các chữ số của `n` rồi tiếp tục gọi đệ quy cho tới khi kết quả chỉ còn 1 chữ số.",
+              "starter_code": "def digital_root(n: int) -> int:\n    # Viết mã của bạn tại đây\n    pass\n",
+              "solution_code": "def digital_root(n: int) -> int:\n    if n < 10:\n        return n\n    digit_sum = sum(int(ch) for ch in str(n))\n    return digital_root(digit_sum)\n",
+              "difficulty_weight": 3,
+              "hint_level_1": "Điểm neo đệ quy (base case) là `if n < 10: return n`.",
+              "hint_level_2": "Tính `digit_sum = sum(int(ch) for ch in str(n))` rồi trả về `digital_root(digit_sum)`.",
+              "primary_error_type": "logic",
+              "time_limit_sec": 3,
+              "test_cases": [
+                {
+                  "input_data": "print(digital_root(9875))",
+                  "expected_output": "2",
+                  "is_hidden": false,
+                  "order_index": 1,
+                  "description": "9875 -> 29 -> 11 -> 2"
+                },
+                {
+                  "input_data": "print(digital_root(7))",
+                  "expected_output": "7",
+                  "is_hidden": false,
+                  "order_index": 2,
+                  "description": "Đã có 1 chữ số"
+                },
+                {
+                  "input_data": "print(digital_root(0))",
+                  "expected_output": "0",
+                  "is_hidden": true,
+                  "order_index": 3,
+                  "description": "Biên 0"
+                },
+                {
+                  "input_data": "print(digital_root(99999))",
+                  "expected_output": "9",
+                  "is_hidden": true,
+                  "order_index": 4,
+                  "description": "Số lớn toàn chữ số 9"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "PY-OOP",
+      "title": "Lập trình Hướng đối tượng với Python (OOP)",
+      "description": "Thiết kế phần mềm hướng đối tượng từ Class/Object, __init__ & self, Đóng gói đến Kế thừa & Đa hình.",
+      "is_published": true,
+      "topics": [
+        {
+          "code": "O1",
+          "title": "Lớp (Class) & Đối tượng (Object)",
+          "description": "Tư duy trừu tượng hóa thực thể thành Lớp (bản thiết kế) và Đối tượng (thể hiện cụ thể).",
+          "order_index": 1,
+          "prerequisites": [
+            "PY-BASIC:T4"
+          ],
+          "lessons": [
+            {
+              "title": "Bài 5.1: Từ Hàm & Dict tiến tới Lớp (Class) và Đối tượng (Object)",
+              "order_index": 1,
+              "estimated_minutes": 12,
+              "content_md": "# Lớp (`class`) và Đối tượng (`object`)\n\nKhi chương trình lớn dần, việc truyền rời rạc các `dict` vào từng hàm dễ gây sai sót khóa dữ liệu. **OOP** gom chung **dữ liệu (thuộc tính)** và **hành vi (phương thức)** vào một `class`.\n\n```python\nclass CourseCard:\n    platform = \"SmartLearn\"  # Thuộc tính lớp (Class Attribute)\n\n    def summary(self) -> str:\n        return f\"Khóa học trên nền tảng {self.platform}\"\n\ncard_a = CourseCard()\ncard_b = CourseCard()\nprint(isinstance(card_a, CourseCard))  # True\nprint(card_a is card_b)                # False (2 thể hiện độc lập trong bộ nhớ)\n```"
+            },
+            {
+              "title": "Bài O1.2: Thuộc tính Lớp (Class Attribute) vs Thuộc tính Thực thể (Instance Attribute)",
+              "order_index": 2,
+              "estimated_minutes": 12,
+              "content_md": "# Thuộc tính Lớp và Thuộc tính Thực thể trong Python\n\nKhi định nghĩa một lớp `class`, cần phân biệt rõ dữ liệu dùng chung cho mọi đối tượng và dữ liệu riêng của từng đối tượng.\n\n```python\nclass Course:\n    platform = 'SmartLearn'  # Class attribute (dùng chung)\n\n    def __init__(self, code: str):\n        self.code = code     # Instance attribute (riêng từng object)\n\nc1 = Course('PY-BASIC')\nc2 = Course('PY-OOP')\nprint(c1.platform, c1.code)  # SmartLearn PY-BASIC\nprint(c2.platform, c2.code)  # SmartLearn PY-OOP\n```\n\n## Cẩn thận với Class Attribute kiểu Mutable (`list`, `dict`)\nNếu khai báo `items = []` ở mức lớp, mọi thực thể sẽ cùng trỏ tới **một danh sách duy nhất** và vô tình ghi đè dữ liệu của nhau. Hãy luôn khởi tạo danh sách riêng bên trong `__init__` bằng `self.items = []`."
+            }
+          ],
+          "questions": [
+            {
+              "question_type": "concept_mcq",
+              "skill_dimension": "theory",
+              "difficulty_weight": 1,
+              "prompt_md": "Phát biểu nào phân biệt chính xác giữa **Lớp (Class)** và **Đối tượng (Object)** trong OOP?",
+              "code_snippet": null,
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "Class là bản thiết kế khuôn mẫu, còn Object là thể hiện cụ thể được cấp phát trong bộ nhớ từ Class đó",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "B",
+                  "text": "Mỗi Class chỉ tạo được tối đa một Object duy nhất",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "C",
+                  "text": "Object là từ khóa khai báo hàm, còn Class là biến toàn cục",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "D",
+                  "text": "Hai biến cùng khởi tạo từ một Class luôn có toán tử `is` bằng `True`",
+                  "distractor_error_type": "code_tracing"
+                }
+              ],
+              "correct_answer": "A",
+              "explanation_md": "Class định nghĩa cấu trúc thuộc tính & phương thức chung; mỗi lần gọi `ClassName()` sẽ tạo một thể hiện Object độc lập trong bộ nhớ.",
+              "primary_error_type": "concept"
+            },
+            {
+              "question_type": "code_tracing",
+              "skill_dimension": "theory",
+              "difficulty_weight": 2,
+              "prompt_md": "Kết quả in ra của đoạn mã kiểm tra thuộc tính lớp và toán tử định danh `is` dưới đây là gì?",
+              "code_snippet": "class Node:\n    kind = 'DAG'\n\nu = Node()\nv = Node()\nprint(u.kind == v.kind, u is v)",
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "True False",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "B",
+                  "text": "True True",
+                  "distractor_error_type": "code_tracing"
+                },
+                {
+                  "key": "C",
+                  "text": "False False",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "D",
+                  "text": "AttributeError vì `u` không có `kind`",
+                  "distractor_error_type": "concept"
+                }
+              ],
+              "correct_answer": "A",
+              "explanation_md": "`u` và `v` cùng đọc thuộc tính lớp `kind = 'DAG'` nên `u.kind == v.kind` là `True`, nhưng chúng là 2 thể hiện độc lập nên `u is v` là `False`.",
+              "primary_error_type": "code_tracing"
+            },
+            {
+              "question_type": "find_bug",
+              "skill_dimension": "code",
+              "difficulty_weight": 2,
+              "prompt_md": "Vì sao đoạn mã tạo đối tượng `b` dưới đây không gọi được phương thức `area()`?",
+              "code_snippet": "class Box:\n    width = 5\n    def area(self):\n        return self.width * self.width\n\nb = Box\nprint(b.area())",
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "Dòng 6 viết `b = Box` thiếu cặp ngoặc `()` nên `b` chỉ tham chiếu tới lớp `Box` chứ chưa khởi tạo đối tượng",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "B",
+                  "text": "Từ khóa `class Box:` thiếu ngoặc tròn `class Box():` nên lỗi cú pháp",
+                  "distractor_error_type": "syntax"
+                },
+                {
+                  "key": "C",
+                  "text": "Không được phép khai báo `width = 5` bên trong `class`",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "D",
+                  "text": "Phải gọi `area(b)` bên ngoài lớp mà không có dấu chấm",
+                  "distractor_error_type": "application"
+                }
+              ],
+              "correct_answer": "A",
+              "explanation_md": "Để tạo thể hiện (instance) của lớp `Box`, bắt buộc gọi `b = Box()`. Nếu viết `b = Box`, lời gọi `b.area()` thiếu đối số `self` và gây `TypeError`.",
+              "primary_error_type": "application"
+            },
+            {
+              "question_type": "fill_in_code",
+              "skill_dimension": "code",
+              "difficulty_weight": 1,
+              "prompt_md": "Điền biểu thức kiểm tra đối tượng `obj` có phải là thể hiện của lớp `CourseCard` hay không (dùng hàm tích hợp chuẩn của Python):",
+              "code_snippet": "is_card = ___",
+              "options_json": null,
+              "correct_answer": "isinstance(obj, CourseCard)",
+              "explanation_md": "Hàm tích hợp `isinstance(obj, ClassName)` kiểm tra an toàn quan hệ thể hiện (kể cả kế thừa).",
+              "primary_error_type": "application"
+            },
+            {
+              "question_type": "concept_mcq",
+              "skill_dimension": "theory",
+              "difficulty_weight": 1,
+              "prompt_md": "Trong lập trình hướng đối tượng Python, mối quan hệ giữa `Class` (Lớp) và `Object` (Đối tượng) được mô tả chính xác nhất như thế nào?",
+              "code_snippet": null,
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "Class là bản thiết kế (blueprint), còn Object là thực thể (instance) cụ thể tạo ra từ Class đó",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "B",
+                  "text": "Object là bản thiết kế, còn Class là dữ liệu lưu trên đĩa",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "C",
+                  "text": "Mỗi Class chỉ có thể tạo duy nhất 1 Object trong chương trình",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "D",
+                  "text": "Class chỉ chứa hàm, không thể chứa dữ liệu",
+                  "distractor_error_type": "concept"
+                }
+              ],
+              "correct_answer": "A",
+              "explanation_md": "Một `Class` định nghĩa cấu trúc thuộc tính và hành vi, từ đó có thể khởi tạo nhiều `Object` (instance) độc lập.",
+              "primary_error_type": "concept"
+            },
+            {
+              "question_type": "concept_mcq",
+              "skill_dimension": "theory",
+              "difficulty_weight": 3,
+              "prompt_md": "Điều gì xảy ra nếu khai báo `members = []` làm thuộc tính lớp (class attribute) rồi gọi `g1.members.append('An')`?",
+              "code_snippet": "class Group:\n    members = []\n\ng1 = Group()\ng2 = Group()\ng1.members.append('An')",
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "`g2.members` cũng chứa `'An'` vì `g1` và `g2` dùng chung cùng một đối tượng list của lớp",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "B",
+                  "text": "`g2.members` vẫn là `[]` vì mỗi đối tượng tự sao chép list",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "C",
+                  "text": "Phát sinh `AttributeError` vì thuộc tính lớp là chỉ đọc",
+                  "distractor_error_type": "syntax"
+                },
+                {
+                  "key": "D",
+                  "text": "Phát sinh `TypeError` vì thiếu hàm `__init__`",
+                  "distractor_error_type": "concept"
+                }
+              ],
+              "correct_answer": "A",
+              "explanation_md": "Thuộc tính lớp kiểu mutable (`list`, `dict`) được chia sẻ giữa tất cả các instance nếu bị sửa tại chỗ (`append`).",
+              "primary_error_type": "concept"
+            },
+            {
+              "question_type": "code_tracing",
+              "skill_dimension": "theory",
+              "difficulty_weight": 2,
+              "prompt_md": "Đoạn mã sau in ra giá trị nào?",
+              "code_snippet": "class Counter:\n    step = 2\n    def __init__(self, val):\n        self.val = val\n    def inc(self):\n        self.val += self.step\n\nc = Counter(3)\nc.inc()\nc.inc()\nprint(c.val)",
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "5",
+                  "distractor_error_type": "code_tracing"
+                },
+                {
+                  "key": "B",
+                  "text": "7",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "C",
+                  "text": "3",
+                  "distractor_error_type": "code_tracing"
+                },
+                {
+                  "key": "D",
+                  "text": "AttributeError",
+                  "distractor_error_type": "concept"
+                }
+              ],
+              "correct_answer": "B",
+              "explanation_md": "Ban đầu `c.val = 3`. Mỗi lần `c.inc()` cộng thêm `self.step` (tra cứu từ class attribute `step = 2`): `3 -> 5 -> 7`.",
+              "primary_error_type": "code_tracing"
+            },
+            {
+              "question_type": "find_bug",
+              "skill_dimension": "code",
+              "difficulty_weight": 2,
+              "prompt_md": "Gọi `b.info()` trong đoạn mã sau văng `TypeError: info() takes 0 positional arguments but 1 was given`. Lỗi nằm ở đâu?",
+              "code_snippet": "class Book:\n    title = 'Python'\n    def info():\n        return Book.title\n\nb = Book()\nprint(b.info())",
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "Dòng 3: phương thức thực thể `info` thiếu tham số đầu tiên `self`",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "B",
+                  "text": "Dòng 2: không được gán chuỗi cho thuộc tính lớp",
+                  "distractor_error_type": "syntax"
+                },
+                {
+                  "key": "C",
+                  "text": "Dòng 6: khởi tạo `Book()` bắt buộc phải truyền đối số",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "D",
+                  "text": "Dòng 4: phải dùng `print` thay cho `return`",
+                  "distractor_error_type": "application"
+                }
+              ],
+              "correct_answer": "A",
+              "explanation_md": "Khi gọi `b.info()`, Python tự động truyền thực thể `b` làm đối số thứ nhất (`self`), nên định nghĩa `def info():` không nhận đối số sẽ báo `TypeError`.",
+              "primary_error_type": "syntax"
+            },
+            {
+              "question_type": "fill_in_code",
+              "skill_dimension": "code",
+              "difficulty_weight": 1,
+              "prompt_md": "Điền biểu thức vào chỗ `___` để kiểm tra đối tượng `obj` có phải là thực thể của lớp `Student` hay không:",
+              "code_snippet": "def is_student(obj) -> bool:\n    return ___",
+              "options_json": null,
+              "correct_answer": "isinstance(obj, Student)",
+              "explanation_md": "Hàm tích hợp `isinstance(obj, Student)` kiểm tra `obj` thuộc lớp `Student` (hoặc lớp con của `Student`).",
+              "primary_error_type": "application"
+            }
+          ],
+          "coding_exercises": [
+            {
+              "title": "Xây dựng lớp Hình chữ nhật Rectangle cơ bản",
+              "problem_md": "Tạo lớp `Rectangle` có thuộc tính lớp `shape_type = \"RECTANGLE\"` và hai phương thức:\n- `area(self, width: int, height: int) -> int`: trả về diện tích `width * height`.\n- `perimeter(self, width: int, height: int) -> int`: trả về chu vi `2 * (width + height)`.",
+              "starter_code": "class Rectangle:\n    shape_type = \"RECTANGLE\"\n\n    def area(self, width: int, height: int) -> int:\n        pass\n\n    def perimeter(self, width: int, height: int) -> int:\n        pass\n",
+              "solution_code": "class Rectangle:\n    shape_type = \"RECTANGLE\"\n\n    def area(self, width: int, height: int) -> int:\n        return width * height\n\n    def perimeter(self, width: int, height: int) -> int:\n        return 2 * (width + height)\n",
+              "difficulty_weight": 1,
+              "hint_level_1": "Giữ nguyên tham số đầu tiên `self` cho cả hai phương thức `area` và `perimeter`.",
+              "hint_level_2": "Diện tích bằng `width * height`, chu vi bằng `2 * (width + height)`.",
+              "primary_error_type": "application",
+              "time_limit_sec": 3,
+              "test_cases": [
+                {
+                  "input_data": "r = Rectangle()\nprint(r.shape_type, r.area(4, 5), r.perimeter(4, 5))",
+                  "expected_output": "RECTANGLE 20 18",
+                  "is_hidden": false,
+                  "order_index": 1,
+                  "description": "Kiểm tra thuộc tính lớp, diện tích và chu vi"
+                },
+                {
+                  "input_data": "r = Rectangle()\nprint(r.area(7, 3), r.perimeter(7, 3))",
+                  "expected_output": "21 20",
+                  "is_hidden": true,
+                  "order_index": 2,
+                  "description": "Test ẩn kích thước 7x3"
+                },
+                {
+                  "input_data": "r = Rectangle()\nprint(r.shape_type, r.area(10, 2), r.perimeter(10, 2))",
+                  "expected_output": "RECTANGLE 20 24",
+                  "is_hidden": true,
+                  "order_index": 3,
+                  "description": "Test ẩn kích thước 10x2"
+                }
+              ]
+            },
+            {
+              "title": "Lớp Counter theo dõi số lượng thực thể đã tạo",
+              "problem_md": "Xây dựng lớp `TaskCounter` có thuộc tính lớp `total_created = 0`.\n- Mỗi khi khởi tạo một đối tượng `TaskCounter(name)`, lưu `self.name = name` và tăng `TaskCounter.total_created` lên 1.\n- Phương thức `label(self) -> str` trả về chuỗi `f'{self.name} (#{TaskCounter.total_created})'`.",
+              "starter_code": "class TaskCounter:\n    total_created = 0\n\n    def __init__(self, name: str):\n        pass\n\n    def label(self) -> str:\n        pass\n",
+              "solution_code": "class TaskCounter:\n    total_created = 0\n\n    def __init__(self, name: str):\n        self.name = name\n        TaskCounter.total_created += 1\n\n    def label(self) -> str:\n        return f'{self.name} (#{TaskCounter.total_created})'\n",
+              "difficulty_weight": 2,
+              "hint_level_1": "Tăng thuộc tính lớp bằng `TaskCounter.total_created += 1` (không dùng `self.total_created += 1` vì sẽ tạo thuộc tính thực thể riêng).",
+              "hint_level_2": "Trong `label(self)`, dùng f-string ghép `self.name` và `TaskCounter.total_created`.",
+              "primary_error_type": "concept",
+              "time_limit_sec": 3,
+              "test_cases": [
+                {
+                  "input_data": "TaskCounter.total_created = 0\nt1 = TaskCounter('Alpha')\nprint(t1.label())",
+                  "expected_output": "Alpha (#1)",
+                  "is_hidden": false,
+                  "order_index": 1,
+                  "description": "Tạo đối tượng đầu tiên"
+                },
+                {
+                  "input_data": "TaskCounter.total_created = 0\nt1 = TaskCounter('A')\nt2 = TaskCounter('B')\nprint(TaskCounter.total_created, t2.label())",
+                  "expected_output": "2 B (#2)",
+                  "is_hidden": false,
+                  "order_index": 2,
+                  "description": "Tạo 2 đối tượng liên tiếp"
+                },
+                {
+                  "input_data": "TaskCounter.total_created = 0\nfor i in range(4):\n    last = TaskCounter(f'T{i}')\nprint(TaskCounter.total_created, last.name)",
+                  "expected_output": "4 T3",
+                  "is_hidden": true,
+                  "order_index": 3,
+                  "description": "Tạo nhiều đối tượng trong vòng lặp"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "O2",
+          "title": "Phương thức khởi tạo __init__ & Tham chiếu self",
+          "description": "Cơ chế khởi tạo trạng thái đối tượng với __init__, vai trò bắt buộc của self và phân biệt thuộc tính lớp/thể hiện.",
+          "order_index": 2,
+          "prerequisites": [
+            "O1"
+          ],
+          "lessons": [
+            {
+              "title": "Bài 6.1: Bản chất tham chiếu self và hàm khởi tạo __init__",
+              "order_index": 1,
+              "estimated_minutes": 14,
+              "content_md": "# Phương thức `__init__` và Tham chiếu `self`\n\nKhi bạn gọi `sv = Student(\"B22DCCN001\", 7.8)`, Python tự động tạo đối tượng mới trong bộ nhớ rồi truyền chính đối tượng đó vào tham số đầu tiên `self` của `__init__`.\n\n```python\nclass Student:\n    def __init__(self, student_code: str, score: float) -> None:\n        self.student_code = student_code  # Thuộc tính thể hiện (Instance Attribute)\n        self.score = score\n\n    def is_mastered(self, threshold: float = 7.5) -> bool:\n        return self.score >= threshold\n\nsv = Student(\"B22DCCN001\", 8.2)\nprint(sv.student_code, \"->\", sv.is_mastered())  # B22DCCN001 -> True\n```\n\n> **Syntax Error phổ biến:** Quên khai báo `self` ở tham số đầu tiên của phương thức hoặc viết sai hai dấu gạch dưới của `__init__` (ví dụ `_init_`)."
+            },
+            {
+              "title": "Bài O2.2: Phương thức đặc biệt __str__, __repr__ và Tham số Mặc định trong __init__",
+              "order_index": 2,
+              "estimated_minutes": 12,
+              "content_md": "# Biểu diễn Đối tượng với `__str__` và Khởi tạo Linh hoạt\n\nPhương thức `__str__(self)` quyết định chuỗi hiển thị thân thiện khi gọi `print(obj)` hoặc `str(obj)`.\n\n```python\nclass Student:\n    def __init__(self, name: str, gpa: float = 0.0):\n        self.name = name\n        self.gpa = gpa\n\n    def __str__(self) -> str:\n        return f'Student({self.name}, GPA={self.gpa:.2f})'\n\nsv = Student('An', 3.5)\nprint(sv)  # Student(An, GPA=3.50)\n```\n\n> **Lưu ý lỗi thường gặp (Syntax & Concept Error):** `__init__` luôn có 2 dấu gạch dưới mỗi bên và **không được** trả về giá trị khác `None` (`TypeError`)."
+            }
+          ],
+          "questions": [
+            {
+              "question_type": "concept_mcq",
+              "skill_dimension": "theory",
+              "difficulty_weight": 1,
+              "prompt_md": "Vai trò của tham số đầu tiên `self` trong các phương thức thể hiện (instance methods) của lớp Python là gì?",
+              "code_snippet": null,
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "Tham chiếu trực tiếp tới chính đối tượng (instance) đang gọi phương thức đó",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "B",
+                  "text": "Tham chiếu tới lớp cha của lớp hiện tại",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "C",
+                  "text": "Biến toàn cục dùng chung cho mọi lớp trong file Python",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "D",
+                  "text": "Tham số tùy chọn có thể bỏ trống khi khai báo phương thức thông thường",
+                  "distractor_error_type": "syntax"
+                }
+              ],
+              "correct_answer": "A",
+              "explanation_md": "Khi gọi `sv.is_mastered()`, Python tự động truyền đối tượng `sv` vào tham số đầu tiên `self` của phương thức.",
+              "primary_error_type": "concept"
+            },
+            {
+              "question_type": "code_tracing",
+              "skill_dimension": "theory",
+              "difficulty_weight": 2,
+              "prompt_md": "Đoạn mã sau in ra hai giá trị nào (phân biệt thuộc tính lớp và thuộc tính thể hiện)?",
+              "code_snippet": "class Counter:\n    step = 1\n    def __init__(self, val):\n        self.val = val\n\nc1 = Counter(10)\nc2 = Counter(20)\nc1.step = 5\nprint(c1.val + c1.step, c2.val + c2.step)",
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "15 21",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "B",
+                  "text": "15 25",
+                  "distractor_error_type": "code_tracing"
+                },
+                {
+                  "key": "C",
+                  "text": "11 21",
+                  "distractor_error_type": "code_tracing"
+                },
+                {
+                  "key": "D",
+                  "text": "35 25",
+                  "distractor_error_type": "concept"
+                }
+              ],
+              "correct_answer": "A",
+              "explanation_md": "Lệnh `c1.step = 5` chỉ tạo thuộc tính thể hiện `step` riêng trên `c1` (che thuộc tính lớp), còn `c2.step` vẫn đọc giá trị `1` của lớp `Counter`.",
+              "primary_error_type": "code_tracing"
+            },
+            {
+              "question_type": "find_bug",
+              "skill_dimension": "code",
+              "difficulty_weight": 2,
+              "prompt_md": "Khi chạy `p = Point(3, 4)`, Python ném lỗi `TypeError: Point() takes no arguments`. Lỗi cú pháp nằm ở đâu?",
+              "code_snippet": "class Point:\n    def _init_(self, x, y):\n        self.x = x\n        self.y = y",
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "Dòng 2 viết `_init_` (1 dấu gạch dưới) thay vì `__init__` (2 dấu gạch dưới mỗi bên)",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "B",
+                  "text": "Dòng 2 thừa tham số `self` trong hàm khởi tạo",
+                  "distractor_error_type": "syntax"
+                },
+                {
+                  "key": "C",
+                  "text": "Hàm khởi tạo bắt buộc phải có `return self` ở dòng cuối",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "D",
+                  "text": "Phải khai báo `x = 0; y = 0` bên ngoài lớp trước",
+                  "distractor_error_type": "concept"
+                }
+              ],
+              "correct_answer": "A",
+              "explanation_md": "Phương thức khởi tạo đặc biệt (*dunder method*) trong Python bắt buộc viết chính xác `__init__`. Viết `_init_` khiến Python coi đó là hàm thường.",
+              "primary_error_type": "syntax"
+            },
+            {
+              "question_type": "fill_in_code",
+              "skill_dimension": "code",
+              "difficulty_weight": 2,
+              "prompt_md": "Điền dòng gán thuộc tính thể hiện `balance` từ tham số `initial_balance` trong hàm `__init__`:",
+              "code_snippet": "class Wallet:\n    def __init__(self, initial_balance: int) -> None:\n        ___",
+              "options_json": null,
+              "correct_answer": "self.balance = initial_balance",
+              "explanation_md": "Để lưu trạng thái gắn với từng đối tượng, cần gán vào `self.balance` thay vì biến cục bộ `balance`.",
+              "primary_error_type": "syntax"
+            },
+            {
+              "question_type": "concept_mcq",
+              "skill_dimension": "theory",
+              "difficulty_weight": 1,
+              "prompt_md": "Phương thức `__init__(self, ...)` trong Python có vai trò gì và nên trả về giá trị nào?",
+              "code_snippet": null,
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "Khởi tạo thuộc tính ban đầu cho đối tượng vừa tạo và mặc định trả về `None`",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "B",
+                  "text": "Bắt buộc phải có lệnh `return self` ở cuối hàm",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "C",
+                  "text": "Chỉ chạy khi gọi `del obj` để giải phóng bộ nhớ",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "D",
+                  "text": "Trả về chuỗi mô tả khi dùng hàm `print(obj)`",
+                  "distractor_error_type": "concept"
+                }
+              ],
+              "correct_answer": "A",
+              "explanation_md": "`__init__` khởi tạo trạng thái ban đầu cho instance và không được trả về giá trị khác `None` (nếu trả về sẽ gây `TypeError`).",
+              "primary_error_type": "concept"
+            },
+            {
+              "question_type": "code_tracing",
+              "skill_dimension": "theory",
+              "difficulty_weight": 2,
+              "prompt_md": "Đoạn mã sau in ra kết quả nào?",
+              "code_snippet": "class Box:\n    def __init__(self, w, h=2):\n        self.w = w\n        self.h = h\n    def area(self):\n        return self.w * self.h\n\nb1 = Box(5)\nb2 = Box(3, 4)\nprint(b1.area() + b2.area())",
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "22",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "B",
+                  "text": "17",
+                  "distractor_error_type": "code_tracing"
+                },
+                {
+                  "key": "C",
+                  "text": "12",
+                  "distractor_error_type": "code_tracing"
+                },
+                {
+                  "key": "D",
+                  "text": "TypeError do `Box(5)` thiếu tham số `h`",
+                  "distractor_error_type": "concept"
+                }
+              ],
+              "correct_answer": "A",
+              "explanation_md": "`b1` dùng giá trị mặc định `h=2` nên `b1.area() = 5*2 = 10`; `b2.area() = 3*4 = 12`. Tổng là `22`.",
+              "primary_error_type": "code_tracing"
+            },
+            {
+              "question_type": "code_tracing",
+              "skill_dimension": "theory",
+              "difficulty_weight": 3,
+              "prompt_md": "Đoạn mã sau in ra gì?",
+              "code_snippet": "class Wallet:\n    def __init__(self, amount):\n        self.amount = amount\n    def transfer(self, other, money):\n        self.amount -= money\n        other.amount += money\n\nw1 = Wallet(100)\nw2 = Wallet(40)\nw1.transfer(w2, 25)\nprint(w1.amount, w2.amount)",
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "75 65",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "B",
+                  "text": "100 65",
+                  "distractor_error_type": "code_tracing"
+                },
+                {
+                  "key": "C",
+                  "text": "75 40",
+                  "distractor_error_type": "code_tracing"
+                },
+                {
+                  "key": "D",
+                  "text": "125 15",
+                  "distractor_error_type": "logic"
+                }
+              ],
+              "correct_answer": "A",
+              "explanation_md": "`self` là `w1` (giảm 25 còn 75) và `other` là `w2` (tăng 25 lên 65), nên in `75 65`.",
+              "primary_error_type": "code_tracing"
+            },
+            {
+              "question_type": "find_bug",
+              "skill_dimension": "code",
+              "difficulty_weight": 2,
+              "prompt_md": "Sau khi tạo `p = Point(3, 4)`, lệnh `print(p.x)` báo `AttributeError: 'Point' object has no attribute 'x'`. Nguyên nhân là gì?",
+              "code_snippet": "class Point:\n    def __init__(self, x, y):\n        x = x\n        y = y",
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "Thiếu `self.` trước thuộc tính (`self.x = x`, `self.y = y`); viết `x = x` chỉ gán lại biến cục bộ",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "B",
+                  "text": "Tên tham số `x, y` không được trùng nhau",
+                  "distractor_error_type": "syntax"
+                },
+                {
+                  "key": "C",
+                  "text": "Thiếu lệnh `return self` cuối `__init__`",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "D",
+                  "text": "Phải khai báo `global x, y` trong `__init__`",
+                  "distractor_error_type": "concept"
+                }
+              ],
+              "correct_answer": "A",
+              "explanation_md": "Để lưu thuộc tính gắn với đối tượng, bắt buộc phải gán vào `self.x = x` và `self.y = y`.",
+              "primary_error_type": "application"
+            },
+            {
+              "question_type": "fill_in_code",
+              "skill_dimension": "code",
+              "difficulty_weight": 2,
+              "prompt_md": "Điền dòng lệnh vào chỗ `___` để phương thức `__str__` trả về chuỗi dạng `'Item: <name>'`:",
+              "code_snippet": "class Item:\n    def __init__(self, name: str):\n        self.name = name\n    def __str__(self) -> str:\n        return ___",
+              "options_json": null,
+              "correct_answer": "f'Item: {self.name}' || f\"Item: {self.name}\" || 'Item: ' + self.name || \"Item: \" + self.name",
+              "explanation_md": "Dùng f-string `f'Item: {self.name}'` (hoặc nối chuỗi `'Item: ' + self.name`) để định dạng chuỗi biểu diễn đối tượng.",
+              "primary_error_type": "application"
+            }
+          ],
+          "coding_exercises": [
+            {
+              "title": "Lớp Hồ sơ Sinh viên với __init__ và self",
+              "problem_md": "Viết lớp `StudentProfile` gồm:\n- `__init__(self, code: str, theory: float, coding: float)` lưu 3 thuộc tính thể hiện `self.code`, `self.theory`, `self.coding`.\n- `weighted_score(self) -> float` trả về điểm tổng hợp `round(0.4 * self.theory + 0.6 * self.coding, 2)`.\n- `is_passed(self) -> bool` trả về `True` nếu `self.weighted_score() >= 75.0` **và** `self.coding >= 65.0`, ngược lại `False`.",
+              "starter_code": "class StudentProfile:\n    def __init__(self, code: str, theory: float, coding: float) -> None:\n        pass\n\n    def weighted_score(self) -> float:\n        pass\n\n    def is_passed(self) -> bool:\n        pass\n",
+              "solution_code": "class StudentProfile:\n    def __init__(self, code: str, theory: float, coding: float) -> None:\n        self.code = code\n        self.theory = theory\n        self.coding = coding\n\n    def weighted_score(self) -> float:\n        return round(0.4 * self.theory + 0.6 * self.coding, 2)\n\n    def is_passed(self) -> bool:\n        return self.weighted_score() >= 75.0 and self.coding >= 65.0\n",
+              "difficulty_weight": 2,
+              "hint_level_1": "Gán đầy đủ `self.code`, `self.theory`, `self.coding` trong `__init__` (chú ý 2 dấu gạch dưới mỗi bên).",
+              "hint_level_2": "Trong `is_passed(self)`, gọi `self.weighted_score() >= 75.0 and self.coding >= 65.0` để kiểm tra sàn thực hành code.",
+              "primary_error_type": "syntax",
+              "time_limit_sec": 3,
+              "test_cases": [
+                {
+                  "input_data": "s = StudentProfile('SV01', 80.0, 75.0)\nprint(s.weighted_score(), s.is_passed())",
+                  "expected_output": "77.0 True",
+                  "is_hidden": false,
+                  "order_index": 1,
+                  "description": "Đạt cả điểm tổng hợp và sàn code"
+                },
+                {
+                  "input_data": "s = StudentProfile('SV02', 100.0, 60.0)\nprint(s.weighted_score(), s.is_passed())",
+                  "expected_output": "76.0 False",
+                  "is_hidden": false,
+                  "order_index": 2,
+                  "description": "Điểm tổng >= 75 nhưng vi phạm sàn code < 65"
+                },
+                {
+                  "input_data": "s = StudentProfile('SV03', 75.0, 75.0)\nprint(s.code, s.is_passed())",
+                  "expected_output": "SV03 True",
+                  "is_hidden": true,
+                  "order_index": 3,
+                  "description": "Điểm biên chính xác 75.0"
+                }
+              ]
+            },
+            {
+              "title": "Lớp Vector2D với độ dài và cộng vector",
+              "problem_md": "Xây dựng lớp `Vector2D` nhận `(x: float = 0.0, y: float = 0.0)` trong `__init__`:\n- Phương thức `add(self, other: 'Vector2D') -> 'Vector2D'` trả về một `Vector2D` mới có tọa độ `(self.x + other.x, self.y + other.y)`.\n- Phương thức `__str__(self) -> str` trả về chuỗi dạng `'Vector2D(x, y)'`.",
+              "starter_code": "class Vector2D:\n    def __init__(self, x: float = 0.0, y: float = 0.0):\n        pass\n\n    def add(self, other: 'Vector2D') -> 'Vector2D':\n        pass\n\n    def __str__(self) -> str:\n        pass\n",
+              "solution_code": "class Vector2D:\n    def __init__(self, x: float = 0.0, y: float = 0.0):\n        self.x = x\n        self.y = y\n\n    def add(self, other: 'Vector2D') -> 'Vector2D':\n        return Vector2D(self.x + other.x, self.y + other.y)\n\n    def __str__(self) -> str:\n        return f'Vector2D({self.x}, {self.y})'\n",
+              "difficulty_weight": 2,
+              "hint_level_1": "Trong `__init__`, gán `self.x = x` và `self.y = y`.",
+              "hint_level_2": "Trong `add`, trả về đối tượng mới `Vector2D(self.x + other.x, self.y + other.y)` mà không làm thay đổi `self`.",
+              "primary_error_type": "application",
+              "time_limit_sec": 3,
+              "test_cases": [
+                {
+                  "input_data": "v = Vector2D(3, 4)\nprint(v)",
+                  "expected_output": "Vector2D(3, 4)",
+                  "is_hidden": false,
+                  "order_index": 1,
+                  "description": "Khởi tạo và in __str__"
+                },
+                {
+                  "input_data": "v1 = Vector2D(1, 2)\nv2 = Vector2D(4, -1)\nprint(v1.add(v2))",
+                  "expected_output": "Vector2D(5, 1)",
+                  "is_hidden": false,
+                  "order_index": 2,
+                  "description": "Cộng 2 vector"
+                },
+                {
+                  "input_data": "v0 = Vector2D()\nprint(v0)",
+                  "expected_output": "Vector2D(0.0, 0.0)",
+                  "is_hidden": true,
+                  "order_index": 3,
+                  "description": "Giá trị mặc định"
+                },
+                {
+                  "input_data": "v1 = Vector2D(2, 3)\nv2 = Vector2D(1, 1)\n_ = v1.add(v2)\nprint(v1)",
+                  "expected_output": "Vector2D(2, 3)",
+                  "is_hidden": true,
+                  "order_index": 4,
+                  "description": "Không biến đổi vector gốc"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "O3",
+          "title": "Tính đóng gói (Encapsulation) & @property",
+          "description": "Bảo vệ bất biến dữ liệu nội bộ với quy ước _protected, __private và kiểm soát truy cập bằng @property.",
+          "order_index": 3,
+          "prerequisites": [
+            "O2"
+          ],
+          "lessons": [
+            {
+              "title": "Bài 7.1: Bảo vệ trạng thái đối tượng với __private và @property",
+              "order_index": 1,
+              "estimated_minutes": 14,
+              "content_md": "# Tính đóng gói (`Encapsulation`) và `@property`\n\nĐóng gói ngăn mã bên ngoài gán dữ liệu bất hợp lệ (như điểm âm hoặc số dư âm) trực tiếp vào thuộc tính nội bộ.\n\n```python\nclass MasteryRecord:\n    def __init__(self, topic_code: str, score: float = 0.0) -> None:\n        self.topic_code = topic_code\n        self.__score = 0.0\n        self.score = score  # Đi qua setter để kiểm tra ràng buộc\n\n    @property\n    def score(self) -> float:\n        return self.__score\n\n    @score.setter\n    def score(self, value: float) -> None:\n        if not (0.0 <= value <= 100.0):\n            raise ValueError(\"Điểm năng lực phải nằm trong đoạn [0, 100].\")\n        self.__score = float(value)\n\nrec = MasteryRecord(\"O3\", 82.5)\nprint(rec.score)  # 82.5\n```"
+            },
+            {
+              "title": "Bài O3.2: Kiểm soát Hợp lệ Dữ liệu với @property và Setter",
+              "order_index": 2,
+              "estimated_minutes": 14,
+              "content_md": "# Bảo vệ Trạng thái Đối tượng bằng `@property` và `@<attr>.setter`\n\nThay vì cho phép gán tự do `acc.balance = -500`, Python khuyến khích dùng `@property` để giữ cú pháp truy cập tự nhiên nhưng vẫn kiểm tra bất biến (invariant).\n\n```python\nclass Temperature:\n    def __init__(self, celsius: float):\n        self.celsius = celsius  # Gọi qua setter để kiểm tra ngay\n\n    @property\n    def celsius(self) -> float:\n        return self._celsius\n\n    @celsius.setter\n    def celsius(self, value: float) -> None:\n        if value < -273.15:\n            raise ValueError('Nhiệt độ không thể dưới độ không tuyệt đối')\n        self._celsius = float(value)\n```\n\n- Quy ước `_attr` (1 gạch dưới): nội bộ (protected).\n- Quy ước `__attr` (2 gạch dưới): name mangling thành `_ClassName__attr` để tránh đụng tên khi kế thừa."
+            }
+          ],
+          "questions": [
+            {
+              "question_type": "concept_mcq",
+              "skill_dimension": "theory",
+              "difficulty_weight": 2,
+              "prompt_md": "Trong Python OOP, đặt hai dấu gạch dưới trước tên thuộc tính (ví dụ `self.__score`) kích hoạt cơ chế nào?",
+              "code_snippet": null,
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "Name Mangling (đổi tên nội bộ thành `_ClassName__score`) để ngăn truy cập/ghi đè vô tình từ bên ngoài",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "B",
+                  "text": "Biến thuộc tính đó thành hằng số không thể thay đổi ngay cả bên trong lớp",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "C",
+                  "text": "Tự động xóa thuộc tính khỏi bộ nhớ sau khi hàm `__init__` chạy xong",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "D",
+                  "text": "Báo lỗi SyntaxError vì chỉ phương thức dunder mới được dùng `__`",
+                  "distractor_error_type": "syntax"
+                }
+              ],
+              "correct_answer": "A",
+              "explanation_md": "Tiền tố `__` (không có `__` ở cuối) kích hoạt *Name Mangling* nhằm bảo vệ trạng thái nội bộ của lớp theo nguyên lý Đóng gói (*Encapsulation*).",
+              "primary_error_type": "concept"
+            },
+            {
+              "question_type": "code_tracing",
+              "skill_dimension": "theory",
+              "difficulty_weight": 3,
+              "prompt_md": "Đoạn mã sử dụng `@property` và setter kiểm tra ràng buộc dưới đây in ra kết quả gì?",
+              "code_snippet": "class ExamScore:\n    def __init__(self, val):\n        self.__val = 0\n        self.val = val\n    @property\n    def val(self):\n        return self.__val\n    @val.setter\n    def val(self, v):\n        self.__val = max(0, min(100, v))\n\ns = ExamScore(120)\ns.val = -15\nprint(s.val)",
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "0",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "B",
+                  "text": "-15",
+                  "distractor_error_type": "code_tracing"
+                },
+                {
+                  "key": "C",
+                  "text": "120",
+                  "distractor_error_type": "code_tracing"
+                },
+                {
+                  "key": "D",
+                  "text": "100",
+                  "distractor_error_type": "logic"
+                }
+              ],
+              "correct_answer": "A",
+              "explanation_md": "Khởi tạo `ExamScore(120)` đi qua setter kẹp về `100`; sau đó `s.val = -15` tiếp tục đi qua setter `max(0, min(100, -15))` nên kết quả cuối cùng là `0`.",
+              "primary_error_type": "code_tracing"
+            },
+            {
+              "question_type": "find_bug",
+              "skill_dimension": "code",
+              "difficulty_weight": 3,
+              "prompt_md": "Getter `@property` dưới đây gây lỗi đệ quy vô hạn `RecursionError` ngay khi đọc `acc.balance`. Vì sao?",
+              "code_snippet": "class Account:\n    def __init__(self, b):\n        self.__balance = b\n    @property\n    def balance(self):\n        return self.balance",
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "Dòng 6 viết `return self.balance` tự gọi lại chính property `balance` thay vì trả về biến nội bộ `self.__balance`",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "B",
+                  "text": "Dòng 4 không được đặt decorator `@property` bên trong `class`",
+                  "distractor_error_type": "syntax"
+                },
+                {
+                  "key": "C",
+                  "text": "Dòng 5 phương thức `balance` thiếu tham số thứ hai `value`",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "D",
+                  "text": "Biến `self.__balance` không thể dùng kiểu số nguyên",
+                  "distractor_error_type": "concept"
+                }
+              ],
+              "correct_answer": "A",
+              "explanation_md": "Bên trong `@property def balance(self):`, việc truy cập `self.balance` sẽ gọi đệ quy lại chính getter đó; phải trả về thuộc tính lưu trữ `self.__balance`.",
+              "primary_error_type": "logic"
+            },
+            {
+              "question_type": "fill_in_code",
+              "skill_dimension": "code",
+              "difficulty_weight": 2,
+              "prompt_md": "Điền decorator chuẩn của Python ở dòng `___` để biến phương thức `price(self)` thành thuộc tính chỉ đọc (getter):",
+              "code_snippet": "class Product:\n    def __init__(self, price: float):\n        self.__price = price\n\n    ___\n    def price(self) -> float:\n        return self.__price",
+              "options_json": null,
+              "correct_answer": "@property",
+              "explanation_md": "Decorator `@property` cho phép đọc `item.price` như thuộc tính đồng thời giữ nguyên khả năng kiểm soát đóng gói.",
+              "primary_error_type": "syntax"
+            },
+            {
+              "question_type": "concept_mcq",
+              "skill_dimension": "theory",
+              "difficulty_weight": 2,
+              "prompt_md": "Trong Python, khi một thuộc tính được đặt tên với 2 dấu gạch dưới ở đầu (`self.__pin`) bên trong lớp `Card`, cơ chế **name mangling** đổi tên nội bộ thành gì?",
+              "code_snippet": null,
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "`_Card__pin`",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "B",
+                  "text": "`__Card_pin`",
+                  "distractor_error_type": "syntax"
+                },
+                {
+                  "key": "C",
+                  "text": "`Card__pin`",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "D",
+                  "text": "Không đổi tên mà khóa cứng ở mức trình biên dịch",
+                  "distractor_error_type": "concept"
+                }
+              ],
+              "correct_answer": "A",
+              "explanation_md": "Python áp dụng name mangling đổi `__attr` trong lớp `ClassName` thành `_ClassName__attr` nhằm giảm xung đột tên khi kế thừa.",
+              "primary_error_type": "concept"
+            },
+            {
+              "question_type": "code_tracing",
+              "skill_dimension": "theory",
+              "difficulty_weight": 3,
+              "prompt_md": "Đoạn mã sau in ra giá trị nào?",
+              "code_snippet": "class Score:\n    def __init__(self, val):\n        self._val = 0\n        self.val = val\n    @property\n    def val(self):\n        return self._val\n    @val.setter\n    def val(self, v):\n        if 0 <= v <= 10:\n            self._val = v\n\ns = Score(8)\ns.val = 15\nprint(s.val)",
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "8",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "B",
+                  "text": "15",
+                  "distractor_error_type": "code_tracing"
+                },
+                {
+                  "key": "C",
+                  "text": "0",
+                  "distractor_error_type": "code_tracing"
+                },
+                {
+                  "key": "D",
+                  "text": "ValueError",
+                  "distractor_error_type": "logic"
+                }
+              ],
+              "correct_answer": "A",
+              "explanation_md": "Khi tạo `Score(8)`, setter gán `_val = 8`. Khi gán `s.val = 15`, điều kiện `0 <= 15 <= 10` sai nên setter bỏ qua và giữ nguyên `8`.",
+              "primary_error_type": "code_tracing"
+            },
+            {
+              "question_type": "find_bug",
+              "skill_dimension": "code",
+              "difficulty_weight": 3,
+              "prompt_md": "Lớp `Product` dưới đây gây lỗi `RecursionError: maximum recursion depth exceeded` ngay khi khởi tạo `Product(100)`. Vì sao?",
+              "code_snippet": "class Product:\n    def __init__(self, price):\n        self.price = price\n    @property\n    def price(self):\n        return self.price\n    @price.setter\n    def price(self, val):\n        self.price = val",
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "Getter và setter cùng truy cập `self.price` thay vì thuộc tính nội bộ `self._price` nên tự gọi đệ quy vô hạn",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "B",
+                  "text": "Không được dùng `@property` cùng tên với tham số `price` của `__init__`",
+                  "distractor_error_type": "syntax"
+                },
+                {
+                  "key": "C",
+                  "text": "Decorator `@price.setter` phải đặt trước `@property`",
+                  "distractor_error_type": "syntax"
+                },
+                {
+                  "key": "D",
+                  "text": "Thiếu `return val` trong hàm setter",
+                  "distractor_error_type": "concept"
+                }
+              ],
+              "correct_answer": "A",
+              "explanation_md": "Bên trong getter/setter của property `price`, phải đọc/ghi vào thuộc tính lưu trữ riêng `self._price` để tránh gọi lại chính property gây đệ quy vô hạn.",
+              "primary_error_type": "logic"
+            },
+            {
+              "question_type": "find_bug",
+              "skill_dimension": "code",
+              "difficulty_weight": 1,
+              "prompt_md": "Đoạn mã sau phát sinh `AttributeError: property 'radius' has no setter` khi gán `c.radius = 10`. Cần sửa thế nào?",
+              "code_snippet": "class Circle:\n    def __init__(self, r):\n        self._radius = r\n    @property\n    def radius(self):\n        return self._radius\n\nc = Circle(5)\nc.radius = 10",
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "Bổ sung phương thức `@radius.setter` để cho phép gán giá trị mới cho `radius`",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "B",
+                  "text": "Xóa từ khóa `self` khỏi phương thức `radius`",
+                  "distractor_error_type": "syntax"
+                },
+                {
+                  "key": "C",
+                  "text": "Đổi `@property` thành `@staticmethod`",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "D",
+                  "text": "Gọi `c.radius(10)` thay vì `c.radius = 10`",
+                  "distractor_error_type": "application"
+                }
+              ],
+              "correct_answer": "A",
+              "explanation_md": "Một `@property` chưa có `@<name>.setter` là thuộc tính chỉ đọc (read-only). Cần định nghĩa thêm `@radius.setter` để hỗ trợ phép gán.",
+              "primary_error_type": "application"
+            },
+            {
+              "question_type": "fill_in_code",
+              "skill_dimension": "code",
+              "difficulty_weight": 2,
+              "prompt_md": "Điền decorator còn thiếu vào chỗ `___` để định nghĩa setter kiểm soát giá trị cho thuộc tính `age`:",
+              "code_snippet": "class Person:\n    @property\n    def age(self):\n        return self._age\n    ___\n    def age(self, value):\n        if value < 0:\n            raise ValueError('Tuổi không âm')\n        self._age = value",
+              "options_json": null,
+              "correct_answer": "@age.setter",
+              "explanation_md": "Setter của property `age` được khai báo bằng decorator `@age.setter`.",
+              "primary_error_type": "syntax"
+            }
+          ],
+          "coding_exercises": [
+            {
+              "title": "Đóng gói Ví điện tử SafeWallet với @property",
+              "problem_md": "Xây dựng lớp `SafeWallet` bảo vệ số dư âm:\n- `__init__(self, initial: int = 0)` lưu số dư nội bộ `self.__balance = max(0, initial)`.\n- Thuộc tính `@property def balance(self) -> int` trả về `self.__balance`.\n- `deposit(self, amount: int) -> bool`: nếu `amount > 0` thì cộng vào `self.__balance` và trả về `True`, ngược lại giữ nguyên và trả về `False`.\n- `withdraw(self, amount: int) -> bool`: nếu `0 < amount <= self.__balance` thì trừ `self.__balance` và trả về `True`, ngược lại trả về `False`.",
+              "starter_code": "class SafeWallet:\n    def __init__(self, initial: int = 0) -> None:\n        self.__balance = max(0, initial)\n\n    @property\n    def balance(self) -> int:\n        pass\n\n    def deposit(self, amount: int) -> bool:\n        pass\n\n    def withdraw(self, amount: int) -> bool:\n        pass\n",
+              "solution_code": "class SafeWallet:\n    def __init__(self, initial: int = 0) -> None:\n        self.__balance = max(0, initial)\n\n    @property\n    def balance(self) -> int:\n        return self.__balance\n\n    def deposit(self, amount: int) -> bool:\n        if amount > 0:\n            self.__balance += amount\n            return True\n        return False\n\n    def withdraw(self, amount: int) -> bool:\n        if 0 < amount <= self.__balance:\n            self.__balance -= amount\n            return True\n        return False\n",
+              "difficulty_weight": 3,
+              "hint_level_1": "Trong `@property def balance(self):`, trả về `self.__balance` (tránh viết `self.balance` gây đệ quy vô hạn).",
+              "hint_level_2": "Kiểm tra chặt điều kiện `0 < amount <= self.__balance` trước khi trừ tiền trong `withdraw`.",
+              "primary_error_type": "logic",
+              "time_limit_sec": 3,
+              "test_cases": [
+                {
+                  "input_data": "w = SafeWallet(100)\nprint(w.deposit(50), w.withdraw(120), w.balance)",
+                  "expected_output": "True True 30",
+                  "is_hidden": false,
+                  "order_index": 1,
+                  "description": "Nạp và rút hợp lệ"
+                },
+                {
+                  "input_data": "w = SafeWallet(40)\nprint(w.withdraw(50), w.deposit(-10), w.balance)",
+                  "expected_output": "False False 40",
+                  "is_hidden": false,
+                  "order_index": 2,
+                  "description": "Chặn rút quá số dư và nạp số âm"
+                },
+                {
+                  "input_data": "w = SafeWallet(-20)\nprint(w.balance, w.withdraw(0))",
+                  "expected_output": "0 False",
+                  "is_hidden": true,
+                  "order_index": 3,
+                  "description": "Khởi tạo âm tự kẹp về 0 và rút 0 bị từ chối"
+                }
+              ]
+            },
+            {
+              "title": "Lớp StudentGrade đóng gói điểm số trong [0, 10]",
+              "problem_md": "Xây dựng lớp `StudentGrade` lưu trữ điểm số nội bộ `_score`:\n- `__init__(self, name: str, score: float)` gán `self.name = name` và dùng property setter `self.score = score`.\n- `@property def score(self) -> float` trả về `self._score`.\n- `@score.setter` chỉ chấp nhận `0.0 <= value <= 10.0`; nếu ngoài đoạn này phải ném `ValueError`.",
+              "starter_code": "class StudentGrade:\n    def __init__(self, name: str, score: float):\n        pass\n\n    @property\n    def score(self) -> float:\n        pass\n\n    @score.setter\n    def score(self, value: float) -> None:\n        pass\n",
+              "solution_code": "class StudentGrade:\n    def __init__(self, name: str, score: float):\n        self.name = name\n        self.score = score\n\n    @property\n    def score(self) -> float:\n        return self._score\n\n    @score.setter\n    def score(self, value: float) -> None:\n        if not (0.0 <= value <= 10.0):\n            raise ValueError('Score must be between 0 and 10')\n        self._score = float(value)\n",
+              "difficulty_weight": 3,
+              "hint_level_1": "Lưu trữ vào `self._score` bên trong getter/setter để tránh đệ quy vô hạn.",
+              "hint_level_2": "Kiểm tra `if not (0.0 <= value <= 10.0): raise ValueError(...)` trong `@score.setter`.",
+              "primary_error_type": "logic",
+              "time_limit_sec": 3,
+              "test_cases": [
+                {
+                  "input_data": "sg = StudentGrade('An', 8.5)\nprint(sg.name, sg.score)",
+                  "expected_output": "An 8.5",
+                  "is_hidden": false,
+                  "order_index": 1,
+                  "description": "Khởi tạo hợp lệ"
+                },
+                {
+                  "input_data": "sg = StudentGrade('Binh', 6)\nsg.score = 10\nprint(sg.score)",
+                  "expected_output": "10.0",
+                  "is_hidden": false,
+                  "order_index": 2,
+                  "description": "Cập nhật điểm biên 10"
+                },
+                {
+                  "input_data": "sg = StudentGrade('Chi', 7)\ntry:\n    sg.score = 11\n    print('NO_ERR')\nexcept ValueError:\n    print('VALUE_ERROR')",
+                  "expected_output": "VALUE_ERROR",
+                  "is_hidden": true,
+                  "order_index": 3,
+                  "description": "Chặn điểm > 10"
+                },
+                {
+                  "input_data": "try:\n    StudentGrade('Dung', -1)\n    print('NO_ERR')\nexcept ValueError:\n    print('VALUE_ERROR')",
+                  "expected_output": "VALUE_ERROR",
+                  "is_hidden": true,
+                  "order_index": 4,
+                  "description": "Chặn điểm âm ngay khi khởi tạo"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "O4",
+          "title": "Kế thừa (Inheritance), super() & Đa hình (Polymorphism)",
+          "description": "Tái sử dụng mã nguồn qua lớp cha - lớp con, ủy quyền khởi tạo với super() và ghi đè phương thức đa hình.",
+          "order_index": 4,
+          "prerequisites": [
+            "O2",
+            "O3"
+          ],
+          "lessons": [
+            {
+              "title": "Bài 8.1: Kế thừa lớp cha với super() và Đa hình phương thức",
+              "order_index": 1,
+              "estimated_minutes": 15,
+              "content_md": "# Kế thừa (`Inheritance`) và Đa hình (`Polymorphism`)\n\nLớp con kế thừa thuộc tính/phương thức từ lớp cha và dùng `super().__init__(...)` để khởi tạo phần dữ liệu chung đúng chuẩn MRO (*Method Resolution Order*).\n\n```python\nclass AssessmentItem:\n    def __init__(self, code: str, weight: int) -> None:\n        self.code = code\n        self.weight = weight\n\n    def max_points(self) -> float:\n        return float(self.weight * 10)\n\n\nclass CodingItem(AssessmentItem):\n    def __init__(self, code: str, weight: int, test_cases: int) -> None:\n        super().__init__(code, weight)\n        self.test_cases = test_cases\n\n    def max_points(self) -> float:  # Ghi đè đa hình (Method Overriding)\n        return super().max_points() + self.test_cases * 2.0\n\n\nitems: list[AssessmentItem] = [AssessmentItem(\"Q1\", 2), CodingItem(\"C1\", 3, 5)]\nfor item in items:\n    print(item.code, \"->\", item.max_points())\n```"
+            },
+            {
+              "title": "Bài O4.2: Đa hình (Polymorphism), Ghi đè Phương thức & Kiểm tra kiểu isinstance()",
+              "order_index": 2,
+              "estimated_minutes": 14,
+              "content_md": "# Đa hình (Polymorphism) và Ghi đè Phương thức (Method Overriding)\n\nĐa hình cho phép các lớp con cài đặt hành vi riêng cho cùng một tên phương thức, giúp hàm xử lý chung hoạt động mà không cần `if/elif` kiểm tra từng lớp cụ thể.\n\n```python\nclass Shape:\n    def area(self) -> float:\n        return 0.0\n\nclass Rectangle(Shape):\n    def __init__(self, w: float, h: float):\n        self.w = w\n        self.h = h\n    def area(self) -> float:\n        return self.w * self.h\n\nclass Square(Rectangle):\n    def __init__(self, side: float):\n        super().__init__(side, side)\n\nshapes = [Rectangle(3, 4), Square(5)]\nprint([s.area() for s in shapes])  # [12, 25]\n```\n\n- Dùng `super().__init__(...)` để tái sử dụng logic khởi tạo của lớp cha.\n- `isinstance(Square(5), Rectangle)` trả về `True`, còn `type(Square(5)) is Rectangle` trả về `False`."
+            }
+          ],
+          "questions": [
+            {
+              "question_type": "concept_mcq",
+              "skill_dimension": "theory",
+              "difficulty_weight": 2,
+              "prompt_md": "Mục đích chính của lời gọi `super().__init__(...)` trong phương thức khởi tạo của lớp con là gì?",
+              "code_snippet": null,
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "Ủy quyền cho lớp cha khởi tạo đúng các thuộc tính chung theo thứ tự phân giải MRO, tránh lặp mã",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "B",
+                  "text": "Xóa toàn bộ phương thức của lớp cha khỏi bộ nhớ",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "C",
+                  "text": "Tạo ra một đối tượng lớp cha tách rời hoàn toàn khỏi `self`",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "D",
+                  "text": "Bắt buộc truyền thêm `self` vào `super().__init__(self, ...)`",
+                  "distractor_error_type": "syntax"
+                }
+              ],
+              "correct_answer": "A",
+              "explanation_md": "`super()` tự động gắn đối tượng hiện tại `self` và gọi `__init__` của lớp cha theo chuẩn MRO (*Method Resolution Order*).",
+              "primary_error_type": "concept"
+            },
+            {
+              "question_type": "code_tracing",
+              "skill_dimension": "theory",
+              "difficulty_weight": 3,
+              "prompt_md": "Đoạn mã thể hiện tính Đa hình (*Polymorphism*) dưới đây in ra chuỗi nào?",
+              "code_snippet": "class BaseTask:\n    def cost(self):\n        return 10\n\nclass UrgentTask(BaseTask):\n    def cost(self):\n        return super().cost() + 15\n\ntasks = [BaseTask(), UrgentTask()]\nprint([t.cost() for t in tasks])",
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "[10, 25]",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "B",
+                  "text": "[10, 15]",
+                  "distractor_error_type": "code_tracing"
+                },
+                {
+                  "key": "C",
+                  "text": "[10, 10]",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "D",
+                  "text": "[25, 25]",
+                  "distractor_error_type": "code_tracing"
+                }
+              ],
+              "correct_answer": "A",
+              "explanation_md": "`BaseTask().cost()` trả về `10`; `UrgentTask().cost()` ghi đè đa hình và cộng `super().cost()` (`10`) với `15` thành `25`.",
+              "primary_error_type": "code_tracing"
+            },
+            {
+              "question_type": "find_bug",
+              "skill_dimension": "code",
+              "difficulty_weight": 3,
+              "prompt_md": "Khi khởi tạo `mgr = Manager('Lan', 'IT')`, dòng `print(mgr.name)` văng lỗi `AttributeError: 'Manager' object has no attribute 'name'`. Nguyên nhân ở đâu?",
+              "code_snippet": "class Staff:\n    def __init__(self, name):\n        self.name = name\n\nclass Manager(Staff):\n    def __init__(self, name, dept):\n        self.dept = dept",
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "`Manager.__init__` ghi đè `__init__` của `Staff` nhưng quên gọi `super().__init__(name)`",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "B",
+                  "text": "Cú pháp kế thừa phải viết `class Manager extends Staff:`",
+                  "distractor_error_type": "syntax"
+                },
+                {
+                  "key": "C",
+                  "text": "Lớp con trong Python không được phép có thêm tham số `dept`",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "D",
+                  "text": "Thuộc tính `self.name` trong `Staff` tự động là private nên lớp con không có",
+                  "distractor_error_type": "concept"
+                }
+              ],
+              "correct_answer": "A",
+              "explanation_md": "Khi lớp con định nghĩa `__init__` riêng, `__init__` của lớp cha không tự động chạy nếu không gọi `super().__init__(name)`.",
+              "primary_error_type": "application"
+            },
+            {
+              "question_type": "fill_in_code",
+              "skill_dimension": "code",
+              "difficulty_weight": 2,
+              "prompt_md": "Điền lời gọi khởi tạo lớp cha vào chỗ `___` để chuyển tiếp `code` và `weight` lên lớp cha `AssessmentItem`:",
+              "code_snippet": "class CodingItem(AssessmentItem):\n    def __init__(self, code: str, weight: int, cases: int):\n        ___\n        self.cases = cases",
+              "options_json": null,
+              "correct_answer": "super().__init__(code, weight)",
+              "explanation_md": "Trong Python 3, dùng `super().__init__(code, weight)` (không truyền `self` lặp lại vào trong `__init__`).",
+              "primary_error_type": "syntax"
+            },
+            {
+              "question_type": "concept_mcq",
+              "skill_dimension": "theory",
+              "difficulty_weight": 2,
+              "prompt_md": "Trong kế thừa đơn/đa kế thừa của Python, hàm `super()` thực hiện chức năng chính nào?",
+              "code_snippet": null,
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "Trả về đối tượng proxy ủy quyền gọi phương thức của lớp cha theo thứ tự MRO (Method Resolution Order)",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "B",
+                  "text": "Xóa toàn bộ phương thức của lớp cha để lớp con viết lại từ đầu",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "C",
+                  "text": "Biến mọi thuộc tính của lớp con thành private",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "D",
+                  "text": "Chỉ dùng được cho phương thức `__str__`",
+                  "distractor_error_type": "concept"
+                }
+              ],
+              "correct_answer": "A",
+              "explanation_md": "`super()` tìm kiếm và gọi phương thức kế tiếp trong chuỗi MRO, giúp tái sử dụng logic lớp cha sạch và an toàn.",
+              "primary_error_type": "concept"
+            },
+            {
+              "question_type": "code_tracing",
+              "skill_dimension": "theory",
+              "difficulty_weight": 3,
+              "prompt_md": "Đoạn mã minh họa đa hình sau đây in ra kết quả nào?",
+              "code_snippet": "class Animal:\n    def speak(self):\n        return '...'\n\nclass Dog(Animal):\n    def speak(self):\n        return 'Woof'\n\nclass Cat(Animal):\n    pass\n\npets = [Dog(), Cat()]\nprint(','.join(p.speak() for p in pets))",
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "Woof,...",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "B",
+                  "text": "...,...",
+                  "distractor_error_type": "code_tracing"
+                },
+                {
+                  "key": "C",
+                  "text": "Woof,Woof",
+                  "distractor_error_type": "code_tracing"
+                },
+                {
+                  "key": "D",
+                  "text": "AttributeError do `Cat` không có hàm `speak`",
+                  "distractor_error_type": "concept"
+                }
+              ],
+              "correct_answer": "A",
+              "explanation_md": "`Dog` ghi đè `speak()` trả về `'Woof'`, còn `Cat` không ghi đè nên kế thừa `Animal.speak()` trả về `'...'`.",
+              "primary_error_type": "code_tracing"
+            },
+            {
+              "question_type": "find_bug",
+              "skill_dimension": "code",
+              "difficulty_weight": 2,
+              "prompt_md": "Khi chạy `m = Manager('Lan', 'IT'); print(m.name)`, chương trình báo `AttributeError: 'Manager' object has no attribute 'name'`. Vì sao?",
+              "code_snippet": "class Employee:\n    def __init__(self, name):\n        self.name = name\n\nclass Manager(Employee):\n    def __init__(self, name, dept):\n        self.dept = dept",
+              "options_json": [
+                {
+                  "key": "A",
+                  "text": "`Manager.__init__` ghi đè `__init__` của lớp cha nhưng quên gọi `super().__init__(name)`",
+                  "distractor_error_type": null
+                },
+                {
+                  "key": "B",
+                  "text": "Lớp `Manager` không thể nhận 2 tham số vì `Employee` chỉ có 1 tham số",
+                  "distractor_error_type": "concept"
+                },
+                {
+                  "key": "C",
+                  "text": "Sai cú pháp kế thừa `class Manager(Employee):`",
+                  "distractor_error_type": "syntax"
+                },
+                {
+                  "key": "D",
+                  "text": "Thuộc tính `self.name` ở lớp cha là private nên lớp con không đọc được",
+                  "distractor_error_type": "concept"
+                }
+              ],
+              "correct_answer": "A",
+              "explanation_md": "Khi lớp con định nghĩa `__init__` riêng, `__init__` của lớp cha không tự chạy trừ khi gọi tường minh `super().__init__(name)`.",
+              "primary_error_type": "application"
+            },
+            {
+              "question_type": "fill_in_code",
+              "skill_dimension": "code",
+              "difficulty_weight": 1,
+              "prompt_md": "Điền câu lệnh vào chỗ `___` để `ElectricCar.__init__` gọi hàm khởi tạo của lớp cha `Car` với tham số `brand`:",
+              "code_snippet": "class Car:\n    def __init__(self, brand):\n        self.brand = brand\n\nclass ElectricCar(Car):\n    def __init__(self, brand, battery_kwh):\n        ___\n        self.battery_kwh = battery_kwh",
+              "options_json": null,
+              "correct_answer": "super().__init__(brand)",
+              "explanation_md": "Dùng `super().__init__(brand)` để ủy quyền khởi tạo thuộc tính `brand` cho lớp cha `Car`.",
+              "primary_error_type": "application"
+            },
+            {
+              "question_type": "fill_in_code",
+              "skill_dimension": "code",
+              "difficulty_weight": 3,
+              "prompt_md": "Điền biểu thức vào chỗ `___` để hàm `total_area` cộng diện tích mọi hình trong danh sách `shapes` theo tính đa hình:",
+              "code_snippet": "def total_area(shapes) -> float:\n    return ___",
+              "options_json": null,
+              "correct_answer": "sum(s.area() for s in shapes) || sum([s.area() for s in shapes])",
+              "explanation_md": "Dùng generator expression `sum(s.area() for s in shapes)` để gọi đa hình phương thức `area()` của từng đối tượng.",
+              "primary_error_type": "application"
+            }
+          ],
+          "coding_exercises": [
+            {
+              "title": "Kế thừa & Đa hình tính điểm Học phần",
+              "problem_md": "Cho lớp cha `CourseItem` có:\n- `__init__(self, title: str, base_points: int)` lưu `self.title` và `self.base_points`.\n- `total_points(self) -> int` trả về `self.base_points`.\n\nHãy cài đặt cả `CourseItem` và lớp con `LabItem(CourseItem)` kế thừa từ `CourseItem`:\n- `__init__(self, title: str, base_points: int, bonus_per_case: int, passed_cases: int)` gọi `super().__init__(title, base_points)` và lưu `self.bonus_per_case`, `self.passed_cases`.\n- Ghi đè đa hình `total_points(self) -> int` trả về `super().total_points() + self.bonus_per_case * self.passed_cases`.",
+              "starter_code": "class CourseItem:\n    def __init__(self, title: str, base_points: int) -> None:\n        self.title = title\n        self.base_points = base_points\n\n    def total_points(self) -> int:\n        return self.base_points\n\n\nclass LabItem(CourseItem):\n    def __init__(self, title: str, base_points: int, bonus_per_case: int, passed_cases: int) -> None:\n        # Gọi super().__init__ và lưu các thuộc tính riêng\n        pass\n\n    def total_points(self) -> int:\n        # Ghi đè đa hình sử dụng super().total_points()\n        pass\n",
+              "solution_code": "class CourseItem:\n    def __init__(self, title: str, base_points: int) -> None:\n        self.title = title\n        self.base_points = base_points\n\n    def total_points(self) -> int:\n        return self.base_points\n\n\nclass LabItem(CourseItem):\n    def __init__(self, title: str, base_points: int, bonus_per_case: int, passed_cases: int) -> None:\n        super().__init__(title, base_points)\n        self.bonus_per_case = bonus_per_case\n        self.passed_cases = passed_cases\n\n    def total_points(self) -> int:\n        return super().total_points() + self.bonus_per_case * self.passed_cases\n",
+              "difficulty_weight": 3,
+              "hint_level_1": "Trong `LabItem.__init__`, gọi `super().__init__(title, base_points)` ở dòng đầu tiên.",
+              "hint_level_2": "Trong `LabItem.total_points`, kết hợp `super().total_points() + self.bonus_per_case * self.passed_cases`.",
+              "primary_error_type": "application",
+              "time_limit_sec": 3,
+              "test_cases": [
+                {
+                  "input_data": "items = [CourseItem('Quiz', 20), LabItem('CodeLab', 30, 5, 4)]\nprint([x.total_points() for x in items])",
+                  "expected_output": "[20, 50]",
+                  "is_hidden": false,
+                  "order_index": 1,
+                  "description": "Đa hình danh sách CourseItem & LabItem"
+                },
+                {
+                  "input_data": "lab = LabItem('OOP', 40, 10, 0)\nprint(isinstance(lab, CourseItem), lab.title, lab.total_points())",
+                  "expected_output": "True OOP 40",
+                  "is_hidden": true,
+                  "order_index": 2,
+                  "description": "Kiểm tra quan hệ kế thừa isinstance và 0 case thưởng"
+                },
+                {
+                  "input_data": "lab = LabItem('FinalLab', 50, 4, 3)\nprint(lab.title, lab.total_points())",
+                  "expected_output": "FinalLab 62",
+                  "is_hidden": true,
+                  "order_index": 3,
+                  "description": "Test ẩn tính điểm cộng thưởng 50 + 4*3 = 62"
+                }
+              ]
+            },
+            {
+              "title": "Hệ thống tính lương đa hình Employee & Manager",
+              "problem_md": "Xây dựng 2 lớp:\n- `Employee(name: str, base_salary: float)` có phương thức `monthly_pay(self) -> float` trả về `self.base_salary`.\n- `Manager(Employee)` nhận `(name: str, base_salary: float, bonus: float)`, gọi `super().__init__(name, base_salary)` và ghi đè `monthly_pay(self)` trả về `self.base_salary + self.bonus`.\n- Viết hàm `total_payroll(staff: list[Employee]) -> float` tính tổng lương cả nhóm.",
+              "starter_code": "class Employee:\n    def __init__(self, name: str, base_salary: float):\n        pass\n\n    def monthly_pay(self) -> float:\n        pass\n\nclass Manager(Employee):\n    def __init__(self, name: str, base_salary: float, bonus: float):\n        pass\n\n    def monthly_pay(self) -> float:\n        pass\n\ndef total_payroll(staff: list[Employee]) -> float:\n    pass\n",
+              "solution_code": "class Employee:\n    def __init__(self, name: str, base_salary: float):\n        self.name = name\n        self.base_salary = float(base_salary)\n\n    def monthly_pay(self) -> float:\n        return self.base_salary\n\nclass Manager(Employee):\n    def __init__(self, name: str, base_salary: float, bonus: float):\n        super().__init__(name, base_salary)\n        self.bonus = float(bonus)\n\n    def monthly_pay(self) -> float:\n        return self.base_salary + self.bonus\n\ndef total_payroll(staff: list[Employee]) -> float:\n    return sum(person.monthly_pay() for person in staff)\n",
+              "difficulty_weight": 2,
+              "hint_level_1": "Trong `Manager.__init__`, gọi `super().__init__(name, base_salary)` rồi lưu `self.bonus`.",
+              "hint_level_2": "Hàm `total_payroll` chỉ cần cộng `person.monthly_pay()` cho mọi phần tử nhờ tính đa hình.",
+              "primary_error_type": "application",
+              "time_limit_sec": 3,
+              "test_cases": [
+                {
+                  "input_data": "e = Employee('An', 1000)\nm = Manager('Binh', 1500, 500)\nprint(e.monthly_pay(), m.monthly_pay())",
+                  "expected_output": "1000.0 2000.0",
+                  "is_hidden": false,
+                  "order_index": 1,
+                  "description": "Tính lương cá nhân"
+                },
+                {
+                  "input_data": "staff = [Employee('A', 1000), Manager('B', 1500, 500)]\nprint(total_payroll(staff))",
+                  "expected_output": "3000.0",
+                  "is_hidden": false,
+                  "order_index": 2,
+                  "description": "Tổng lương đa hình"
+                },
+                {
+                  "input_data": "print(isinstance(Manager('C', 1000, 200), Employee))",
+                  "expected_output": "True",
+                  "is_hidden": true,
+                  "order_index": 3,
+                  "description": "Kiểm tra quan hệ kế thừa"
+                },
+                {
+                  "input_data": "print(total_payroll([]))",
+                  "expected_output": "0",
+                  "is_hidden": true,
+                  "order_index": 4,
+                  "description": "Danh sách nhân sự rỗng"
+                }
+              ]
+            },
+            {
+              "title": "Kế thừa lớp Hình chữ nhật (Rectangle) và Hình vuông (Square)",
+              "problem_md": "Xây dựng lớp `Rectangle(width: float, height: float)` với phương thức `area()` và `perimeter()`.\nXây dựng lớp con `Square(Rectangle)` nhận duy nhất `(side: float)` và gọi `super().__init__(side, side)` để kế thừa cả `area()` và `perimeter()`.",
+              "starter_code": "class Rectangle:\n    def __init__(self, width: float, height: float):\n        pass\n\n    def area(self) -> float:\n        pass\n\n    def perimeter(self) -> float:\n        pass\n\nclass Square(Rectangle):\n    def __init__(self, side: float):\n        pass\n",
+              "solution_code": "class Rectangle:\n    def __init__(self, width: float, height: float):\n        self.width = width\n        self.height = height\n\n    def area(self) -> float:\n        return self.width * self.height\n\n    def perimeter(self) -> float:\n        return 2 * (self.width + self.height)\n\nclass Square(Rectangle):\n    def __init__(self, side: float):\n        super().__init__(side, side)\n",
+              "difficulty_weight": 3,
+              "hint_level_1": "`area()` trả về `self.width * self.height`, `perimeter()` trả về `2 * (self.width + self.height)`.",
+              "hint_level_2": "`Square.__init__(self, side)` chỉ cần một dòng `super().__init__(side, side)`.",
+              "primary_error_type": "application",
+              "time_limit_sec": 3,
+              "test_cases": [
+                {
+                  "input_data": "r = Rectangle(3, 5)\nprint(r.area(), r.perimeter())",
+                  "expected_output": "15 16",
+                  "is_hidden": false,
+                  "order_index": 1,
+                  "description": "Hình chữ nhật 3x5"
+                },
+                {
+                  "input_data": "s = Square(4)\nprint(s.area(), s.perimeter())",
+                  "expected_output": "16 16",
+                  "is_hidden": false,
+                  "order_index": 2,
+                  "description": "Hình vuông cạnh 4"
+                },
+                {
+                  "input_data": "s = Square(6)\nprint(isinstance(s, Rectangle), s.width == s.height)",
+                  "expected_output": "True True",
+                  "is_hidden": true,
+                  "order_index": 3,
+                  "description": "Kế thừa thuộc tính từ Rectangle"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

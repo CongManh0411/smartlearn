@@ -1,0 +1,271 @@
+@import 'tailwindcss';
+@import 'highlight.js/styles/github.css';
+
+/*
+ * Hệ thống Design Tokens SmartLearn
+ * Mọi cặp chữ/nền đều đạt chuẩn tương phản >= 4.5:1 (WCAG 2.2 AA).
+ */
+:root {
+  /* Layer 1: Primitive tokens */
+  --sl-navy-950: #0e172a;
+  --sl-navy-900: #172142;
+  --sl-navy-800: #1f2d5a;
+  --sl-hero-blue-900: #0e2a5c;
+  --sl-hero-blue-800: #143d82;
+
+  --sl-indigo-50: #eef1ff;
+  --sl-indigo-100: #dce2ff;
+  --sl-indigo-200: #bfcaff;
+  --sl-indigo-600: #3b49df; /* 6.4:1 với chữ trắng */
+  --sl-indigo-700: #2f3bc2;
+  --sl-indigo-800: #232d99;
+
+  --sl-slate-50: #f5f7fb;
+  --sl-slate-100: #edf1f7;
+  --sl-slate-200: #dfe5ef;
+  --sl-slate-300: #c6d0df;
+  --sl-slate-600: #4a5568; /* 7.5:1 trên nền trắng */
+  --sl-slate-900: #162033; /* 15.8:1 trên nền trắng */
+
+  --sl-emerald-50: #eafaf1;
+  --sl-emerald-200: #a3e4bf;
+  --sl-emerald-600: #169c53;
+  --sl-emerald-700: #138245;
+  --sl-emerald-800: #116b39;
+
+  --sl-amber-50: #fff6e6;
+  --sl-amber-200: #ffd79a;
+  --sl-amber-600: #d97706;
+  --sl-amber-800: #8a4b00;
+
+  --sl-crimson-50: #fff1f2;
+  --sl-crimson-200: #fecdd3;
+  --sl-crimson-600: #d62839;
+  --sl-crimson-700: #b41f2e;
+  --sl-crimson-800: #9f1239;
+
+  /* IDE Dark surface tokens */
+  --sl-ide-bg: #141c2b;
+  --sl-ide-bar: #16223b;
+  --sl-ide-panel: #182030;
+  --sl-ide-control: #1d283d;
+  --sl-ide-editor: #282c34;
+
+  /* Layer 2: Semantic tokens */
+  --sem-bg-canvas: var(--sl-slate-50);
+  --sem-bg-surface: #ffffff;
+  --sem-bg-subtle: var(--sl-slate-100);
+  --sem-ink-primary: var(--sl-slate-900);
+  --sem-ink-muted: var(--sl-slate-600);
+  --sem-border-default: var(--sl-slate-200);
+  --sem-border-strong: var(--sl-slate-300);
+}
+
+@theme {
+  --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  --color-background: var(--sem-bg-canvas);
+  --color-foreground: var(--sem-ink-primary);
+  --color-surface: var(--sem-bg-surface);
+  --color-subtle: var(--sem-bg-subtle);
+  --color-muted: var(--sem-ink-muted);
+  --color-border: var(--sem-border-default);
+  --color-border-strong: var(--sem-border-strong);
+
+  --color-primary: var(--sl-indigo-600);
+  --color-primary-hover: var(--sl-indigo-700);
+  --color-primary-foreground: #ffffff;
+  --color-primary-soft: var(--sl-indigo-50);
+  --color-primary-soft-border: var(--sl-indigo-200);
+  --color-primary-soft-fg: var(--sl-indigo-800);
+
+  --color-navy-banner: var(--sl-navy-900);
+  --color-navy-card: var(--sl-navy-800);
+  --color-hero-navy: var(--sl-hero-blue-900);
+  --color-hero-blue: var(--sl-hero-blue-800);
+
+  --color-ide-bg: var(--sl-ide-bg);
+  --color-ide-bar: var(--sl-ide-bar);
+  --color-ide-panel: var(--sl-ide-panel);
+  --color-ide-control: var(--sl-ide-control);
+  --color-ide-editor: var(--sl-ide-editor);
+
+  --color-success: var(--sl-emerald-600);
+  --color-success-hover: var(--sl-emerald-700);
+  --color-success-soft: var(--sl-emerald-50);
+  --color-success-border: var(--sl-emerald-200);
+  --color-success-fg: var(--sl-emerald-800);
+
+  --color-warning: var(--sl-amber-600);
+  --color-warning-soft: var(--sl-amber-50);
+  --color-warning-border: var(--sl-amber-200);
+  --color-warning-fg: var(--sl-amber-800);
+
+  --color-danger: var(--sl-crimson-600);
+  --color-danger-hover: var(--sl-crimson-700);
+  --color-danger-soft: var(--sl-crimson-50);
+  --color-danger-border: var(--sl-crimson-200);
+  --color-danger-fg: var(--sl-crimson-800);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    font-size: 16px;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    overflow-x: hidden;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--sl-indigo-600);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Định dạng nội dung bài giảng & đề bài */
+.sl-prose {
+  color: var(--sem-ink-primary);
+  line-height: 1.72;
+  font-size: 0.9625rem;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.sl-prose h1,
+.sl-prose h2,
+.sl-prose h3,
+.sl-prose h4 {
+  font-weight: 700;
+  color: var(--sem-ink-primary);
+  line-height: 1.35;
+  margin-top: 1.4em;
+  margin-bottom: 0.55em;
+}
+
+.sl-prose h1 {
+  font-size: 1.5rem;
+  margin-top: 0;
+}
+
+.sl-prose h2 {
+  font-size: 1.225rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--sem-border-default);
+}
+
+.sl-prose h3 {
+  font-size: 1.05rem;
+}
+
+.sl-prose p,
+.sl-prose ul,
+.sl-prose ol,
+.sl-prose blockquote,
+.sl-prose pre,
+.sl-prose table {
+  margin-top: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.sl-prose ul {
+  list-style-type: disc;
+  padding-left: 1.5rem;
+}
+
+.sl-prose ol {
+  list-style-type: decimal;
+  padding-left: 1.5rem;
+}
+
+.sl-prose li + li {
+  margin-top: 0.3rem;
+}
+
+.sl-prose code:not(pre code),
+.sl-prose-inline code:not(pre code) {
+  font-family: var(--font-mono);
+  font-size: 0.865em;
+  font-weight: 500;
+  background-color: var(--sl-crimson-50);
+  border: 1px solid var(--sl-crimson-200);
+  border-radius: 0.3rem;
+  padding: 0.1rem 0.38rem;
+  color: var(--sl-crimson-800);
+  word-break: break-word;
+}
+
+.sl-prose-inline {
+  line-height: 1.55;
+  overflow-wrap: break-word;
+}
+
+.sl-prose-inline strong {
+  font-weight: 700;
+}
+
+.sl-prose-inline pre {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  background-color: var(--sl-slate-50);
+  border: 1px solid var(--sem-border-default);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  margin: 0.35rem 0;
+  overflow-x: auto;
+}
+
+.sl-prose pre {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  background-color: var(--sl-slate-50);
+  border: 1px solid var(--sem-border-default);
+  border-radius: 0.625rem;
+  padding: 0.9rem 1.05rem;
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.sl-prose blockquote {
+  border-left: 3.5px solid var(--sl-indigo-600);
+  background-color: var(--sl-indigo-50);
+  color: var(--sl-slate-900);
+  padding: 0.7rem 1rem;
+  border-radius: 0 0.5rem 0.5rem 0;
+}
+
+.sl-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  display: block;
+  overflow-x: auto;
+}
+
+.sl-prose th,
+.sl-prose td {
+  border: 1px solid var(--sem-border-default);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+
+.sl-prose th {
+  background-color: var(--sl-slate-100);
+  font-weight: 600;
+}

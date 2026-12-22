@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% block title %}{{ lesson.title }} – {{ course.code }}{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/styles/atom-one-dark.min.css">
+{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small mb-0">
+        {% if user.role in ['instructor', 'admin'] %}
+        <li class="breadcrumb-item"><a href="/instructor">Giảng viên</a></li>
+        {% else %}
+        <li class="breadcrumb-item"><a href="/student">Lộ trình của tôi</a></li>
+        {% endif %}
+        <li class="breadcrumb-item"><a href="/courses/{{ course.id }}">{{ course.code }} – {{ course.title }}</a></li>
+        <li class="breadcrumb-item active">{{ topic.code }}: {{ lesson.title }}</li>
+    </ol>
+</nav>
+
+<div class="row g-4">
+    <!-- Cột trái: Mục lục Khóa học & Tiến độ P(t) -->
+    <div class="col-lg-4 col-xl-3">
+        <div class="card border-0 shadow-sm sticky-lg-top" style="top: 1rem;">
+            <div class="card-header bg-white py-3">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <a href="/courses/{{ course.id }}" class="fw-bold text-decoration-none text-dark small">
+                        <i class="bi bi-arrow-left"></i> {{ course.code }}
+                    </a>
+                    <span class="badge bg-primary">{{ course_progress.course_progress_p }}%</span>
+                </div>
+                <div class="progress" style="height: 6px;">
+                    <div class="progress-bar bg-primary" style="width: {{ course_progress.course_progress_p }}%;"></div>
+                </div>
+            </div>
+            <div class="list-group list-group-flush small" style="max-height: 70vh; overflow-y: auto;">
+                {% for t in ordered_topics %}
+                {% set tp = course_progress.topics.get(t.id) %}
+                <div class="list-group-item bg-light py-2 px-3 d-flex justify-content-between align-items-center">
+                    <span class="fw-bold text-dark">{{ t.code }}. {{ t.title }}</span>
+                    <span class="badge {% if tp and tp.progress_p >= 100 %}bg-success{% else %}bg-secondary{% endif %}">
+                        {{ tp.progress_p if tp else 0 }}%
+                    </span>
+                </div>
+                {% for item in lessons_by_topic.get(t.id, []) %}
+                {% set item_done = item.id in completed_lesson_ids %}
+                <a href="/courses/{{ course.id }}/lessons/{{ item.id }}"
+                   class="list-group-item list-group-item-action py-2 px-3 d-flex align-items-center gap-2 lesson-sidebar-item {% if item.id == lesson.id %}active-lesson{% endif %}">
+                    {% if item_done %}
+                    <i class="bi bi-check-circle-fill text-success"></i>
+                    {% else %}
+                    <i class="bi bi-circle text-muted"></i>
+                    {% endif %}
+                    <span class="text-truncate">{{ item.title }}</span>
+                </a>
+                {% endfor %}
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Cột phải: Nội dung Bài giảng Markdown + Highlight.js -->
+    <div class="col-lg-8 col-xl-9">
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-header bg-white py-3">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <span class="badge bg-primary">{{ topic.code }} – {{ topic.title }}</span>
+                        <span class="text-muted small"><i class="bi bi-clock"></i> ~{{ lesson.estimated_minutes }} phút đọc</span>
+                        {% if is_completed %}
+                        <span class="badge bg-success"><i class="bi bi-check2-circle"></i> Đã hoàn thành bài đọc</span>
+                        {% else %}
+                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Đang đọc</span>
+                        {% endif %}
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="small text-muted">
+                            P({{ topic.code }}): <strong>{{ topic_progress.progress_p }}%</strong>
+                            ({{ topic_progress.done_count }}/{{ topic_progress.total_count }})
+                        </span>
+                        {% if user.role in ['instructor', 'admin'] %}
+                        <a href="/instructor/lessons/{{ lesson.id }}/edit" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-pencil-square"></i> Sửa Markdown
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+                <h3 class="fw-bold mt-2 mb-0">{{ lesson.title }}</h3>
+            </div>
+
+            <div class="card-body p-4">
+                <script id="lesson-md-data" type="application/json">{{ lesson.content_md | tojson }}</script>
+                <div id="lesson-rendered-md" class="markdown-body">
+                    <pre class="markdown-fallback">{{ lesson.content_md }}</pre>
+                </div>
+            </div>
+
+            <div class="card-footer bg-light py-3 px-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2 pb-2 border-bottom">
+                    <span class="small text-muted fw-semibold">
+                        <i class="bi bi-lightning-charge-fill text-warning"></i> Luyện tập ngay trên chủ đề {{ topic.code }}:
+                    </span>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="/courses/{{ course.id }}/topics/{{ topic.id }}/quiz" class="btn btn-outline-success btn-sm fw-semibold">
+                            <i class="bi bi-ui-checks-grid"></i> Làm Topic Quiz ({{ topic_question_count | default(0) }} câu)
+                        </a>
+                        {% if (topic_exercise_count | default(0)) > 0 %}
+                        <a href="/courses/{{ course.id }}/topics/{{ topic.id }}/coding" class="btn btn-info btn-sm fw-semibold text-dark">
+                            <i class="bi bi-code-square"></i> Thực hành Gõ Code ({{ topic_exercise_count }} bài)
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div>
+                        {% if prev_lesson %}
+                        <a href="/courses/{{ course.id }}/lessons/{{ prev_lesson.id }}" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-arrow-left"></i> Bài trước
+                        </a>
+                        {% else %}
+                        <a href="/courses/{{ course.id }}" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-diagram-3"></i> Về lộ trình DAG
+                        </a>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        {% if user.role in ['student', 'admin'] %}
+                            {% if not is_completed %}
+                            <form action="/courses/{{ course.id }}/lessons/{{ lesson.id }}/progress" method="post" class="d-inline">
+                                <input type="hidden" name="completed" value="1">
+                                <input type="hidden" name="go_next" value="0">
+                                <button type="submit" class="btn btn-outline-success btn-sm fw-semibold">
+                                    <i class="bi bi-check2-circle"></i> Đánh dấu đã đọc xong (+P({{ topic.code }}))
+                                </button>
+                            </form>
+                            {% if next_lesson %}
+                            <form action="/courses/{{ course.id }}/lessons/{{ lesson.id }}/progress" method="post" class="d-inline">
+                                <input type="hidden" name="completed" value="1">
+                                <input type="hidden" name="go_next" value="1">
+                                <button type="submit" class="btn btn-success btn-sm fw-semibold">
+                                    <i class="bi bi-check-all"></i> Hoàn thành &amp; Sang bài tiếp theo <i class="bi bi-arrow-right"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                            {% else %}
+                            <form action="/courses/{{ course.id }}/lessons/{{ lesson.id }}/progress" method="post" class="d-inline">
+                                <input type="hidden" name="completed" value="0">
+                                <button type="submit" class="btn btn-outline-secondary btn-sm">
+                                    <i class="bi bi-arrow-counterclockwise"></i> Đã hoàn thành ✓ (Đặt lại chưa xong)
+                                </button>
+                            </form>
+                            {% if next_lesson %}
+                            <a href="/courses/{{ course.id }}/lessons/{{ next_lesson.id }}" class="btn btn-primary btn-sm fw-semibold">
+                                Bài tiếp theo <i class="bi bi-arrow-right"></i>
+                            </a>
+                            {% endif %}
+                            {% endif %}
+                        {% elif next_lesson %}
+                            <a href="/courses/{{ course.id }}/lessons/{{ next_lesson.id }}" class="btn btn-primary btn-sm fw-semibold">
+                                Bài tiếp theo <i class="bi bi-arrow-right"></i>
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/highlight.min.js"></script>
+<script src="/static/js/markdown_render.js"></script>
+{% endblock %}

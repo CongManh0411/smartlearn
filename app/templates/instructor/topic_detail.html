@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+{% block title %}Học liệu 3 Trụ cột Chủ đề {{ topic.code }} – {{ course.code }}{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small mb-0">
+        <li class="breadcrumb-item"><a href="/instructor">Không gian Giảng viên</a></li>
+        <li class="breadcrumb-item"><a href="/instructor/courses/{{ course.id }}">{{ course.code }} – {{ course.title }}</a></li>
+        <li class="breadcrumb-item active">{{ topic.code }} – {{ topic.title }}</li>
+    </ol>
+</nav>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h3 class="fw-bold mb-1">
+            <span class="badge bg-primary me-1">{{ topic.code }}</span> {{ topic.title }}
+        </h3>
+        <div class="small text-muted">
+            {% if prereq_topics %}
+            Tiên quyết trực tiếp:
+            {% for pt in prereq_topics %}
+            <span class="badge bg-light text-dark border">{{ pt.code }} – {{ pt.title }}</span>
+            {% endfor %}
+            {% else %}
+            <span class="fst-italic">Chủ đề gốc (không có tiên quyết trước đó)</span>
+            {% endif %}
+        </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="/instructor/courses/{{ course.id }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left"></i> Về sơ đồ DAG
+        </a>
+        <a href="/instructor/topics/{{ topic.id }}/lessons/new" class="btn btn-primary btn-sm fw-semibold">
+            <i class="bi bi-book"></i> + Bài giảng
+        </a>
+        <a href="/instructor/topics/{{ topic.id }}/questions/new" class="btn btn-success btn-sm fw-semibold">
+            <i class="bi bi-ui-checks-grid"></i> + Câu hỏi Quiz
+        </a>
+        <a href="/instructor/topics/{{ topic.id }}/coding/new" class="btn btn-info btn-sm fw-semibold text-dark">
+            <i class="bi bi-code-square"></i> + Bài tập Gõ Code
+        </a>
+    </div>
+</div>
+
+<!-- Trụ cột 1: Bài giảng Lý thuyết Markdown -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h6 class="fw-bold mb-0"><i class="bi bi-book-half text-info"></i> 1. Bài giảng Lý thuyết ({{ lessons|length }})</h6>
+        <span class="small text-muted">Đo tiến độ đọc hiểu P({{ topic.code }}) với Highlight.js</span>
+    </div>
+    {% if lessons %}
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+                <tr>
+                    <th>Thứ tự</th>
+                    <th>Tiêu đề bài giảng</th>
+                    <th class="text-center">Thời lượng đọc</th>
+                    <th class="text-center">Độ dài Markdown</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for l in lessons %}
+                <tr>
+                    <td><span class="badge bg-light text-dark border">#{{ l.order_index }}</span></td>
+                    <td class="fw-semibold">{{ l.title }}</td>
+                    <td class="text-center"><i class="bi bi-clock"></i> {{ l.estimated_minutes }} phút</td>
+                    <td class="text-center text-muted">{{ l.content_md|length }} ký tự</td>
+                    <td class="text-end">
+                        <div class="d-inline-flex gap-1">
+                            <a href="/courses/{{ course.id }}/lessons/{{ l.id }}" class="btn btn-outline-info btn-sm">
+                                <i class="bi bi-eye"></i> Xem
+                            </a>
+                            <a href="/instructor/lessons/{{ l.id }}/edit" class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-pencil-square"></i> Sửa
+                            </a>
+                            <form action="/instructor/lessons/{{ l.id }}/delete" method="post" class="d-inline"
+                                  onsubmit="return confirm('Xóa bài giảng: {{ l.title }}?');">
+                                <button type="submit" class="btn btn-outline-danger btn-sm">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="card-body text-center py-4 small text-muted">
+        Chủ đề này chưa có bài giảng lý thuyết nào.
+    </div>
+    {% endif %}
+</div>
+
+<!-- Trụ cột 2: Ngân hàng Câu hỏi Trắc nghiệm 4 dạng -->
+<div id="questions-section" class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+            <h6 class="fw-bold mb-0"><i class="bi bi-ui-checks-grid text-success"></i> 2. Ngân hàng Câu hỏi Trắc nghiệm 4 dạng ({{ questions|length }})</h6>
+            <span class="small text-muted">Gắn nhãn 5 loại lỗi ở 2 cấp (phương án nhiễu &amp; câu hỏi) • Đo M_th({{ topic.code }}) &amp; e_q</span>
+        </div>
+        <div class="d-flex gap-2">
+            {% if questions %}
+            <a href="/courses/{{ course.id }}/topics/{{ topic.id }}/quiz" class="btn btn-outline-success btn-sm">
+                <i class="bi bi-play-circle"></i> Xem giao diện Topic Quiz
+            </a>
+            {% endif %}
+            <a href="/instructor/topics/{{ topic.id }}/questions/new" class="btn btn-success btn-sm fw-semibold">
+                <i class="bi bi-plus-circle"></i> Thêm câu hỏi
+            </a>
+        </div>
+    </div>
+    {% if questions %}
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+                <tr>
+                    <th>#</th>
+                    <th>Dạng câu hỏi &amp; Nội dung</th>
+                    <th class="text-center">Chiều kỹ năng</th>
+                    <th class="text-center">Trọng số w_q</th>
+                    <th class="text-center">Lỗi trọng tâm</th>
+                    <th class="text-center">Đáp án</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for q in questions %}
+                <tr>
+                    <td><span class="badge bg-light text-dark border">#{{ loop.index }}</span></td>
+                    <td style="max-width: 380px;">
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle mb-1">
+                            {{ question_type_labels[q.question_type] }}
+                        </span>
+                        <div class="fw-semibold text-truncate" title="{{ q.prompt_md }}">{{ q.prompt_md }}</div>
+                    </td>
+                    <td class="text-center">
+                        <span class="badge {% if q.skill_dimension == 'code' %}bg-info-subtle text-info-emphasis border{% else %}bg-secondary-subtle text-secondary border{% endif %}">
+                            {{ q.skill_dimension }}
+                        </span>
+                    </td>
+                    <td class="text-center"><code>w={{ q.difficulty_weight }}</code></td>
+                    <td class="text-center">
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                            {{ error_short_labels[q.primary_error_type] }}
+                        </span>
+                    </td>
+                    <td class="text-center"><code class="fw-bold text-success">{{ q.correct_answer }}</code></td>
+                    <td class="text-end">
+                        <div class="d-inline-flex gap-1">
+                            <a href="/instructor/questions/{{ q.id }}/edit" class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-pencil-square"></i> Sửa
+                            </a>
+                            <form action="/instructor/questions/{{ q.id }}/delete" method="post" class="d-inline"
+                                  onsubmit="return confirm('Xóa câu hỏi #{{ q.id }}?');">
+                                <button type="submit" class="btn btn-outline-danger btn-sm">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="card-body text-center py-4 small text-muted">
+        Chủ đề này chưa có câu hỏi trắc nghiệm nào. Hãy nhấn <strong>Thêm câu hỏi</strong> hoặc dùng công cụ Import JSON.
+    </div>
+    {% endif %}
+</div>
+
+<!-- Trụ cột 3: Bài tập Thực hành Gõ Code kiểu CodeLearn -->
+<div id="coding-section" class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+            <h6 class="fw-bold mb-0"><i class="bi bi-code-square text-primary"></i> 3. Bài tập Thực hành Gõ Code kiểu CodeLearn ({{ exercise_rows|length }})</h6>
+            <span class="small text-muted">CodeMirror + Pyodide Web Worker (timeout 3s) • Đo M_code({{ topic.code }}) &amp; e_p</span>
+        </div>
+        <a href="/instructor/topics/{{ topic.id }}/coding/new" class="btn btn-info btn-sm fw-semibold text-dark">
+            <i class="bi bi-plus-circle"></i> Thêm bài tập Gõ Code
+        </a>
+    </div>
+    {% if exercise_rows %}
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+                <tr>
+                    <th>#</th>
+                    <th>Tên bài tập thực hành</th>
+                    <th class="text-center">Độ khó w_p</th>
+                    <th class="text-center">Test Cases</th>
+                    <th class="text-center">Timeout</th>
+                    <th class="text-center">Lỗi trọng tâm</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in exercise_rows %}
+                {% set ex = row.exercise %}
+                <tr>
+                    <td><span class="badge bg-light text-dark border">#{{ loop.index }}</span></td>
+                    <td class="fw-semibold">{{ ex.title }}</td>
+                    <td class="text-center"><code>w={{ ex.difficulty_weight }}</code></td>
+                    <td class="text-center">
+                        <span class="badge bg-success-subtle text-success border">{{ row.sample_cases }} mẫu</span>
+                        <span class="badge bg-dark-subtle text-dark border">{{ row.hidden_cases }} ẩn</span>
+                    </td>
+                    <td class="text-center">{{ ex.time_limit_sec }}s</td>
+                    <td class="text-center">
+                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">
+                            {{ error_short_labels[ex.primary_error_type] }}
+                        </span>
+                    </td>
+                    <td class="text-end">
+                        <div class="d-inline-flex gap-1">
+                            <a href="/courses/{{ course.id }}/topics/{{ topic.id }}/coding/{{ ex.id }}"
+                               class="btn btn-outline-info btn-sm text-dark">
+                                <i class="bi bi-terminal"></i> Mở Coding Lab
+                            </a>
+                            <a href="/instructor/coding/{{ ex.id }}/edit" class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-pencil-square"></i> Sửa
+                            </a>
+                            <form action="/instructor/coding/{{ ex.id }}/delete" method="post" class="d-inline"
+                                  onsubmit="return confirm('Xóa bài tập gõ code: {{ ex.title }}?');">
+                                <button type="submit" class="btn btn-outline-danger btn-sm">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="card-body text-center py-4 small text-muted">
+        Chủ đề này chưa có bài tập gõ code nào.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

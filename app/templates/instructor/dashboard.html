@@ -1,0 +1,298 @@
+{% extends "base.html" %}
+{% block title %}Không gian & Chẩn đoán Lớp học Giảng viên{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h3 class="fw-bold mb-0"><i class="bi bi-easel2-fill text-primary"></i> Không gian Giảng viên &amp; Chẩn đoán Lớp học</h3>
+        <p class="text-muted small mb-0">
+            Xin chào {{ user.full_name }} – Quản lý Khóa học, Đồ thị DAG, Ngân hàng Câu hỏi &amp; Dashboard Phân tích Lỗ hổng Lớp học (<code>Chart.js</code>)
+        </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="/instructor/import" class="btn btn-outline-primary btn-sm fw-semibold">
+            <i class="bi bi-filetype-json"></i> Import Học liệu JSON
+        </a>
+        <a href="/instructor/import/sample.json" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-download"></i> Tải JSON mẫu
+        </a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card stat-card bg-white p-3">
+            <div class="text-muted small">Khóa học quản lý</div>
+            <div class="fs-3 fw-bold text-primary">{{ summary.course_count }}</div>
+            <div class="small text-success">{{ summary.published_count }} đã xuất bản</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card stat-card bg-white p-3">
+            <div class="text-muted small">Đỉnh Chủ đề (DAG)</div>
+            <div class="fs-3 fw-bold text-dark">{{ summary.topic_count }}</div>
+            <div class="small text-muted">Kiểm tra không chu trình</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card stat-card bg-white p-3">
+            <div class="text-muted small">Bài giảng Lý thuyết</div>
+            <div class="fs-3 fw-bold text-info">{{ summary.lesson_count }}</div>
+            <div class="small text-muted">Markdown + Highlight.js</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card stat-card bg-white p-3">
+            <div class="text-muted small">Sinh viên theo học</div>
+            <div class="fs-3 fw-bold text-success">{{ summary.enrollment_count }}</div>
+            <div class="small text-muted">Chẩn đoán M_th / M_code &amp; DAG</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h6 class="fw-bold mb-0"><i class="bi bi-journal-code"></i> Danh sách Khóa học Lập trình</h6>
+                <span class="badge bg-secondary">{{ course_cards|length }} khóa học</span>
+            </div>
+            {% if course_cards %}
+            <div class="list-group list-group-flush">
+                {% for item in course_cards %}
+                {% set c = item.course %}
+                <div class="list-group-item p-3">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                        <div>
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle fw-bold">{{ c.code }}</span>
+                                <a href="/instructor/courses/{{ c.id }}" class="fw-bold text-decoration-none text-dark fs-6">
+                                    {{ c.title }}
+                                </a>
+                                {% if c.is_published %}
+                                <span class="badge bg-success-subtle text-success border border-success-subtle">Đã xuất bản</span>
+                                {% else %}
+                                <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">Bản nháp</span>
+                                {% endif %}
+                            </div>
+                            {% if c.description %}
+                            <p class="text-muted small mb-2">{{ c.description }}</p>
+                            {% endif %}
+                            <div class="d-flex flex-wrap gap-3 small text-muted mb-2">
+                                <span><i class="bi bi-diagram-3 text-primary"></i> <strong>{{ item.topic_count }}</strong> chủ đề DAG</span>
+                                <span><i class="bi bi-book text-info"></i> <strong>{{ item.lesson_count }}</strong> bài giảng</span>
+                                <span><i class="bi bi-question-circle text-success"></i> <strong>{{ item.question_count }}</strong> câu hỏi</span>
+                                <span><i class="bi bi-terminal text-warning"></i> <strong>{{ item.exercise_count }}</strong> bài code</span>
+                                <span><i class="bi bi-people"></i> <strong>{{ item.student_count }}</strong> SV</span>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2 small">
+                                <span class="badge bg-light text-dark border">TB đọc P(t): {{ item.avg_progress_p }}%</span>
+                                <span class="badge bg-light text-dark border">Diagnostic: {{ item.diagnostic_rate }}%</span>
+                                {% if item.root_gap_students > 0 %}
+                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                                    <i class="bi bi-exclamation-triangle-fill"></i> {{ item.root_gap_students }} SV vướng Root Gap
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="d-flex flex-wrap gap-1">
+                            <a href="/instructor/courses/{{ c.id }}/analytics" class="btn btn-success btn-sm fw-semibold">
+                                <i class="bi bi-bar-chart-line-fill"></i> Chẩn đoán Lớp
+                            </a>
+                            <a href="/instructor/courses/{{ c.id }}" class="btn btn-primary btn-sm">
+                                <i class="bi bi-diagram-3-fill"></i> Chủ đề &amp; DAG
+                            </a>
+                            <a href="/courses/{{ c.id }}" class="btn btn-outline-secondary btn-sm" title="Xem giao diện học tập">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a href="/instructor/courses/{{ c.id }}/export.json" class="btn btn-outline-dark btn-sm" title="Xuất JSON">
+                                <i class="bi bi-filetype-json"></i>
+                            </a>
+                            <form action="/instructor/courses/{{ c.id }}/toggle-publish" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm {% if c.is_published %}btn-outline-warning{% else %}btn-outline-success{% endif %}">
+                                    {% if c.is_published %}Ẩn{% else %}Xuất bản{% endif %}
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="card-body text-center py-5">
+                <i class="bi bi-journal-plus fs-1 text-muted"></i>
+                <p class="text-muted mt-2 mb-3">Bạn chưa có khóa học nào. Hãy tạo khóa học mới ở khung bên phải hoặc nạp từ tệp JSON.</p>
+                <a href="/instructor/import" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-filetype-json"></i> Mở công cụ Import JSON
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h6 class="fw-bold mb-0"><i class="bi bi-plus-square-fill text-primary"></i> Tạo Khóa học Mới</h6>
+            </div>
+            <div class="card-body">
+                <form action="/instructor/courses/create" method="post">
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Mã khóa học (duy nhất)</label>
+                        <input type="text" name="code" class="form-control form-control-sm text-uppercase"
+                               placeholder="VD: PY-DSA" required minlength="2" maxlength="32">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Tên khóa học</label>
+                        <input type="text" name="title" class="form-control form-control-sm"
+                               placeholder="VD: Cấu trúc dữ liệu & Giải thuật Python" required maxlength="160">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Mô tả mục tiêu học tập</label>
+                        <textarea name="description" class="form-control form-control-sm" rows="3"
+                                  placeholder="Tóm tắt chuẩn đầu ra và phạm vi kiến thức của khóa học..."></textarea>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" name="is_published" value="1" id="createPublished" checked>
+                        <label class="form-check-label small" for="createPublished">
+                            Xuất bản ngay cho Sinh viên đăng ký học
+                        </label>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm w-100 fw-semibold">
+                        <i class="bi bi-plus-circle"></i> Tạo khóa học &amp; Thiết kế DAG
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if selected_analytics %}
+<div class="card border-0 shadow-sm mb-2">
+    <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+            <h5 class="fw-bold mb-0">
+                <i class="bi bi-bar-chart-fill text-success"></i> Tổng quan Chẩn đoán Nhanh Lớp học:
+                <span class="text-primary">{{ selected_analytics.course.code }} – {{ selected_analytics.course.title }}</span>
+            </h5>
+            <div class="small text-muted">
+                Sinh viên: <strong>{{ selected_analytics.overview.student_count }}</strong> &bull;
+                TB Tiến độ <code>P(t)</code>: <strong>{{ selected_analytics.overview.avg_progress_p }}%</strong> &bull;
+                Hoàn thành Diagnostic: <strong>{{ selected_analytics.overview.diagnostic_completion_rate }}%</strong>
+            </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            {% if course_cards|length > 1 %}
+            <div class="btn-group btn-group-sm">
+                {% for item in course_cards %}
+                <a href="/instructor?course_id={{ item.course.id }}"
+                   class="btn {% if selected_course_id == item.course.id %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                    {{ item.course.code }}
+                </a>
+                {% endfor %}
+            </div>
+            {% endif %}
+            <a href="/instructor/courses/{{ selected_analytics.course.course_id }}/analytics" class="btn btn-success btn-sm fw-semibold">
+                <i class="bi bi-arrows-fullscreen"></i> Xem Báo cáo Chi tiết &amp; Danh sách SV
+            </a>
+        </div>
+    </div>
+
+    <div class="card-body">
+        {% if selected_analytics.highest_gap_topic %}
+        {% set hg = selected_analytics.highest_gap_topic %}
+        <div class="alert alert-danger py-2 px-3 small mb-3">
+            <strong><i class="bi bi-exclamation-octagon-fill"></i> Cảnh báo lỗ hổng lớp học cao nhất:</strong>
+            {{ hg.recommendation_vi }}
+        </div>
+        {% endif %}
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <h6 class="fw-bold small text-muted mb-2">
+                    So sánh Trung bình Lý thuyết <code>M_th(t)</code> vs. Thực hành Code <code>M_code(t)</code> theo Chủ đề
+                </h6>
+                <div style="position: relative; height: 250px;">
+                    <canvas id="instPreviewGroupedBar"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <h6 class="fw-bold small text-muted mb-2">
+                    Phân bố 05 Nhóm Lỗi sai Cả Lớp ({{ selected_analytics.error_distribution.total_occurrences }} lượt lỗi)
+                </h6>
+                <div style="position: relative; height: 250px;">
+                    <canvas id="instPreviewErrorBar"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script id="inst-preview-analytics-json" type="application/json">{{ selected_analytics | tojson }}</script>
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+{% if selected_analytics %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const el = document.getElementById("inst-preview-analytics-json");
+    if (!el || !window.Chart) return;
+    let data = null;
+    try { data = JSON.parse(el.textContent || "{}"); } catch (e) { return; }
+
+    const barEl = document.getElementById("instPreviewGroupedBar");
+    if (barEl && data.grouped_bar_chart && Array.isArray(data.grouped_bar_chart.labels)) {
+        new Chart(barEl, {
+            type: "bar",
+            data: {
+                labels: data.grouped_bar_chart.short_labels,
+                datasets: [
+                    {
+                        label: "TB Lý thuyết M_th (%)",
+                        data: data.grouped_bar_chart.avg_theory_m,
+                        backgroundColor: "rgba(37, 99, 235, 0.78)"
+                    },
+                    {
+                        label: "TB Thực hành Code M_code (%)",
+                        data: data.grouped_bar_chart.avg_code_m,
+                        backgroundColor: "rgba(8, 145, 178, 0.82)"
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { y: { min: 0, max: 100 } },
+                plugins: { legend: { position: "bottom" } }
+            }
+        });
+    }
+
+    const errEl = document.getElementById("instPreviewErrorBar");
+    if (errEl && data.error_distribution && Array.isArray(data.error_distribution.labels)) {
+        new Chart(errEl, {
+            type: "bar",
+            data: {
+                labels: data.error_distribution.labels,
+                datasets: [
+                    {
+                        label: "Số lượt mắc lỗi cả lớp",
+                        data: data.error_distribution.values,
+                        backgroundColor: ["#6366f1", "#ef4444", "#f59e0b", "#06b6d4", "#10b981"]
+                    }
+                ]
+            },
+            options: {
+                indexAxis: "y",
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { x: { beginAtZero: true, ticks: { precision: 0 } } },
+                plugins: { legend: { display: false } }
+            }
+        });
+    }
+});
+</script>
+{% endif %}
+{% endblock %}

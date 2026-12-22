@@ -1,0 +1,386 @@
+{% extends "base.html" %}
+{% block title %}
+{% if assessment_mode == 'mini_check' %}Mini-Check 4 câu: {{ topic.code }} – {{ course.code }}{% else %}Diagnostic Test Đầu khóa – {{ course.code }}{% endif %}
+{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/styles/atom-one-dark.min.css">
+{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small mb-0">
+        {% if user.role in ['instructor', 'admin'] %}
+        <li class="breadcrumb-item"><a href="/instructor">Giảng viên</a></li>
+        {% else %}
+        <li class="breadcrumb-item"><a href="/student">Lộ trình của tôi</a></li>
+        {% endif %}
+        <li class="breadcrumb-item"><a href="/courses/{{ course.id }}">{{ course.code }} – {{ course.title }}</a></li>
+        <li class="breadcrumb-item active">
+            {% if assessment_mode == 'mini_check' %}Mini-Check Tiên quyết: {{ topic.code }}{% else %}Diagnostic Test Đầu khóa{% endif %}
+        </li>
+    </ol>
+</nav>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+            <div>
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                    {% if assessment_mode == 'mini_check' %}
+                    <span class="badge bg-warning text-dark"><i class="bi bi-lightning-charge-fill"></i> Mini-Check Tiên quyết (4 câu)</span>
+                    <span class="badge bg-primary">{{ course.code }} : {{ topic.code }}</span>
+                    {% else %}
+                    <span class="badge bg-primary"><i class="bi bi-compass-fill"></i> Diagnostic Test Đầu khóa</span>
+                    <span class="badge bg-dark">{{ course.code }}</span>
+                    {% if diagnostic_completed %}
+                    <span class="badge bg-success-subtle text-success border border-success-subtle">
+                        <i class="bi bi-check-circle-fill"></i> Đã hoàn thành hồ sơ đầu khóa
+                    </span>
+                    {% endif %}
+                    {% endif %}
+                    <span class="badge bg-light text-dark border">{{ question_cards|length }} câu ({{ theory_count }} Lý thuyết + {{ code_count }} Code)</span>
+                </div>
+
+                {% if assessment_mode == 'mini_check' %}
+                <h3 class="fw-bold mb-1">Xác minh Nền tảng Tiên quyết: {{ topic.code }} – {{ topic.title }}</h3>
+                <p class="text-muted small mb-0">
+                    Bài kiểm tra nhanh 4 câu cân đối Lý thuyết &amp; Đọc/Điền Code giúp nâng độ tin cậy <code>C({{ topic.code }}) &ge; 0.50</code>
+                    để xác định chính xác chủ đề này có phải là lỗ hổng kiến thức gốc (<em>Root Gap</em>) trên đồ thị DAG hay không.
+                </p>
+                {% else %}
+                <h3 class="fw-bold mb-1">Đánh giá Chẩn đoán Đầu khóa: {{ course.title }}</h3>
+                <p class="text-muted small mb-0">
+                    Bộ đề phân tầng theo đúng thứ tự Topo của đồ thị tiên quyết DAG nhằm đo tách biệt
+                    năng lực Lý thuyết <code>M_th(t)</code>, năng lực Code <code>M_code(t)</code>, độ tin cậy <code>C(t)</code>
+                    và tự động truy vết lỗ hổng gốc (<em>Root Gap / Local Gap</em>) ngay từ đầu khóa.
+                </p>
+                {% endif %}
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="/courses/{{ course.id }}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-diagram-3"></i> Về lộ trình DAG
+                </a>
+            </div>
+        </div>
+
+        {% if assessment_mode == 'diagnostic' and topic_breakdown and not quiz_result %}
+        <div class="mt-3 pt-3 border-top">
+            <div class="small fw-semibold text-muted mb-2">
+                <i class="bi bi-layers-half text-primary"></i> Phân bổ câu hỏi theo tầng Topo (từ gốc đến nâng cao):
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                {% for tb in topic_breakdown %}
+                <span class="badge bg-light text-dark border py-2 px-3">
+                    <strong>#{{ tb.topo_rank }} {{ tb.topic_code }}</strong> ({{ tb.topic_title }}):
+                    {{ tb.question_count }} câu ({{ tb.theory_count }} LT / {{ tb.code_count }} Code)
+                </span>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% if quiz_result %}
+<div class="card border-0 shadow-sm mb-4 border-start border-4 {% if quiz_result.weighted_score_percent >= 75 %}border-success{% elif quiz_result.weighted_score_percent >= 50 %}border-warning{% else %}border-danger{% endif %}">
+    <div class="card-body p-4">
+        <div class="row g-3 align-items-center">
+            <div class="col-md-4">
+                <div class="small text-muted text-uppercase fw-bold">
+                    Kết quả {% if assessment_mode == 'mini_check' %}Mini-Check{% else %}Diagnostic Test{% endif %} #{{ quiz_result.attempt_id }}
+                </div>
+                <div class="display-6 fw-bold {% if quiz_result.weighted_score_percent >= 75 %}text-success{% elif quiz_result.weighted_score_percent >= 50 %}text-warning-emphasis{% else %}text-danger{% endif %}">
+                    {{ quiz_result.weighted_score_percent }}%
+                </div>
+                <div class="small text-muted">
+                    Đúng <strong>{{ quiz_result.correct_items }}/{{ quiz_result.total_items }}</strong> câu
+                    (Có trọng số độ khó <code>w_q</code>)
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-3 bg-light rounded border small">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>Bằng chứng hiệu dụng <code>e_q</code>:</span>
+                        <strong class="text-primary">{{ quiz_result.effective_evidence_percent }}%</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>Trục Lý thuyết (<code>M_th</code>):</span>
+                        <strong>{{ quiz_result.skill_summary.theory.correct }}/{{ quiz_result.skill_summary.theory.total }} câu</strong>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span>Trục Đọc/Điền Code (<code>M_code</code>):</span>
+                        <strong>{{ quiz_result.skill_summary.code.correct }}/{{ quiz_result.skill_summary.code.total }} câu</strong>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-3 bg-light rounded border small">
+                    <div class="fw-bold mb-1"><i class="bi bi-clipboard2-pulse text-danger"></i> Phân bố Nhóm lỗi sai:</div>
+                    {% if quiz_result.dominant_error_type %}
+                    <div class="text-danger fw-semibold mb-1">{{ quiz_result.dominant_error_label }}</div>
+                    <div class="d-flex flex-wrap gap-1">
+                        {% for err_key, cnt in quiz_result.error_counts.items() %}
+                        {% if cnt > 0 %}
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                            {{ error_type_short[err_key] }}: {{ cnt }}
+                        </span>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-success fw-semibold">
+                        <i class="bi bi-check-circle-fill"></i> Không phát hiện lỗi sai nào trong bài kiểm tra!
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        {% if starting_point %}
+        <div class="alert alert-info mt-3 mb-0 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <div class="fw-bold">
+                    <i class="bi bi-signpost-split-fill"></i> Điểm xuất phát lộ trình được cá nhân hóa:
+                    <span class="badge bg-dark ms-1">{{ starting_point.topic_label }} – {{ starting_point.topic_title }}</span>
+                </div>
+                <div class="small mt-1">{{ starting_point.reason_vi }}</div>
+            </div>
+            <div class="d-flex gap-2">
+                {% if starting_point.action_type == 'mini_check' %}
+                <a href="/courses/{{ starting_point.course_id }}/topics/{{ starting_point.topic_id }}/mini-check"
+                   class="btn btn-warning btn-sm fw-semibold">
+                    <i class="bi bi-lightning-charge-fill"></i> Làm Mini-Check 4 câu
+                </a>
+                {% elif starting_point.action_type == 'practice_coding' %}
+                <a href="/courses/{{ starting_point.course_id }}/topics/{{ starting_point.topic_id }}/coding"
+                   class="btn btn-primary btn-sm fw-semibold">
+                    <i class="bi bi-code-square"></i> Thực hành Gõ Code {{ starting_point.topic_label }}
+                </a>
+                {% else %}
+                <a href="/courses/{{ starting_point.course_id }}"
+                   class="btn btn-primary btn-sm fw-semibold">
+                    <i class="bi bi-play-fill"></i> Học chủ đề {{ starting_point.topic_label }}
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if assessment_mode == 'mini_check' and topic_profile %}
+        {% set tm = topic_profile.mastery %}
+        {% set tg = topic_profile.gap %}
+        <div class="alert {% if tg.gap_type in ['root_gap', 'local_gap'] %}alert-warning{% else %}alert-success{% endif %} mt-3 mb-0 small">
+            <div class="fw-bold mb-1">
+                Cập nhật Hồ sơ Chủ đề Tiên quyết {{ topic.code }}:
+                <span class="badge {{ tm.mastery_status_badge }}">{{ tm.mastery_status_label }}</span>
+                &bull; <code>M_th = {{ tm.theory_m }}%</code>
+                &bull; <code>M_code = {{ tm.code_m }}%</code>
+                &bull; <code>C = {{ tm.confidence_c }}</code>
+                &bull; <code>M = {{ tm.effective_m }}%</code>
+            </div>
+            <div>{{ tg.explanation_vi }}</div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% if assessment_mode == 'diagnostic' and course_profile %}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <h6 class="fw-bold mb-0"><i class="bi bi-activity text-primary"></i> Bản đồ Chẩn đoán Năng lực Kép &amp; Truy vết Lỗ hổng DAG</h6>
+        <span class="small text-muted">Sàn kép Mastered: <code>C &ge; 0.75</code>, <code>M &ge; 75%</code>, <code>M_th &ge; 60%</code>, <code>M_code &ge; 65%</code></span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+                <tr>
+                    <th>Tầng Topo &amp; Chủ đề</th>
+                    <th>M_th (Lý thuyết)</th>
+                    <th>M_code (Thực hành)</th>
+                    <th>Độ tin cậy C(t)</th>
+                    <th>Hiệu lực M(t)</th>
+                    <th>Trạng thái &amp; Chẩn đoán DAG</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tid, prof in course_profile.topics.items() %}
+                {% set pt = prof.topic %}
+                {% set pm = prof.mastery %}
+                {% set pg = prof.gap %}
+                <tr>
+                    <td>
+                        <span class="badge bg-dark me-1">#{{ pg.topo_rank }}</span>
+                        <strong>{{ pt.code }}</strong> – {{ pt.title }}
+                        {% if pg.is_root_gap_source %}
+                        <span class="badge bg-danger ms-1">Nguồn Root Gap</span>
+                        {% endif %}
+                    </td>
+                    <td><strong class="{% if pm.theory_m >= 60 %}text-success{% else %}text-danger{% endif %}">{{ pm.theory_m }}%</strong></td>
+                    <td><strong class="{% if pm.code_m >= 65 %}text-info-emphasis{% else %}text-danger{% endif %}">{{ pm.code_m }}%</strong></td>
+                    <td><code>{{ pm.confidence_c }}</code></td>
+                    <td><strong>{{ pm.effective_m }}%</strong></td>
+                    <td>
+                        <span class="badge {{ pm.mastery_status_badge }} me-1">{{ pm.mastery_status_label }}</span>
+                        {% if pg.gap_type != 'none' %}
+                        <span class="badge {{ pg.gap_type_badge }}">{{ pg.gap_type_label }}</span>
+                        {% endif %}
+                        {% if pg.explanation_vi %}
+                        <div class="text-muted mt-1">{{ pg.explanation_vi }}</div>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endif %}
+
+{% set submit_action = '/courses/' ~ course.id ~ '/topics/' ~ topic.id ~ '/mini-check' if assessment_mode == 'mini_check' else '/courses/' ~ course.id ~ '/diagnostic' %}
+<form action="{{ submit_action }}" method="post">
+    <input type="hidden" name="selected_qids" value="{{ selected_qids_csv }}">
+    <div class="d-flex flex-column gap-4">
+        {% for item in question_cards %}
+        {% set q = item.question %}
+        {% set g = item.graded %}
+        <div class="card bg-white shadow-sm quiz-question-card">
+            <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <span class="badge bg-dark">Câu {{ item.index }}</span>
+                    {% if item.topic %}
+                    <span class="badge bg-warning-subtle text-dark border">{{ item.topic.code }} – {{ item.topic.title }}</span>
+                    {% endif %}
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle">{{ item.type_label }}</span>
+                    <span class="badge {% if q.skill_dimension == 'code' %}bg-info-subtle text-info-emphasis border border-info-subtle{% else %}bg-secondary-subtle text-secondary border{% endif %}">
+                        {{ item.skill_label }}
+                    </span>
+                    <span class="badge bg-light text-dark border">{{ item.difficulty_label }}</span>
+                </div>
+                <div class="d-flex align-items-center gap-2 small">
+                    {% if g %}
+                        {% if g.is_correct %}
+                        <span class="badge bg-success"><i class="bi bi-check-lg"></i> Chính xác (e_q = {{ g.effective_evidence }})</span>
+                        {% else %}
+                        <span class="badge bg-danger"><i class="bi bi-x-lg"></i> Chưa đúng (e_q = 0)</span>
+                        {% if g.detected_error_type %}
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                            <i class="bi bi-bug"></i> {{ error_type_short[g.detected_error_type] }}
+                        </span>
+                        {% endif %}
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card-body p-4">
+                <div class="quiz-md-prompt markdown-body mb-3" data-md="{{ q.prompt_md }}">{{ q.prompt_md }}</div>
+
+                {% if item.code_lines %}
+                <div class="code-snippet-numbered mb-3">
+                    {% for line_no, code_line in item.code_lines %}
+                    <div class="d-flex">
+                        <span class="text-secondary pe-3 select-none" style="min-width: 2.5rem; user-select: none;">{{ "%2d"|format(line_no) }} |</span>
+                        <code class="text-light" style="white-space: pre;">{{ code_line }}</code>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% if item.is_mcq %}
+                <div class="d-flex flex-column gap-2">
+                    {% for opt in item.options %}
+                    {% set is_selected = (g and g.submitted_answer == opt.key) %}
+                    {% set is_right_opt = (g and g.correct_answer == opt.key) %}
+                    <label class="quiz-option-label {% if is_right_opt %}option-correct{% elif is_selected and not g.is_correct %}option-wrong{% endif %}">
+                        <input class="form-check-input mt-1" type="radio"
+                               name="q_{{ q.id }}" value="{{ opt.key }}"
+                               {% if is_selected %}checked{% endif %}>
+                        <div class="flex-grow-1">
+                            <span class="fw-bold me-1">{{ opt.key }}.</span>
+                            <span class="sl-md-inline">{{ opt.text }}</span>
+                        </div>
+                        {% if is_right_opt %}
+                        <span class="badge bg-success ms-auto">Đáp án đúng</span>
+                        {% elif is_selected and not g.is_correct %}
+                        <span class="badge bg-danger ms-auto">Bạn đã chọn</span>
+                        {% endif %}
+                    </label>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="mt-2">
+                    <label class="form-label small fw-semibold text-muted">
+                        <i class="bi bi-terminal"></i> Nhập biểu thức / từ khóa Python còn thiếu:
+                    </label>
+                    <input type="text"
+                           name="q_{{ q.id }}"
+                           class="form-control fill-code-input"
+                           placeholder="Ví dụ: score >= 5.0 hoặc super().__init__(...)"
+                           value="{{ g.submitted_answer if g else '' }}"
+                           autocomplete="off" spellcheck="false">
+                    {% if g %}
+                    <div class="mt-2 small">
+                        {% if g.is_correct %}
+                        <span class="text-success fw-semibold"><i class="bi bi-check-circle-fill"></i> Khớp cú pháp chuẩn!</span>
+                        {% else %}
+                        <span class="text-danger fw-semibold"><i class="bi bi-x-circle-fill"></i> Đáp án chuẩn:</span>
+                        <code class="ms-1 px-2 py-1 bg-light border rounded text-dark">{{ g.correct_answer }}</code>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                {% if g %}
+                <div class="mt-3 p-3 rounded border {% if g.is_correct %}bg-success-subtle border-success-subtle{% else %}bg-light{% endif %} small">
+                    {% if not g.is_correct and g.detected_error_label %}
+                    <div class="fw-bold text-danger mb-1">
+                        <i class="bi bi-exclamation-diamond-fill"></i> Chẩn đoán lỗi: {{ g.detected_error_label }}
+                    </div>
+                    {% endif %}
+                    {% if g.explanation_md %}
+                    <div class="fw-semibold text-dark mb-1"><i class="bi bi-info-circle-fill text-primary"></i> Giải thích chi tiết:</div>
+                    <div class="quiz-md-prompt markdown-body small mb-0" data-md="{{ g.explanation_md }}">{{ g.explanation_md }}</div>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="card border-0 shadow-sm mt-4">
+        <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="small text-muted">
+                <i class="bi bi-diagram-3-fill text-primary"></i>
+                Kết quả sẽ tự động cập nhật hồ sơ năng lực <code>M_th(t), M_code(t), C(t), M(t)</code> và truy vết lỗ hổng gốc trên DAG.
+            </div>
+            <div class="d-flex gap-2">
+                <a href="/courses/{{ course.id }}" class="btn btn-outline-secondary">Về lộ trình khóa học</a>
+                <button type="submit" class="btn btn-primary fw-semibold px-4">
+                    <i class="bi bi-send-check-fill"></i> Nộp bài &amp; Lập Hồ sơ Chẩn đoán
+                </button>
+            </div>
+        </div>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/highlight.min.js"></script>
+<script src="/static/js/markdown_render.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        if (window.SmartLearnMarkdown) {
+            document.querySelectorAll(".quiz-md-prompt").forEach(function (el) {
+                const raw = el.getAttribute("data-md") || el.textContent || "";
+                window.SmartLearnMarkdown.renderInto(el, raw);
+            });
+        }
+    });
+</script>
+{% endblock %}

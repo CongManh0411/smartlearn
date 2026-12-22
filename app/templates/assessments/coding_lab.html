@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+{% block title %}Coding Lab: {{ exercise.title }} – {{ topic.code }}{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/styles/atom-one-dark.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.18/lib/codemirror.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.18/theme/dracula.min.css">
+{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb small mb-0">
+            <li class="breadcrumb-item"><a href="/courses/{{ course.id }}">{{ course.code }}</a></li>
+            <li class="breadcrumb-item">{{ topic.code }} – {{ topic.title }}</li>
+            <li class="breadcrumb-item active">{{ exercise.title }}</li>
+        </ol>
+    </nav>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <a href="/courses/{{ course.id }}/topics/{{ topic.id }}/quiz" class="btn btn-outline-success btn-sm">
+            <i class="bi bi-ui-checks-grid"></i> Topic Quiz {{ topic.code }}
+        </a>
+        <a href="/courses/{{ course.id }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-diagram-3"></i> Về lộ trình DAG
+        </a>
+        {% if user.role in ['instructor', 'admin'] %}
+        <a href="/instructor/coding/{{ exercise.id }}/edit" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-pencil-square"></i> Sửa đề &amp; Test Cases
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+{% if sibling_exercises|length > 1 %}
+<div class="d-flex flex-wrap gap-2 mb-3">
+    {% for ex in sibling_exercises %}
+    {% set st = sibling_states.get(ex.id) %}
+    <a href="/courses/{{ course.id }}/topics/{{ topic.id }}/coding/{{ ex.id }}"
+       class="btn btn-sm {% if ex.id == exercise.id %}btn-primary fw-semibold{% else %}btn-outline-dark bg-white{% endif %}">
+        {% if st and st.last_is_correct %}
+        <i class="bi bi-check-circle-fill text-success"></i>
+        {% else %}
+        <i class="bi bi-code-slash"></i>
+        {% endif %}
+        Bài #{{ loop.index }}: {{ ex.title }}
+    </a>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Giao diện chia 2 cột kiểu CodeLearn -->
+<div class="row g-3">
+    <!-- Cột trái: Đề bài Markdown, Test Cases Mẫu & Gợi ý 2 cấp -->
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm h-100 coding-pane-left">
+            <div class="card-header bg-white py-3">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                    <span class="badge bg-info text-dark"><i class="bi bi-terminal-fill"></i> Coding Lab</span>
+                    <span class="badge bg-light text-dark border">{{ difficulty_label }}</span>
+                    <span class="badge bg-secondary-subtle text-dark border">Timeout: {{ exercise.time_limit_sec }}s</span>
+                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">
+                        Trọng tâm: {{ primary_error_short }}
+                    </span>
+                </div>
+                <h4 class="fw-bold mb-2">{{ exercise.title }}</h4>
+                <div class="d-flex flex-wrap gap-3 small text-muted pt-2 border-top">
+                    <span>
+                        Bằng chứng <code>e_p</code>:
+                        <strong id="live-evidence-ep" class="text-primary">
+                            {{ "%.1f"|format((state.effective_evidence * 100) if state else 0.0) }}%
+                        </strong>
+                    </span>
+                    <span>
+                        Test tốt nhất <code>r_p</code>:
+                        <strong id="live-best-rp" class="text-success">
+                            {{ "%.0f"|format((state.best_pass_rate * 100) if state else 0.0) }}%
+                        </strong>
+                    </span>
+                    <span>
+                        Số lần nộp sai <code>f_p</code>:
+                        <strong id="live-fail-fp" class="text-danger">{{ state.fail_count if state else 0 }}</strong>
+                    </span>
+                </div>
+            </div>
+
+            <div class="card-body p-3 p-md-4">
+                <script id="problem-md-data" type="application/json">{{ exercise.problem_md | tojson }}</script>
+                <div id="problem-rendered-md" class="markdown-body mb-4">
+                    <pre class="markdown-fallback">{{ exercise.problem_md }}</pre>
+                </div>
+
+                <h6 class="fw-bold mb-2">
+                    <i class="bi bi-check2-square text-primary"></i>
+                    Bộ Test Cases Kiểm tra ({{ sample_cases|length }} mẫu + {{ hidden_count }} ẩn)
+                </h6>
+                <div class="d-flex flex-column gap-2 mb-3">
+                    {% for tc in sample_cases %}
+                    <div class="p-2 px-3 bg-light rounded border small">
+                        <div class="fw-semibold text-dark mb-1">
+                            Test mẫu #{{ loop.index }}{% if tc.description %}: {{ tc.description }}{% endif %}
+                        </div>
+                        {% if tc.input_data %}
+                        <div class="mb-1"><span class="text-muted">Đầu vào / Lệnh kiểm thử:</span> <code>{{ tc.input_data }}</code></div>
+                        {% endif %}
+                        <div><span class="text-muted">Đầu ra kỳ vọng:</span> <code class="text-success fw-semibold">{{ tc.expected_output }}</code></div>
+                    </div>
+                    {% endfor %}
+                    {% if hidden_count > 0 %}
+                    <div class="p-2 px-3 bg-dark-subtle rounded border small text-dark d-flex align-items-center gap-2">
+                        <i class="bi bi-shield-lock-fill text-secondary"></i>
+                        <span>Còn <strong>{{ hidden_count }} Test Case ẩn</strong> kiểm tra điều kiện biên sẽ được chấm tự động khi bạn nhấn <strong>Nộp bài</strong>.</span>
+                    </div>
+                    {% endif %}
+                </div>
+
+                {% if exercise.hint_level_1 or exercise.hint_level_2 %}
+                <div class="mt-3 pt-3 border-top">
+                    <div class="fw-bold small mb-2"><i class="bi bi-lightbulb text-warning"></i> Gợi ý từng bước (Progressive Hints)</div>
+                    <div class="d-flex flex-wrap gap-2 mb-2">
+                        {% if exercise.hint_level_1 %}
+                        <button class="btn btn-outline-warning btn-sm text-dark" type="button"
+                                data-bs-toggle="collapse" data-bs-target="#hintBox1">
+                            Mở Gợi ý cấp 1 (Hướng tiếp cận)
+                        </button>
+                        {% endif %}
+                        {% if exercise.hint_level_2 %}
+                        <button class="btn btn-outline-secondary btn-sm" type="button"
+                                data-bs-toggle="collapse" data-bs-target="#hintBox2">
+                            Mở Gợi ý cấp 2 (Điều kiện biên)
+                        </button>
+                        {% endif %}
+                    </div>
+                    {% if exercise.hint_level_1 %}
+                    <div class="collapse mb-2" id="hintBox1">
+                        <div class="alert alert-warning py-2 px-3 small mb-0">
+                            <strong>Gợi ý 1:</strong> {{ exercise.hint_level_1 }}
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% if exercise.hint_level_2 %}
+                    <div class="collapse" id="hintBox2">
+                        <div class="alert alert-info py-2 px-3 small mb-0">
+                            <strong>Gợi ý 2:</strong> {{ exercise.hint_level_2 }}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Cột phải: CodeMirror Python 3 + Pyodide Web Worker + Bảng Kết quả Test Cases -->
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-2 px-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="fw-bold small"><i class="bi bi-filetype-py text-primary"></i> solution.py</span>
+                    <span id="pyodide-status-badge" class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">
+                        Đang chuẩn bị Python 3...
+                    </span>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <button id="btn-reset-starter" type="button" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-arrow-counterclockwise"></i> Khôi phục mã mẫu
+                    </button>
+                </div>
+            </div>
+
+            <div class="card-body p-3">
+                <script id="coding-lab-config" type="application/json">{{ lab_config | tojson }}</script>
+                <div class="codemirror-wrapper mb-3">
+                    <textarea id="code-editor" class="form-control md-editor-textarea" rows="15">{{ initial_code }}</textarea>
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div class="d-flex flex-wrap gap-2">
+                        <button id="btn-run-sample" type="button" class="btn btn-outline-primary btn-sm fw-semibold"
+                                title="Phím tắt: Ctrl + Enter">
+                            <i class="bi bi-play-fill"></i> Chạy thử Test Mẫu (Ctrl+Enter)
+                        </button>
+                        <button class="btn btn-outline-dark btn-sm" type="button"
+                                data-bs-toggle="collapse" data-bs-target="#customConsoleBox">
+                            <i class="bi bi-terminal"></i> Custom Input
+                        </button>
+                    </div>
+                    <button id="btn-submit-code" type="button" class="btn btn-success fw-semibold px-4"
+                            title="Phím tắt: Ctrl + Shift + Enter">
+                        <i class="bi bi-cloud-check-fill"></i> Nộp bài &amp; Chấm {{ total_cases }} Test Cases
+                    </button>
+                </div>
+
+                <div class="collapse mb-3" id="customConsoleBox">
+                    <div class="p-3 bg-light rounded border">
+                        <label class="form-label small fw-semibold mb-1">Dữ liệu `stdin` tùy chỉnh (dành cho câu lệnh `input()`):</label>
+                        <div class="d-flex gap-2">
+                            <textarea id="custom-stdin-input" class="form-control form-control-sm md-editor-textarea" rows="2"
+                                      placeholder="Nhập dữ liệu đầu vào thử nghiệm..."></textarea>
+                            <button id="btn-run-custom" type="button" class="btn btn-dark btn-sm text-nowrap">
+                                <i class="bi bi-play-circle"></i> Chạy Custom
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="judge-results-panel" class="border rounded bg-light p-3">
+                    <div class="small text-muted text-center py-2">
+                        <i class="bi bi-cpu text-info"></i>
+                        Nhấn <strong>Chạy thử Test Mẫu</strong> để kiểm tra nhanh trên trình duyệt bằng <code>Pyodide Web Worker</code>,
+                        hoặc nhấn <strong>Nộp bài</strong> để chấm toàn bộ Test Cases mẫu &amp; ẩn và cập nhật bằng chứng <code>e_p</code>.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.18/lib/codemirror.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.18/mode/python/python.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.18/addon/edit/matchbrackets.min.js"></script>
+<script src="/static/js/markdown_render.js"></script>
+<script src="/static/js/coding_lab.js"></script>
+{% endblock %}

@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}{% if question %}Sửa Câu hỏi #{{ question.id }}{% else %}Tạo Câu hỏi Mới{% endif %} – {{ topic.code }}{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small mb-0">
+        <li class="breadcrumb-item"><a href="/instructor">Giảng viên</a></li>
+        <li class="breadcrumb-item"><a href="/instructor/courses/{{ course.id }}">{{ course.code }}</a></li>
+        <li class="breadcrumb-item"><a href="/instructor/topics/{{ topic.id }}">{{ topic.code }} – {{ topic.title }}</a></li>
+        <li class="breadcrumb-item active">{% if question %}Sửa câu hỏi{% else %}Thêm câu hỏi 4 dạng{% endif %}</li>
+    </ol>
+</nav>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h5 class="fw-bold mb-0">
+            <i class="bi bi-ui-checks-grid text-success"></i>
+            {% if question %}Cập nhật Câu hỏi #{{ question.id }}{% else %}Thêm Câu hỏi Trắc nghiệm (4 Dạng) – Chủ đề {{ topic.code }}{% endif %}
+        </h5>
+        <a href="/instructor/topics/{{ topic.id }}" class="btn btn-outline-secondary btn-sm">Quay lại</a>
+    </div>
+    <div class="card-body p-4">
+        <form action="{% if question %}/instructor/questions/{{ question.id }}/update{% else %}/instructor/topics/{{ topic.id }}/questions/create{% endif %}"
+              method="post" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Dạng câu hỏi (4 dạng chuẩn)</label>
+                <select id="q-type-select" name="question_type" class="form-select form-select-sm" required>
+                    {% for key, lbl in question_type_labels.items() %}
+                    <option value="{{ key }}" {% if question and question.question_type == key %}selected{% endif %}>{{ lbl }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Trụ cột năng lực</label>
+                <select name="skill_dimension" class="form-select form-select-sm" required>
+                    {% for key, lbl in skill_labels.items() %}
+                    <option value="{{ key }}" {% if question and question.skill_dimension == key %}selected{% endif %}>{{ lbl }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Độ khó w_q</label>
+                <select name="difficulty_weight" class="form-select form-select-sm" required>
+                    {% for w, lbl in difficulty_labels.items() %}
+                    <option value="{{ w }}" {% if question and question.difficulty_weight == w %}selected{% endif %}>{{ lbl }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Nhóm lỗi chính (Primary Error)</label>
+                <select name="primary_error_type" class="form-select form-select-sm" required>
+                    {% for key, lbl in error_labels.items() %}
+                    <option value="{{ key }}" {% if question and question.primary_error_type == key %}selected{% endif %}>{{ lbl }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-12">
+                <label class="form-label small fw-semibold">Đề bài câu hỏi (hỗ trợ Markdown &amp; ký hiệu `code`)</label>
+                <textarea name="prompt_md" class="form-control form-control-sm" rows="3" required
+                          placeholder="Nhập yêu cầu câu hỏi rõ ràng...">{{ question.prompt_md if question else '' }}</textarea>
+            </div>
+
+            <div class="col-12">
+                <label class="form-label small fw-semibold">
+                    Đoạn mã nguồn đính kèm (tùy chọn – hệ thống tự đánh số dòng cho Code Tracing / Find Bug / Fill-in-Code)
+                </label>
+                <textarea name="code_snippet" class="form-control form-control-sm md-editor-textarea" rows="5"
+                          placeholder="Ví dụ:&#10;total = 0&#10;for i in range(1, 5):&#10;    total += i&#10;print(total)">{{ question.code_snippet if (question and question.code_snippet) else '' }}</textarea>
+            </div>
+
+            <div id="mcq-options-section" class="col-12">
+                <div class="p-3 bg-light rounded border">
+                    <div class="fw-bold small mb-2">
+                        <i class="bi bi-list-check text-primary"></i>
+                        Các phương án A / B / C / D &amp; Gắn nhãn lỗi phương án nhiễu (<code>distractor_error_type</code>)
+                    </div>
+                    <div class="row g-2">
+                        {% for slot in option_slots %}
+                        <div class="col-md-8">
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text fw-bold">{{ slot.key }}</span>
+                                <input type="text" name="opt_{{ slot.key }}_text" class="form-control"
+                                       value="{{ slot.text }}" placeholder="Nội dung phương án {{ slot.key }}">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <select name="opt_{{ slot.key }}_error" class="form-select form-select-sm">
+                                <option value="">-- Đáp án đúng / Dùng lỗi chính --</option>
+                                {% for err_key, err_lbl in error_labels.items() %}
+                                <option value="{{ err_key }}" {% if slot.distractor_error_type == err_key %}selected{% endif %}>
+                                    Nhiễu: {{ err_lbl }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label small fw-semibold">
+                    Đáp án đúng (Nhập <code>A</code>/<code>B</code>/<code>C</code>/<code>D</code> cho trắc nghiệm, hoặc mã Python cần điền cho Fill-in-Code; ngăn cách nhiều đáp án bằng <code>||</code>)
+                </label>
+                <input type="text" name="correct_answer" class="form-control form-control-sm fw-bold"
+                       value="{{ question.correct_answer if question else 'A' }}" required>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label small fw-semibold">Lời giải thích sư phạm sau khi nộp bài (Markdown)</label>
+                <input type="text" name="explanation_md" class="form-control form-control-sm"
+                       value="{{ question.explanation_md if (question and question.explanation_md) else '' }}"
+                       placeholder="Giải thích vì sao đáp án đúng và nguyên nhân dẫn đến lỗi sai...">
+            </div>
+
+            <div class="col-12 d-flex justify-content-end gap-2 pt-2">
+                <a href="/instructor/topics/{{ topic.id }}" class="btn btn-outline-secondary btn-sm">Hủy</a>
+                <button type="submit" class="btn btn-success btn-sm fw-semibold px-4">
+                    <i class="bi bi-save"></i> {% if question %}Lưu cập nhật Câu hỏi{% else %}Thêm vào Ngân hàng Câu hỏi{% endif %}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const typeSelect = document.getElementById("q-type-select");
+        const mcqBox = document.getElementById("mcq-options-section");
+        function syncView() {
+            if (!typeSelect || !mcqBox) return;
+            mcqBox.style.display = typeSelect.value === "fill_in_code" ? "none" : "block";
+        }
+        if (typeSelect) {
+            typeSelect.addEventListener("change", syncView);
+            syncView();
+        }
+    });
+</script>
+{% endblock %}

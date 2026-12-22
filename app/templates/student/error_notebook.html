@@ -1,0 +1,309 @@
+{% extends "base.html" %}
+{% block title %}Sổ tay Lỗi sai & Lịch Ôn Leitner{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/styles/atom-one-dark.min.css">
+{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h3 class="fw-bold mb-1"><i class="bi bi-journal-x text-danger"></i> Sổ tay Lỗi sai &amp; Hộp Ôn tập Leitner</h3>
+        <p class="text-muted small mb-0">
+            Tổng hợp câu trắc nghiệm từng sai (<code>f_q</code>) và bài tập gõ code từng lỗi (<code>f_p</code>) tích hợp lặp lại ngắt quãng Leitner 4 hộp cố định (<strong>1 – 3 – 7 – 14 ngày</strong>).
+        </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="/student/leitner-review{% if notebook.filters.course_id %}?course_id={{ notebook.filters.course_id }}{% endif %}"
+           class="btn btn-danger btn-sm fw-semibold">
+            <i class="bi bi-alarm-fill"></i> Ôn tập Leitner đến hạn
+            <span class="badge bg-white text-danger ms-1">{{ notebook.summary.all_due_count }}</span>
+        </a>
+        <a href="/student" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left"></i> Về Không gian Sinh viên
+        </a>
+    </div>
+</div>
+
+<!-- Banner nhắc lịch ôn tập Leitner đến hạn hôm nay -->
+<div class="card border-0 shadow-sm mb-4 border-start border-4 {% if notebook.summary.all_due_count > 0 %}border-danger{% else %}border-success{% endif %}">
+    <div class="card-body py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <div class="fw-bold {% if notebook.summary.all_due_count > 0 %}text-danger{% else %}text-success{% endif %}">
+                <i class="bi {% if notebook.summary.all_due_count > 0 %}bi-bell-fill{% else %}bi-check-circle-fill{% endif %}"></i>
+                {% if notebook.summary.all_due_count > 0 %}
+                Bạn có {{ notebook.summary.all_due_count }} mục đến hạn ôn tập hôm nay (<code>next_review_at &le; now</code>)
+                {% else %}
+                Tuyệt vời! Bạn chưa có mục nào quá hạn ôn tập Leitner trong hôm nay
+                {% endif %}
+            </div>
+            <div class="small text-muted mt-1">
+                Trả lời đúng khi ôn tập: tăng 1 hộp (<code>1 &rarr; 3 &rarr; 7 &rarr; 14 ngày</code>) &bull;
+                Trả lời sai: đưa về <strong>Hộp 1 (1 ngày)</strong> và đặt <code>e_q = 0</code>.
+            </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            {% if notebook.filters.due_only %}
+            <a href="/student/error-notebook" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-list-ul"></i> Xem toàn bộ Sổ tay
+            </a>
+            {% else %}
+            <a href="/student/error-notebook?due_only=1{% if notebook.filters.course_id %}&course_id={{ notebook.filters.course_id }}{% endif %}"
+               class="btn btn-outline-danger btn-sm fw-semibold">
+                <i class="bi bi-calendar-check"></i> Lọc đến hạn hôm nay ({{ notebook.summary.all_due_count }})
+            </a>
+            {% endif %}
+            <a href="/student/leitner-review{% if notebook.filters.course_id %}?course_id={{ notebook.filters.course_id }}{% endif %}"
+               class="btn btn-primary btn-sm fw-semibold">
+                <i class="bi bi-play-circle-fill"></i> Bắt đầu Phiên Ôn tập Leitner
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Thống kê 4 Hộp Leitner (1 - 3 - 7 - 14 ngày) -->
+<div class="row g-3 mb-4">
+    {% for bmeta in notebook.leitner_boxes_meta %}
+    <div class="col-md-3 col-6">
+        <a href="/student/error-notebook?leitner_box={{ bmeta.box }}{% if notebook.filters.course_id %}&course_id={{ notebook.filters.course_id }}{% endif %}{% if notebook.filters.due_only %}&due_only=1{% endif %}"
+           class="text-decoration-none">
+            <div class="card stat-card bg-white p-3 h-100 {% if notebook.filters.leitner_box == bmeta.box %}border border-2 border-primary{% endif %}">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="badge {{ bmeta.badge }}">{{ bmeta.label }}</span>
+                    <span class="small text-muted">Chu kỳ {{ bmeta.interval_days }}d</span>
+                </div>
+                <div class="fs-3 fw-bold text-dark">{{ bmeta.all_count }}</div>
+                <div class="small text-muted">
+                    Đang lọc hiển thị: <strong>{{ bmeta.count }}</strong> mục
+                </div>
+            </div>
+        </a>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Tổng quan số liệu theo loại mục & 5 nhóm lỗi -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+        <div class="card stat-card bg-white p-3 h-100">
+            <div class="small text-muted">Tổng mục khớp bộ lọc</div>
+            <div class="fs-4 fw-bold text-dark">{{ notebook.summary.total_errors }}</div>
+            <div class="small text-muted">
+                Chưa sửa đúng: <strong class="text-danger">{{ notebook.summary.active_unresolved_count }}</strong> &bull;
+                Đến hạn: <strong class="text-primary">{{ notebook.summary.due_count }}</strong>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="card stat-card bg-white p-3 h-100">
+            <div class="small text-muted">Câu Trắc nghiệm từng sai</div>
+            <div class="fs-4 fw-bold text-primary">{{ notebook.summary.quiz_error_count }}</div>
+            <div class="small text-muted">Theo dõi số lần sai <code>f_q</code> &amp; <code>e_q</code></div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="card stat-card bg-white p-3 h-100">
+            <div class="small text-muted">Bài Gõ Code từng lỗi</div>
+            <div class="fs-4 fw-bold text-info">{{ notebook.summary.coding_error_count }}</div>
+            <div class="small text-muted">Kèm mã nguồn gần nhất &amp; <code>f_p</code></div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="card stat-card bg-white p-3 h-100">
+            <div class="small text-muted mb-1">Phân bố 5 nhóm lỗi</div>
+            <div class="d-flex flex-wrap gap-1">
+                {% for err in error_types %}
+                <span class="badge {% if notebook.summary.error_distribution[err] > 0 %}bg-danger-subtle text-danger border border-danger-subtle{% else %}bg-light text-muted border{% endif %}">
+                    {{ error_type_short[err] }}: {{ notebook.summary.error_distribution[err] }}
+                </span>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bộ lọc theo khóa học, 5 nhóm lỗi sai, loại mục, hộp Leitner và đến hạn -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body py-3">
+        <form method="get" action="/student/error-notebook" class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold mb-1">Khóa học</label>
+                <select name="course_id" class="form-select form-select-sm">
+                    <option value="">-- Tất cả khóa học --</option>
+                    {% for c in notebook.available_courses %}
+                    <option value="{{ c.id }}" {% if notebook.filters.course_id == c.id %}selected{% endif %}>
+                        {{ c.code }} – {{ c.title }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold mb-1">5 Nhóm Lỗi sai</label>
+                <select name="error_type" class="form-select form-select-sm">
+                    <option value="">-- Tất cả 5 nhóm lỗi --</option>
+                    {% for err in error_types %}
+                    <option value="{{ err }}" {% if notebook.filters.error_type == err %}selected{% endif %}>
+                        {{ error_type_labels[err] }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold mb-1">Loại bài</label>
+                <select name="item_type" class="form-select form-select-sm">
+                    <option value="">Tất cả</option>
+                    <option value="question" {% if notebook.filters.item_type == 'question' %}selected{% endif %}>Trắc nghiệm</option>
+                    <option value="coding_exercise" {% if notebook.filters.item_type == 'coding_exercise' %}selected{% endif %}>Gõ Code</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold mb-1">Hộp Leitner</label>
+                <select name="leitner_box" class="form-select form-select-sm">
+                    <option value="">Tất cả (Hộp 1..4)</option>
+                    {% for bmeta in notebook.leitner_boxes_meta %}
+                    <option value="{{ bmeta.box }}" {% if notebook.filters.leitner_box == bmeta.box %}selected{% endif %}>
+                        {{ bmeta.label }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <div class="form-check mb-1">
+                    <input class="form-check-input" type="checkbox" name="due_only" value="1" id="filterDueOnly"
+                           {% if notebook.filters.due_only %}checked{% endif %}>
+                    <label class="form-check-label small fw-semibold text-danger" for="filterDueOnly">
+                        Đến hạn hôm nay
+                    </label>
+                </div>
+                <div class="d-flex gap-1">
+                    <button type="submit" class="btn btn-primary btn-sm w-100 fw-semibold">
+                        <i class="bi bi-funnel-fill"></i> Lọc
+                    </button>
+                    <a href="/student/error-notebook" class="btn btn-outline-secondary btn-sm" title="Xóa bộ lọc">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if notebook.entries %}
+<div class="d-flex flex-column gap-3">
+    {% for entry in notebook.entries %}
+    <div class="card border-0 shadow-sm border-start border-4 {% if not entry.last_is_correct %}border-danger{% elif entry.is_due_for_review %}border-warning{% else %}border-success{% endif %}">
+        <div class="card-header bg-white py-2 px-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                {% if entry.item_type == 'coding_exercise' %}
+                <span class="badge bg-info text-dark"><i class="bi bi-code-square"></i> Gõ Code</span>
+                {% else %}
+                <span class="badge bg-primary"><i class="bi bi-ui-checks-grid"></i> {{ entry.question_type_label }}</span>
+                {% endif %}
+                <span class="badge bg-light text-dark border">{{ entry.course_code }} : {{ entry.topic_code }}</span>
+                <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                    <i class="bi bi-bug-fill"></i> {{ entry.error_short_label }}
+                </span>
+                <span class="badge {{ entry.leitner_badge }}">
+                    Hộp Leitner {{ entry.leitner_box }} ({{ entry.leitner_interval_days }} ngày)
+                </span>
+                {% if entry.is_due_for_review %}
+                <span class="badge bg-danger"><i class="bi bi-alarm"></i> Đến hạn ôn hôm nay</span>
+                {% elif entry.next_review_at %}
+                <span class="badge bg-light text-muted border">
+                    <i class="bi bi-calendar-event"></i> Hẹn ôn: {{ entry.next_review_at.strftime('%d/%m/%Y %H:%M') }}
+                </span>
+                {% endif %}
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2 small">
+                <span class="badge {% if entry.last_is_correct %}bg-success-subtle text-success border{% else %}bg-danger text-white{% endif %}">
+                    {% if entry.last_is_correct %}Đã sửa đúng (theo dõi Leitner){% else %}Chưa vượt qua{% endif %}
+                </span>
+                <span class="text-muted">
+                    <code>{{ entry.fail_symbol }} = {{ entry.fail_count }}</code> &bull;
+                    <code>e = {{ entry.effective_evidence }}</code>
+                    {% if entry.item_type == 'coding_exercise' %}
+                    &bull; Pass tốt nhất: <strong>{{ entry.best_pass_rate }}%</strong>
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+        <div class="card-body p-3 px-4">
+            <h6 class="fw-bold mb-2">{{ entry.title }}</h6>
+            <div class="small text-muted mb-2">
+                Chủ đề: <strong>{{ entry.topic_code }} – {{ entry.topic_title }}</strong> &bull;
+                Nhóm lỗi: <strong class="text-danger">{{ entry.error_label }}</strong>
+            </div>
+
+            {% if entry.item_type == 'coding_exercise' %}
+            <div class="mb-3">
+                <div class="small fw-semibold text-muted mb-1">
+                    <i class="bi bi-terminal"></i> Mã nguồn lần nộp gần nhất:
+                </div>
+                <pre class="rounded mb-0"><code class="language-python">{{ entry.last_submitted_code }}</code></pre>
+            </div>
+            {% else %}
+                {% if entry.code_snippet %}
+                <pre class="rounded mb-2"><code class="language-python">{{ entry.code_snippet }}</code></pre>
+                {% endif %}
+                <div class="small bg-light border rounded p-2 px-3 mb-2">
+                    <span class="text-muted">Lần nộp gần nhất:</span>
+                    <code class="text-danger">{{ entry.last_submitted_answer or '(Bỏ trống)' }}</code>
+                    &bull;
+                    <span class="text-muted">Đáp án chuẩn:</span>
+                    <code class="text-success fw-bold">{{ entry.correct_answer }}</code>
+                </div>
+                {% if entry.explanation_md %}
+                <div class="small text-muted mb-2"><strong>Giải thích:</strong> {{ entry.explanation_md }}</div>
+                {% endif %}
+            {% endif %}
+
+            <div class="d-flex flex-wrap gap-2 mt-2 pt-2 border-top">
+                {% if entry.is_due_for_review and entry.item_type == 'question' %}
+                <a href="/student/leitner-review?course_id={{ entry.course_id }}" class="btn btn-sm btn-primary fw-semibold">
+                    <i class="bi bi-alarm-fill"></i> Ôn tập Leitner ngay
+                </a>
+                {% endif %}
+                <a href="{{ entry.retry_url }}" class="btn btn-sm {% if entry.item_type == 'coding_exercise' %}btn-info text-dark{% else %}btn-danger{% endif %} fw-semibold">
+                    <i class="bi {% if entry.item_type == 'coding_exercise' %}bi-code-slash{% else %}bi-bullseye{% endif %}"></i>
+                    {{ entry.retry_label }}
+                </a>
+                <a href="{{ entry.secondary_url }}" class="btn btn-outline-secondary btn-sm">
+                    {{ entry.secondary_label }}
+                </a>
+                <a href="/courses/{{ entry.course_id }}/topics/{{ entry.topic_id }}/reassessment" class="btn btn-outline-warning text-dark btn-sm">
+                    <i class="bi bi-patch-check"></i> Re-assessment câu mới
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card border-0 shadow-sm p-5 text-center">
+    <i class="bi bi-check2-circle fs-1 text-success"></i>
+    <h5 class="fw-bold mt-2">Không có mục lỗi sai nào khớp bộ lọc hiện tại!</h5>
+    <p class="text-muted small mb-3">
+        Hãy tiếp tục học lộ trình DAG, làm bài kiểm tra hoặc xóa bộ lọc để xem toàn bộ lịch sử Sổ tay Lỗi sai &amp; 4 hộp Leitner.
+    </p>
+    <div>
+        <a href="/student" class="btn btn-primary btn-sm">Về Không gian Học tập</a>
+        {% if notebook.filters.course_id or notebook.filters.error_type or notebook.filters.item_type or notebook.filters.leitner_box or notebook.filters.due_only %}
+        <a href="/student/error-notebook" class="btn btn-outline-secondary btn-sm ms-1">Xem tất cả lỗi sai</a>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/highlight.min.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        if (window.hljs) {
+            document.querySelectorAll("pre code").forEach(function (el) {
+                window.hljs.highlightElement(el);
+            });
+        }
+    });
+</script>
+{% endblock %}

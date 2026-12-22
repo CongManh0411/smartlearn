@@ -1,0 +1,256 @@
+{% extends "base.html" %}
+{% block title %}Phiên Ôn tập Leitner Đến hạn{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/styles/atom-one-dark.min.css">
+{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h3 class="fw-bold mb-1">
+            <i class="bi bi-alarm-fill text-danger"></i> Phiên Ôn tập Ngắt quãng Leitner (4 Hộp: 1 – 3 – 7 – 14 ngày)
+        </h3>
+        <p class="text-muted small mb-0">
+            Ôn tập đúng các mục đã đến hạn (<code>next_review_at &le; now</code>) trong Sổ tay Lỗi sai để duy trì trí nhớ dài hạn và cập nhật năng lực.
+        </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="/student/error-notebook" class="btn btn-outline-danger btn-sm fw-semibold">
+            <i class="bi bi-journal-x"></i> Sổ tay Lỗi sai
+        </a>
+        <a href="/student" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left"></i> Không gian Sinh viên
+        </a>
+    </div>
+</div>
+
+<!-- Trạng thái 4 hộp Leitner -->
+<div class="row g-3 mb-4">
+    {% for b in session_pkg.leitner_summary.boxes %}
+    <div class="col-md-3 col-6">
+        <div class="card stat-card bg-white p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="badge {{ b.badge }}">{{ b.label }}</span>
+                {% if b.due_count > 0 %}
+                <span class="badge bg-danger">{{ b.due_count }} đến hạn</span>
+                {% else %}
+                <span class="small text-muted">0 đến hạn</span>
+                {% endif %}
+            </div>
+            <div class="fs-4 fw-bold text-dark">{{ b.count }} <span class="fs-6 fw-normal text-muted">mục</span></div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if session_pkg.available_courses|length > 1 %}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body py-2 px-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <span class="small fw-semibold text-muted"><i class="bi bi-funnel"></i> Phạm vi khóa học ôn tập:</span>
+        <div class="d-flex flex-wrap gap-1">
+            <a href="/student/leitner-review"
+               class="btn btn-sm {% if not session_pkg.selected_course_id %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                Tất cả khóa học
+            </a>
+            {% for c in session_pkg.available_courses %}
+            <a href="/student/leitner-review?course_id={{ c.id }}"
+               class="btn btn-sm {% if session_pkg.selected_course_id == c.id %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                {{ c.code }}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if review_result %}
+<div class="card border-0 shadow-sm mb-4 border-start border-4 {% if review_result.score_percent >= 75 %}border-success{% else %}border-warning{% endif %}">
+    <div class="card-body p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h5 class="fw-bold mb-1">
+                    Kết quả Phiên Ôn tập Leitner: {{ review_result.correct_items }}/{{ review_result.total_items }} câu đúng ({{ review_result.score_percent }}%)
+                </h5>
+                <div class="small text-muted">
+                    <span class="text-success fw-semibold"><i class="bi bi-arrow-up-circle-fill"></i> Tăng hộp Leitner: {{ review_result.promoted_count }} câu</span>
+                    &bull;
+                    <span class="text-danger fw-semibold"><i class="bi bi-arrow-counterclockwise"></i> Quay về Hộp 1 (+1 ngày, e_q = 0): {{ review_result.reset_to_box1_count }} câu</span>
+                </div>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="/student/leitner-review{% if session_pkg.selected_course_id %}?course_id={{ session_pkg.selected_course_id }}{% endif %}"
+                   class="btn btn-primary btn-sm fw-semibold">
+                    <i class="bi bi-arrow-repeat"></i> Kiểm tra mục đến hạn tiếp theo ({{ session_pkg.leitner_summary.due_today_count }})
+                </a>
+                <a href="/student/error-notebook" class="btn btn-outline-secondary btn-sm">
+                    Về Sổ tay Lỗi sai
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if question_cards %}
+<form method="post" action="/student/leitner-review" class="mb-4">
+    <input type="hidden" name="selected_qids" value="{{ selected_qids_csv }}">
+    {% if session_pkg.selected_course_id %}
+    <input type="hidden" name="course_id" value="{{ session_pkg.selected_course_id }}">
+    {% endif %}
+
+    <div class="d-flex flex-column gap-3 mb-3">
+        {% for card in question_cards %}
+        {% set q = card.question %}
+        {% set graded = card.graded %}
+        <div class="card border-0 shadow-sm {% if graded %}border-start border-4 {% if graded.is_correct %}border-success{% else %}border-danger{% endif %}{% endif %}">
+            <div class="card-header bg-white py-2 px-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <span class="badge bg-dark">Câu {{ card.index }}</span>
+                    {% if card.topic %}
+                    <span class="badge bg-light text-dark border">{{ card.topic.code }} – {{ card.topic.title }}</span>
+                    {% endif %}
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle">{{ card.type_label }}</span>
+                    <span class="badge bg-secondary-subtle text-secondary">{{ card.difficulty_label }}</span>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-2 small">
+                    {% if graded %}
+                    <span class="badge {% if graded.is_correct %}bg-success{% else %}bg-danger{% endif %}">
+                        {{ graded.box_transition_label }}
+                    </span>
+                    <code>e_q = {{ graded.effective_evidence }}</code>
+                    {% elif card.state %}
+                    <span class="badge {{ leitner_box_badges.get(card.state.leitner_box, 'bg-secondary') }}">
+                        Đang ở {{ leitner_box_labels.get(card.state.leitner_box, 'Hộp 1') }}
+                    </span>
+                    <span class="text-muted"><code>f_q = {{ card.state.fail_count }}</code></span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card-body p-3 px-4">
+                <div class="fw-semibold mb-2" style="white-space: pre-line;">{{ q.prompt_md }}</div>
+
+                {% if card.code_lines %}
+                <pre class="rounded p-3 bg-dark text-light small mb-3"><code class="language-python">{% for ln, txt in card.code_lines %}{{ "%2d"|format(ln) }} | {{ txt }}
+{% endfor %}</code></pre>
+                {% endif %}
+
+                {% if card.is_mcq %}
+                <div class="d-flex flex-column gap-2">
+                    {% for opt in card.options %}
+                    {% set is_chosen = graded and graded.submitted_answer == opt.key %}
+                    {% set is_ans = graded and graded.correct_answer == opt.key %}
+                    <label class="border rounded p-2 px-3 d-flex align-items-start gap-2 {% if is_ans %}border-success bg-success-subtle{% elif is_chosen and not graded.is_correct %}border-danger bg-danger-subtle{% else %}bg-light{% endif %}">
+                        <input class="form-check-input mt-1" type="radio" name="q_{{ q.id }}" value="{{ opt.key }}"
+                               {% if is_chosen %}checked{% endif %} {% if graded %}disabled{% endif %}>
+                        <span><strong>{{ opt.key }}.</strong> <span class="sl-md-inline">{{ opt.text }}</span></span>
+                    </label>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div>
+                    <input type="text" name="q_{{ q.id }}" class="form-control font-monospace"
+                           placeholder="Nhập đáp án hoặc biểu thức Python cần điền..."
+                           value="{{ graded.submitted_answer if graded else '' }}"
+                           {% if graded %}readonly{% endif %}>
+                </div>
+                {% endif %}
+
+                {% if graded %}
+                <div class="mt-3 pt-2 border-top small">
+                    {% if graded.is_correct %}
+                    <div class="text-success fw-semibold">
+                        <i class="bi bi-check-circle-fill"></i> Chính xác! {{ graded.box_transition_label }}.
+                        {% if graded.next_review_at %}
+                        (Hẹn ôn tiếp: <code>{{ graded.next_review_at.strftime('%d/%m/%Y %H:%M') }}</code>)
+                        {% endif %}
+                    </div>
+                    {% else %}
+                    <div class="text-danger fw-semibold">
+                        <i class="bi bi-x-circle-fill"></i> Chưa chính xác ({{ graded.detected_error_label }}).
+                        Đáp án đúng: <code>{{ graded.correct_answer }}</code> &bull; {{ graded.box_transition_label }}.
+                    </div>
+                    {% endif %}
+                    {% if graded.explanation_md %}
+                    <div class="text-muted mt-1"><strong>Giải thích:</strong> {{ graded.explanation_md }}</div>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if not review_result %}
+    <div class="d-flex justify-content-end">
+        <button type="submit" class="btn btn-danger fw-semibold px-4">
+            <i class="bi bi-send-check-fill"></i> Nộp bài Ôn tập Leitner &amp; Cập nhật Hộp (1–3–7–14 ngày)
+        </button>
+    </div>
+    {% endif %}
+</form>
+{% endif %}
+
+{% if session_pkg.due_coding_cards %}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h6 class="fw-bold mb-0">
+            <i class="bi bi-code-square text-info"></i> Bài tập Thực hành Gõ Code đến hạn ôn Leitner ({{ session_pkg.due_coding_cards|length }})
+        </h6>
+        <span class="small text-muted">Nộp đúng 100% Test Cases trên Coding Lab sẽ tự động tăng hộp Leitner</span>
+    </div>
+    <div class="list-group list-group-flush">
+        {% for ex in session_pkg.due_coding_cards %}
+        <div class="list-group-item p-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                    <span class="badge bg-light text-dark border">{{ ex.course_code }} : {{ ex.topic_code }}</span>
+                    <span class="fw-bold">{{ ex.title }}</span>
+                    <span class="badge {{ ex.leitner_badge }}">{{ ex.leitner_label }}</span>
+                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle">{{ ex.error_short_label }}</span>
+                </div>
+                <div class="small text-muted">
+                    Số lần nộp chưa đạt: <code>f_p = {{ ex.fail_count }}</code> &bull;
+                    Pass tốt nhất: <strong>{{ ex.best_pass_rate }}%</strong>
+                </div>
+            </div>
+            <a href="{{ ex.coding_url }}" class="btn btn-info btn-sm text-dark fw-semibold">
+                <i class="bi bi-terminal-fill"></i> Mở Coding Lab ôn tập
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% if not question_cards and not session_pkg.due_coding_cards and not review_result %}
+<div class="card border-0 shadow-sm p-5 text-center">
+    <i class="bi bi-calendar2-check-fill fs-1 text-success"></i>
+    <h5 class="fw-bold mt-2">Không có mục nào đến hạn ôn tập Leitner hôm nay!</h5>
+    <p class="text-muted small mb-3">
+        Tất cả các câu hỏi và bài tập code trong Sổ tay Lỗi sai của bạn đều chưa tới thời điểm hẹn ôn (<code>next_review_at &gt; now</code>) hoặc Sổ tay đang trống.
+        {% if session_pkg.leitner_summary.next_upcoming_review_at %}
+        <br>Lịch hẹn ôn gần nhất tiếp theo: <code>{{ session_pkg.leitner_summary.next_upcoming_review_at[:16].replace('T', ' ') }} UTC</code>.
+        {% endif %}
+    </p>
+    <div>
+        <a href="/student/error-notebook" class="btn btn-outline-danger btn-sm">Xem Sổ tay Lỗi sai</a>
+        <a href="/student" class="btn btn-primary btn-sm ms-1">Về Dashboard Sinh viên</a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/highlight.min.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        if (window.hljs) {
+            document.querySelectorAll("pre code").forEach(function (el) {
+                window.hljs.highlightElement(el);
+            });
+        }
+    });
+</script>
+{% endblock %}

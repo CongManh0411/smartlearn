@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Chỉnh sửa Chủ đề {{ topic.code }}{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small mb-0">
+        <li class="breadcrumb-item"><a href="/instructor">Không gian Giảng viên</a></li>
+        <li class="breadcrumb-item"><a href="/instructor/courses/{{ course.id }}">{{ course.code }}</a></li>
+        <li class="breadcrumb-item active">Sửa chủ đề {{ topic.code }}</li>
+    </ol>
+</nav>
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h6 class="fw-bold mb-0"><i class="bi bi-pencil-square text-primary"></i> Chỉnh sửa Chủ đề {{ topic.code }}</h6>
+            </div>
+            <div class="card-body">
+                <form action="/instructor/topics/{{ topic.id }}/update" method="post">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-5">
+                            <label class="form-label small fw-semibold">Mã chủ đề</label>
+                            <input type="text" name="code" class="form-control text-uppercase" value="{{ topic.code }}" required maxlength="32">
+                        </div>
+                        <div class="col-md-7">
+                            <label class="form-label small fw-semibold">Thứ tự hiển thị (order_index)</label>
+                            <input type="number" name="order_index" class="form-control" value="{{ topic.order_index }}" min="0">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Tên chủ đề</label>
+                        <input type="text" name="title" class="form-control" value="{{ topic.title }}" required maxlength="160">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Mô tả chủ đề</label>
+                        <textarea name="description" class="form-control" rows="3">{{ topic.description or '' }}</textarea>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <a href="/instructor/courses/{{ course.id }}" class="btn btn-outline-secondary btn-sm">Hủy</a>
+                        <button type="submit" class="btn btn-primary btn-sm fw-semibold">
+                            <i class="bi bi-save"></i> Lưu cập nhật
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

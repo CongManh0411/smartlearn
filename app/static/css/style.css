@@ -1,0 +1,261 @@
+:root {
+    --sl-primary: #2563eb;
+    --sl-primary-dark: #1d4ed8;
+    --sl-accent: #0ea5e9;
+    --sl-bg: #f8fafc;
+    --sl-card-border: #e2e8f0;
+}
+
+body {
+    background-color: var(--sl-bg);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+}
+
+.navbar-brand {
+    font-weight: 700;
+    letter-spacing: -0.3px;
+}
+
+.hero-banner {
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #0284c7 100%);
+    color: #fff;
+    border-radius: 1rem;
+}
+
+.pillar-card {
+    border: 1px solid var(--sl-card-border);
+    border-radius: 0.85rem;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pillar-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+}
+
+.role-badge-admin {
+    background-color: #dc2626;
+    color: #fff;
+}
+
+.role-badge-instructor {
+    background-color: #7c3aed;
+    color: #fff;
+}
+
+.role-badge-student {
+    background-color: #059669;
+    color: #fff;
+}
+
+.stat-card {
+    border: 1px solid var(--sl-card-border);
+    border-radius: 0.75rem;
+}
+
+/* Markdown & Highlight.js Lesson Reader Styling */
+.markdown-body {
+    color: #1e293b;
+    line-height: 1.72;
+    font-size: 1rem;
+}
+
+.markdown-body h1 {
+    font-size: 1.65rem;
+    font-weight: 700;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 0.45rem;
+    margin-bottom: 1rem;
+}
+
+.markdown-body h2 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-top: 1.5rem;
+    margin-bottom: 0.75rem;
+    color: #0f172a;
+}
+
+.markdown-body h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-top: 1.2rem;
+}
+
+.markdown-body blockquote {
+    border-left: 4px solid var(--sl-primary);
+    background-color: #eff6ff;
+    padding: 0.75rem 1rem;
+    border-radius: 0 0.5rem 0.5rem 0;
+    color: #1e3a8a;
+    margin: 1rem 0;
+}
+
+.markdown-body blockquote p:last-child {
+    margin-bottom: 0;
+}
+
+.markdown-body :not(pre) > code {
+    background-color: #f1f5f9;
+    color: #be123c;
+    padding: 0.15rem 0.4rem;
+    border-radius: 0.3rem;
+    font-size: 0.9em;
+}
+
+.markdown-body pre {
+    background-color: #0f172a;
+    color: #f8fafc;
+    border-radius: 0.65rem;
+    padding: 1rem;
+    overflow-x: auto;
+    margin: 1rem 0;
+}
+
+.markdown-body pre code.hljs {
+    padding: 0;
+    background: transparent;
+    font-size: 0.9rem;
+}
+
+.markdown-fallback {
+    white-space: pre-wrap;
+    background: #f8fafc !important;
+    color: #1e293b !important;
+    border: 1px solid #e2e8f0;
+}
+
+.sl-copy-code-btn {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    font-size: 0.75rem;
+    opacity: 0.85;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.sl-copy-code-btn:hover {
+    opacity: 1;
+}
+
+.lesson-sidebar-item {
+    border-left: 3px solid transparent;
+    transition: background-color 0.12s ease;
+}
+
+.lesson-sidebar-item.active-lesson {
+    background-color: #eff6ff;
+    border-left-color: var(--sl-primary);
+    font-weight: 600;
+}
+
+.dag-topic-card {
+    border: 1px solid var(--sl-card-border);
+    border-left: 4px solid var(--sl-primary);
+    border-radius: 0.75rem;
+}
+
+.dag-topic-card.progress-complete {
+    border-left-color: #10b981;
+}
+
+.md-editor-textarea {
+    font-family: 'Cascadia Code', Consolas, 'Courier New', monospace;
+    font-size: 0.9rem;
+    line-height: 1.55;
+}
+
+/* Chặng 3: Topic Quiz (4 Question Types & 5 Error Badges) */
+.quiz-question-card {
+    border: 1px solid var(--sl-card-border);
+    border-radius: 0.8rem;
+}
+
+.quiz-option-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.6rem;
+    cursor: pointer;
+    background-color: #fff;
+    transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.quiz-option-label:hover {
+    border-color: var(--sl-primary);
+    background-color: #f8fafc;
+}
+
+.quiz-option-label.option-correct {
+    border-color: #10b981;
+    background-color: #ecfdf5;
+}
+
+.quiz-option-label.option-wrong {
+    border-color: #ef4444;
+    background-color: #fef2f2;
+}
+
+.code-snippet-numbered {
+    background-color: #0f172a;
+    color: #f8fafc;
+    border-radius: 0.6rem;
+    padding: 0.85rem 1rem;
+    font-family: 'Cascadia Code', Consolas, 'Courier New', monospace;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    overflow-x: auto;
+}
+
+.fill-code-input {
+    font-family: 'Cascadia Code', Consolas, 'Courier New', monospace;
+    font-size: 0.95rem;
+    background-color: #0f172a;
+    color: #38bdf8;
+    border: 2px solid #334155;
+}
+
+.fill-code-input:focus {
+    background-color: #0f172a;
+    color: #f8fafc;
+    border-color: var(--sl-accent);
+    box-shadow: 0 0 0 0.2rem rgba(14, 165, 233, 0.2);
+}
+
+/* Chặng 3: CodeLearn-style 2-Column Coding Lab */
+.coding-pane-left {
+    max-height: 82vh;
+    overflow-y: auto;
+}
+
+.codemirror-wrapper {
+    border: 1px solid #1e293b;
+    border-radius: 0.5rem;
+    overflow: hidden;
+}
+
+.codemirror-wrapper .CodeMirror {
+    font-family: 'Cascadia Code', Consolas, 'Courier New', monospace;
+    font-size: 0.92rem;
+    line-height: 1.55;
+}
+
+.judge-io-box {
+    background-color: #0f172a;
+    color: #e2e8f0;
+    padding: 0.45rem 0.65rem;
+    border-radius: 0.4rem;
+    font-family: 'Cascadia Code', Consolas, 'Courier New', monospace;
+    font-size: 0.82rem;
+    min-height: 2.1rem;
+    white-space: pre-wrap;
+}

@@ -1,0 +1,355 @@
+{% extends "base.html" %}
+{% block title %}Lộ trình {{ course.code }} – {{ course.title }}{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small mb-0">
+        {% if user.role in ['instructor', 'admin'] %}
+        <li class="breadcrumb-item"><a href="/instructor">Không gian Giảng viên</a></li>
+        {% else %}
+        <li class="breadcrumb-item"><a href="/student">Không gian Sinh viên</a></li>
+        {% endif %}
+        <li class="breadcrumb-item active">{{ course.code }} – {{ course.title }}</li>
+    </ol>
+</nav>
+
+{% if not course.is_published %}
+<div class="alert alert-warning py-2 small d-flex align-items-center justify-content-between">
+    <span><i class="bi bi-eye-slash-fill"></i> <strong>Chế độ xem trước:</strong> Khóa học đang là Bản nháp (sinh viên chưa nhìn thấy).</span>
+    <a href="/instructor/courses/{{ course.id }}" class="btn btn-warning btn-sm">Quản trị khóa học</a>
+</div>
+{% endif %}
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <div class="row align-items-center g-3">
+            <div class="col-lg-8">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="badge bg-primary">{{ course.code }}</span>
+                    {% if is_enrolled %}
+                    <span class="badge bg-success-subtle text-success border border-success-subtle">
+                        <i class="bi bi-check-circle-fill"></i> Đã ghi danh
+                    </span>
+                    {% endif %}
+                </div>
+                <h3 class="fw-bold mb-2">{{ course.title }}</h3>
+                {% if course.description %}
+                <p class="text-muted mb-3">{{ course.description }}</p>
+                {% endif %}
+                <div class="d-flex flex-wrap gap-2">
+                    {% if user.role in ['student', 'admin'] and not is_enrolled %}
+                    <form action="/courses/{{ course.id }}/enroll" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-success fw-semibold">
+                            <i class="bi bi-journal-check"></i> Ghi danh vào khóa học
+                        </button>
+                    </form>
+                    {% endif %}
+                    {% if resume_lesson %}
+                    <a href="/courses/{{ course.id }}/lessons/{{ resume_lesson.id }}" class="btn btn-primary fw-semibold">
+                        <i class="bi bi-play-fill"></i>
+                        {% if course_progress.course_done_lessons > 0 %}Tiếp tục đọc bài giảng{% else %}Bắt đầu bài giảng đầu tiên{% endif %}
+                    </a>
+                    {% endif %}
+                    <a href="/courses/{{ course.id }}/diagnostic"
+                       class="btn {% if diagnostic_completed %}btn-outline-primary{% else %}btn-warning text-dark{% endif %} fw-semibold">
+                        <i class="bi bi-compass-fill"></i>
+                        {% if diagnostic_completed %}Hồ sơ Chẩn đoán Đầu khóa{% else %}Làm Diagnostic Test (12–16 câu){% endif %}
+                    </a>
+                    {% if user.role in ['instructor', 'admin'] %}
+                    <a href="/instructor/courses/{{ course.id }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-gear"></i> Thiết kế DAG & Học liệu
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="p-3 bg-light rounded-3 border">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="small fw-semibold text-muted">Tiến độ đọc Lý thuyết toàn khóa</span>
+                        <span class="fw-bold text-primary">{{ course_progress.course_progress_p }}%</span>
+                    </div>
+                    <div class="progress mb-2" style="height: 10px;">
+                        <div class="progress-bar bg-primary" role="progressbar"
+                             style="width: {{ course_progress.course_progress_p }}%;"></div>
+                    </div>
+                    <div class="d-flex justify-content-between small text-muted">
+                        <span>{{ course_progress.course_done_lessons }} / {{ course_progress.course_total_lessons }} bài đã hoàn thành</span>
+                        <span>{{ topic_cards|length }} chủ đề DAG</span>
+                    </div>
+                     <div class="mt-2 pt-2 border-top small text-muted">
+                        <i class="bi bi-shield-exclamation text-info"></i>
+                        Tiến độ đọc <code>P(t)</code> độc lập với điểm năng lực <code>M(t)</code>.
+                    </div>
+                    {% if course_gap_summary %}
+                    <div class="mt-2 pt-2 border-top d-flex flex-wrap gap-1 small">
+                        <span class="badge bg-success-subtle text-success border">Thành thạo: {{ course_gap_summary.mastered_count }}</span>
+                        <span class="badge bg-warning-subtle text-warning-emphasis border">Đang tiến bộ: {{ course_gap_summary.in_progress_count }}</span>
+                        {% if course_gap_summary.root_gap_count > 0 %}
+                        <span class="badge bg-danger">Root Gap: {{ course_gap_summary.root_gap_count }}</span>
+                        {% endif %}
+                        {% if course_gap_summary.local_gap_count > 0 %}
+                        <span class="badge bg-warning text-dark">Local Gap: {{ course_gap_summary.local_gap_count }}</span>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if recommendations and recommendations.top_recommendations %}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <h6 class="fw-bold mb-0">
+            <i class="bi bi-signpost-split-fill text-primary"></i>
+            Top-3 Gợi ý Lộ trình có Giải thích (Công thức <code>PS(t)</code> 4 tầng)
+        </h6>
+        <div class="d-flex align-items-center gap-2 small">
+            <a href="/api/courses/{{ course.id }}/recommendations" target="_blank" class="text-decoration-none text-muted">
+                <i class="bi bi-filetype-json"></i> API JSON
+            </a>
+            {% if user.role in ['student', 'admin'] %}
+            <a href="/student/error-notebook?course_id={{ course.id }}" class="btn btn-outline-danger btn-sm py-0 px-2">
+                <i class="bi bi-journal-x"></i> Sổ tay lỗi sai
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="card-body p-3">
+        <div class="row g-3">
+            {% for rec in recommendations.top_recommendations %}
+            <div class="col-lg-4">
+                <div class="card h-100 border-0 bg-light border-top border-4 {{ rec.tier_border }}">
+                    <div class="card-body d-flex flex-column justify-content-between p-3">
+                        <div>
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-1 mb-2">
+                                <span class="badge {{ rec.tier_badge }}">#{{ rec.rank }} &bull; {{ rec.tier_short }}</span>
+                                <span class="badge bg-dark">PS = {{ rec.priority_score }}</span>
+                            </div>
+                            <h6 class="fw-bold mb-1">
+                                {% if rec.is_external_prerequisite %}{{ rec.course_code }}:{% endif %}{{ rec.topic_code }} – {{ rec.topic_title }}
+                            </h6>
+                            <div class="small text-muted mb-2">
+                                <code>M={{ rec.effective_m }}%</code> &bull;
+                                <code>M_th={{ rec.theory_m }}%</code> &bull;
+                                <code>M_code={{ rec.code_m }}%</code> &bull;
+                                <code>C={{ rec.confidence_c }}</code> &bull;
+                                <code>B={{ rec.blocking_factor }}</code>
+                                {% if rec.dominant_error_short %}
+                                <span class="badge bg-danger-subtle text-danger border ms-1">{{ rec.dominant_error_short }}</span>
+                                {% endif %}
+                            </div>
+                            <p class="small text-dark mb-3">{{ rec.explanation_vi }}</p>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="{{ rec.action_url }}" class="btn btn-primary btn-sm fw-semibold flex-grow-1">
+                                {{ rec.action_label }}
+                            </a>
+                            {% if rec.secondary_url %}
+                            <a href="{{ rec.secondary_url }}" class="btn btn-outline-secondary btn-sm">
+                                {{ rec.secondary_label }}
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if mermaid_dag %}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h6 class="fw-bold mb-0"><i class="bi bi-diagram-3-fill text-primary"></i> Bản đồ Cây Chủ đề Tiên quyết (DAG)</h6>
+        <span class="small text-muted">Sắp xếp theo thứ tự Topo từ gốc đến nâng cao</span>
+    </div>
+    <div class="card-body bg-white overflow-auto text-center">
+        <pre class="mermaid mb-0">{{ mermaid_dag }}</pre>
+    </div>
+</div>
+{% endif %}
+
+<div class="d-flex flex-column gap-3">
+    {% for card in topic_cards %}
+    {% set t = card.topic %}
+    <div class="card bg-white shadow-sm dag-topic-card {% if card.total_count > 0 and card.progress_p >= 100 %}progress-complete{% endif %}">
+        <div class="card-body p-3 p-md-4">
+            <div class="row align-items-center g-3 mb-3">
+                <div class="col-md-7">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                        <span class="badge bg-dark">Bước #{{ card.topo_rank }}</span>
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle fw-bold">{{ t.code }}</span>
+                        <h5 class="fw-bold mb-0">{{ t.title }}</h5>
+                    </div>
+                    {% if t.description %}
+                    <p class="text-muted small mb-2">{{ t.description }}</p>
+                    {% endif %}
+                    <div class="small">
+                        {% if card.prerequisites %}
+                        <span class="text-muted">Yêu cầu tiên quyết:</span>
+                        {% for p in card.prerequisites %}
+                        <a href="/courses/{{ p.course_id }}"
+                           class="badge text-decoration-none {% if p.is_external %}bg-warning-subtle text-warning-emphasis border border-warning-subtle{% else %}bg-light text-dark border{% endif %}">
+                            <i class="bi bi-diagram-2"></i> {{ p.code_label }} – {{ p.title }}
+                        </a>
+                        {% endfor %}
+                        {% else %}
+                        <span class="badge bg-success-subtle text-success border border-success-subtle">Chủ đề nền tảng gốc</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="col-md-5">
+                    {% set m = card.mastery %}
+                    {% set g = card.gap %}
+                    <div class="p-2 px-3 bg-light rounded border">
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span class="fw-semibold">Tiến độ đọc P({{ t.code }})</span>
+                            <span class="fw-bold {% if card.progress_p >= 100 %}text-success{% else %}text-primary{% endif %}">
+                                {{ card.progress_p }}% ({{ card.done_count }}/{{ card.total_count }} bài)
+                            </span>
+                        </div>
+                        <div class="progress mb-2" style="height: 8px;">
+                            <div class="progress-bar {% if card.progress_p >= 100 %}bg-success{% else %}bg-primary{% endif %}"
+                                 style="width: {{ card.progress_p }}%;"></div>
+                        </div>
+
+                        {% if m and m.total_unique_items > 0 %}
+                        <div class="d-flex justify-content-between align-items-center small mb-1">
+                            <span>Năng lực M({{ t.code }}): <strong>{{ "%.1f"|format(m.effective_m) }}%</strong> <span class="text-muted">(C={{ m.confidence_c }})</span></span>
+                            <span class="badge {{ m.mastery_status_badge }}">{{ m.mastery_status_label }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between small text-muted">
+                            <span>Lý thuyết <code>M_th</code>: <strong class="{% if m.theory_m >= 60 %}text-success{% else %}text-danger{% endif %}">{{ m.theory_m }}%</strong></span>
+                            <span>Thực hành <code>M_code</code>: <strong class="{% if m.code_m >= 65 %}text-info-emphasis{% else %}text-danger{% endif %}">{{ m.code_m }}%</strong></span>
+                        </div>
+                        {% else %}
+                        <div class="d-flex justify-content-between align-items-center small text-muted">
+                            <span>Năng lực M({{ t.code }}):</span>
+                            <span class="badge bg-secondary-subtle text-secondary border">Chưa kiểm tra</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            {% if card.gap and (card.gap.gap_type != 'none' or card.gap.is_root_gap_source) %}
+            <div class="alert {% if card.gap.gap_type == 'root_gap' or card.gap.is_root_gap_source %}alert-danger{% elif card.gap.gap_type == 'local_gap' %}alert-warning{% else %}alert-info{% endif %} py-2 px-3 small mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                    {% if card.gap.is_root_gap_source %}
+                    <span class="badge bg-danger me-1">Nguồn Root Gap (B={{ card.gap.blocking_factor }})</span>
+                    {% elif card.gap.gap_type != 'none' %}
+                    <span class="badge {{ card.gap.gap_type_badge }} me-1">{{ card.gap.gap_type_label }}</span>
+                    {% endif %}
+                    <span>{{ card.gap.explanation_vi }}</span>
+                </div>
+                <div class="d-flex flex-wrap gap-1">
+                    {% if card.root_gap_topic %}
+                    <a href="/courses/{{ card.root_gap_topic.course_id }}/topics/{{ card.root_gap_topic.topic_id }}/quiz"
+                       class="btn btn-danger btn-sm py-0 px-2">
+                        Ôn gốc {{ card.root_gap_topic.code }}
+                    </a>
+                    {% endif %}
+                    {% for mc in card.mini_check_targets %}
+                    <a href="/courses/{{ mc.course_id }}/topics/{{ mc.topic_id }}/mini-check"
+                       class="btn btn-warning btn-sm py-0 px-2 fw-semibold">
+                        <i class="bi bi-lightning-charge-fill"></i> Mini-Check 4 câu ({{ mc.course_code ~ ':' ~ mc.code if mc.is_external else mc.code }})
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if card.lessons %}
+            <div class="list-group list-group-flush border rounded">
+                {% for l in card.lessons %}
+                {% set done = l.id in completed_lesson_ids %}
+                <a href="/courses/{{ course.id }}/lessons/{{ l.id }}"
+                   class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-2 px-3">
+                    <div class="d-flex align-items-center gap-2">
+                        {% if done %}
+                        <i class="bi bi-check-circle-fill text-success fs-5"></i>
+                        {% else %}
+                        <i class="bi bi-play-circle text-primary fs-5"></i>
+                        {% endif %}
+                        <span class="{% if done %}text-dark{% else %}fw-semibold text-dark{% endif %}">{{ l.title }}</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 small">
+                        <span class="text-muted"><i class="bi bi-clock"></i> {{ l.estimated_minutes }} phút</span>
+                        {% if done %}
+                        <span class="badge bg-success-subtle text-success">Đã đọc</span>
+                        {% else %}
+                        <span class="badge bg-primary-subtle text-primary">Đọc bài →</span>
+                        {% endif %}
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-muted small fst-italic">Chủ đề này đang được giảng viên cập nhật bài giảng.</div>
+            {% endif %}
+
+            <!-- Trụ cột 2 & 3: Trắc nghiệm Lý thuyết (Topic Quiz) + Thực hành Gõ Code (Coding Lab) -->
+            <div class="mt-3 pt-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <a href="/courses/{{ course.id }}/topics/{{ t.id }}/quiz"
+                       class="btn btn-sm {% if card.question_count > 0 and card.solved_question_count == card.question_count %}btn-success{% else %}btn-outline-success{% endif %} fw-semibold">
+                        <i class="bi bi-ui-checks-grid"></i>
+                        Trắc nghiệm Lý thuyết ({{ card.solved_question_count }}/{{ card.question_count }} câu)
+                    </a>
+                    <a href="/courses/{{ course.id }}/topics/{{ t.id }}/reassessment"
+                       class="btn btn-sm btn-outline-warning text-dark fw-semibold"
+                       title="Đánh giá lại ưu tiên câu hỏi và bài code mới chưa từng gặp">
+                        <i class="bi bi-patch-check-fill"></i> Re-assessment
+                    </a>
+                    <a href="/courses/{{ course.id }}/topics/{{ t.id }}/smart-practice"
+                       class="btn btn-sm btn-outline-info text-dark fw-semibold"
+                       title="Luyện tập nhắm đúng nhóm lỗi sai chiếm ưu thế">
+                        <i class="bi bi-bullseye"></i> Smart Practice
+                    </a>
+                    {% if card.coding_exercises %}
+                        {% for ex in card.coding_exercises %}
+                        <a href="/courses/{{ course.id }}/topics/{{ t.id }}/coding/{{ ex.id }}"
+                           class="btn btn-sm {% if ex.id in card.solved_exercise_ids %}btn-info text-dark{% else %}btn-outline-primary{% endif %} fw-semibold">
+                            {% if ex.id in card.solved_exercise_ids %}
+                            <i class="bi bi-check2-circle"></i>
+                            {% else %}
+                            <i class="bi bi-code-square"></i>
+                            {% endif %}
+                            Gõ Code: {{ ex.title }}
+                        </a>
+                        {% endfor %}
+                    {% else %}
+                    <span class="small text-muted"><i class="bi bi-terminal"></i> Chưa có bài gõ code</span>
+                    {% endif %}
+                </div>
+                {% if user.role in ['instructor', 'admin'] %}
+                <a href="/instructor/topics/{{ t.id }}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-sliders"></i> Quản lý 3 trụ cột ({{ t.code }})
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="card border-0 shadow-sm p-4 text-center text-muted">
+        Khóa học chưa có chủ đề nào trong lộ trình.
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+{% if mermaid_dag %}
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+    if (window.mermaid) {
+        window.mermaid.initialize({ startOnLoad: true, securityLevel: "strict", theme: "default" });
+    }
+</script>
+{% endif %}
+{% endblock %}

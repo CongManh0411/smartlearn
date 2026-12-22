@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Trang chủ{% endblock %}
+
+{% block content %}
+<section class="hero-banner p-4 p-md-5 mb-4 shadow-sm">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+            <span class="badge bg-info text-dark mb-2">100% Miễn phí &bull; Thực hành ngay trên trình duyệt</span>
+            <h1 class="display-6 fw-bold mb-3">Học lập trình Python &amp; AI rõ lộ trình, biết ngay bước tiếp theo</h1>
+            <p class="lead mb-4 opacity-90">
+                SmartLearn kết hợp bài giảng trực quan, trắc nghiệm chẩn đoán và trình viết code Python tích hợp sẵn
+                (<code>NumPy</code>, <code>Pandas</code>, <code>scikit-learn</code>) giúp bạn tự học hiệu quả, tự động phát hiện
+                kiến thức hổng và nhắc ôn tập định kỳ.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                {% if user %}
+                <a href="/app" class="btn btn-light btn-lg fw-semibold text-primary">
+                    <i class="bi bi-rocket-takeoff"></i> Tiếp tục học ngay
+                </a>
+                {% else %}
+                <a href="/app/register" class="btn btn-light btn-lg fw-semibold text-primary">
+                    <i class="bi bi-person-plus"></i> Bắt đầu học miễn phí
+                </a>
+                <a href="/app/login" class="btn btn-outline-light btn-lg">
+                    <i class="bi bi-box-arrow-in-right"></i> Đăng nhập
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="bg-white bg-opacity-10 rounded-3 p-3 border border-light border-opacity-25">
+                <h6 class="text-uppercase small fw-bold mb-3"><i class="bi bi-mortarboard-fill"></i> Học liệu sẵn sàng</h6>
+                <div class="row g-2 text-center">
+                    <div class="col-6">
+                        <div class="bg-dark bg-opacity-25 rounded p-2">
+                            <div class="fs-4 fw-bold">{{ stats.courses }}</div>
+                            <div class="small">Khóa học</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="bg-dark bg-opacity-25 rounded p-2">
+                            <div class="fs-4 fw-bold">{{ stats.topics }}</div>
+                            <div class="small">Chủ đề lộ trình</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="bg-dark bg-opacity-25 rounded p-2">
+                            <div class="fs-4 fw-bold">{{ stats.lessons }}</div>
+                            <div class="small">Bài giảng</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="bg-dark bg-opacity-25 rounded p-2">
+                            <div class="fs-4 fw-bold">0đ</div>
+                            <div class="small">Học phí</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card h-100 pillar-card bg-white">
+            <div class="card-body">
+                <div class="text-primary fs-3 mb-2"><i class="bi bi-diagram-3"></i></div>
+                <h5 class="card-title fw-bold">1. Lộ trình cá nhân hóa</h5>
+                <p class="card-text text-muted small">
+                    Làm bài kiểm tra đầu vào để xác định trình độ, bỏ qua phần đã vững và tự động truy vết kiến thức gốc cần củng cố.
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 pillar-card bg-white">
+            <div class="card-body">
+                <div class="text-success fs-3 mb-2"><i class="bi bi-code-square"></i></div>
+                <h5 class="card-title fw-bold">2. Viết &amp; Chạy Python trực tiếp</h5>
+                <p class="card-text text-muted small">
+                    Không cần cài đặt phức tạp. Thực hành Python, NumPy, Pandas và Machine Learning ngay trên trình duyệt kèm bộ test tự động.
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 pillar-card bg-white">
+            <div class="card-body">
+                <div class="text-info fs-3 mb-2"><i class="bi bi-journal-check"></i></div>
+                <h5 class="card-title fw-bold">3. Sổ tay lỗi sai &amp; Ôn tập Leitner</h5>
+                <p class="card-text text-muted small">
+                    Tự động lưu lại các lỗi thường gặp theo 5 nhóm lỗi lập trình và lên lịch nhắc ôn tập ngắt quãng để ghi nhớ lâu dài.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if show_demo_accounts %}
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <h6 class="fw-bold mb-2"><i class="bi bi-info-circle-fill text-primary"></i> Chế độ thử nghiệm (Development)</h6>
+        <p class="small text-muted mb-0">
+            Bạn đang bật <code>SHOW_DEMO_ACCOUNTS=true</code>. Hãy vào <a href="/app/login">trang đăng nhập</a> để chọn nhanh tài khoản dùng thử.
+            Khi deploy lên mạng thật, hãy đặt <code>DEBUG=false</code> và <code>SHOW_DEMO_ACCOUNTS=false</code> trong file <code>.env</code>.
+        </p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

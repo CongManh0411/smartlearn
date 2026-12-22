@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Chỉnh sửa Bài giảng' if lesson else 'Soạn Bài giảng Mới' }} – {{ topic.code }}{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/styles/atom-one-dark.min.css">
+{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small mb-0">
+        <li class="breadcrumb-item"><a href="/instructor">Không gian Giảng viên</a></li>
+        <li class="breadcrumb-item"><a href="/instructor/courses/{{ course.id }}">{{ course.code }}</a></li>
+        <li class="breadcrumb-item"><a href="/instructor/topics/{{ topic.id }}">{{ topic.code }} – {{ topic.title }}</a></li>
+        <li class="breadcrumb-item active">{{ 'Chỉnh sửa' if lesson else 'Soạn bài giảng mới' }}</li>
+    </ol>
+</nav>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="fw-bold mb-0">
+        <i class="bi bi-markdown-fill text-primary"></i>
+        {{ 'Chỉnh sửa Bài giảng Lý thuyết' if lesson else 'Soạn Bài giảng Lý thuyết Mới' }} ({{ topic.code }})
+    </h4>
+    <a href="/instructor/topics/{{ topic.id }}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i> Quay lại chủ đề
+    </a>
+</div>
+
+<form action="{{ '/instructor/lessons/' ~ lesson.id ~ '/update' if lesson else '/instructor/topics/' ~ topic.id ~ '/lessons/create' }}" method="post">
+    <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-7">
+                    <label class="form-label small fw-semibold">Tiêu đề bài giảng</label>
+                    <input type="text" name="title" class="form-control"
+                           value="{{ lesson.title if lesson else '' }}"
+                           placeholder="VD: Bài 1.1: Biến, Kiểu dữ liệu và Cấp phát bộ nhớ" required maxlength="200">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Thứ tự bài</label>
+                    <input type="number" name="order_index" class="form-control" value="{{ default_order }}" min="0">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Thời lượng đọc (phút)</label>
+                    <input type="number" name="estimated_minutes" class="form-control"
+                           value="{{ lesson.estimated_minutes if lesson else 10 }}" min="1" max="180">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white py-2 d-flex flex-wrap justify-content-between align-items-center gap-1">
+                    <span class="fw-bold small"><i class="bi bi-code-slash"></i> Mã nguồn Markdown</span>
+                    <div class="btn-group btn-group-sm" role="group">
+                        <button type="button" class="btn btn-outline-secondary" onclick="insertSnippet('## Tiêu đề mục\n')">H2</button>
+                        <button type="button" class="btn btn-outline-secondary" onclick="insertSnippet('**Từ khóa quan trọng**')">Đậm</button>
+                        <button type="button" class="btn btn-outline-secondary" onclick="insertSnippet('`biến_mẫu`')">Inline Code</button>
+                        <button type="button" class="btn btn-outline-primary" onclick="insertSnippet('\n```python\ndef demo():\n    pass\n```\n')">+ Khối Python</button>
+                        <button type="button" class="btn btn-outline-secondary" onclick="insertSnippet('\n> **Ghi chú:** Nội dung lưu ý lỗi sai thường gặp.\n')">Ghi chú</button>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <textarea id="mdEditorInput" name="content_md" rows="18"
+                              class="form-control border-0 rounded-0 md-editor-textarea p-3"
+                              required>{{ default_md }}</textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center">
+                    <span class="fw-bold small"><i class="bi bi-eye-fill text-success"></i> Xem trước Trực tiếp (Marked.js + Highlight.js)</span>
+                    <span class="badge bg-dark">Python Syntax</span>
+                </div>
+                <div class="card-body overflow-auto" style="max-height: 500px;">
+                    <div id="mdLivePreview" class="markdown-body"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-3 d-flex justify-content-end gap-2">
+        <a href="/instructor/topics/{{ topic.id }}" class="btn btn-outline-secondary">Hủy</a>
+        <button type="submit" class="btn btn-primary fw-semibold px-4">
+            <i class="bi bi-save"></i> {{ 'Lưu cập nhật bài giảng' if lesson else 'Xuất bản bài giảng' }}
+        </button>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/highlight.min.js"></script>
+<script src="/static/js/markdown_render.js"></script>
+<script>
+    const editorEl = document.getElementById("mdEditorInput");
+    const previewEl = document.getElementById("mdLivePreview");
+
+    function refreshPreview() {
+        if (window.SmartLearnMarkdown && editorEl && previewEl) {
+            window.SmartLearnMarkdown.renderInto(previewEl, editorEl.value);
+        }
+    }
+
+    function insertSnippet(snippet) {
+        if (!editorEl) return;
+        const start = editorEl.selectionStart || 0;
+        const end = editorEl.selectionEnd || 0;
+        const current = editorEl.value;
+        editorEl.value = current.substring(0, start) + snippet + current.substring(end);
+        editorEl.focus();
+        editorEl.selectionStart = editorEl.selectionEnd = start + snippet.length;
+        refreshPreview();
+    }
+
+    if (editorEl) {
+        editorEl.addEventListener("input", refreshPreview);
+        document.addEventListener("DOMContentLoaded", refreshPreview);
+        refreshPreview();
+    }
+</script>
+{% endblock %}
