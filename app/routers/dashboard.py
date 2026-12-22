@@ -43,6 +43,8 @@ def landing_page(
     user: Optional[User] = Depends(get_current_user_optional),
     db: Session = Depends(get_db),
 ):
+    if not app_config.ENABLE_LEGACY_ROUTES:
+        return RedirectResponse(url="/app", status_code=302)
     stats = {
         "users": db.query(User).count(),
         "courses": db.query(Course).filter(Course.is_published.is_(True)).count(),

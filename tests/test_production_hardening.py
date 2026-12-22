@@ -93,6 +93,11 @@ def test_landing_page_hides_demo_passwords_and_demo_endpoint_respects_flag(clien
     assert "admin123" not in home.text
     assert "Đồ án Cơ sở ngành" not in home.text
 
+    monkeypatch.setattr(app_config, "ENABLE_LEGACY_ROUTES", False)
+    prod_root = client.get("/", follow_redirects=False)
+    assert prod_root.status_code == 302
+    assert prod_root.headers["location"] == "/app"
+
     demo_off = client.get("/api/v1/auth/demo-accounts")
     assert demo_off.status_code == 404
 
