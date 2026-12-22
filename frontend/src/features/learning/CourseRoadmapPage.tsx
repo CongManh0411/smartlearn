@@ -49,6 +49,7 @@ import { toSpaPath } from '@/lib/paths'
 import { cn } from '@/lib/utils'
 
 type CourseDetailTab = 'curriculum' | 'suggestions' | 'order'
+type TopicTierFilter = 'all' | 'core' | 'optional'
 
 function renderTopicIcon(color: 'red' | 'yellow' | 'green' | 'gray') {
   if (color === 'green') return <IconCircleCheck size={14} aria-hidden="true" />
@@ -65,6 +66,7 @@ export function CourseRoadmapPage() {
   const { data, isLoading, error } = useCourseRoadmap(courseId)
   const enrollMutation = useEnrollCourseMutation()
   const [activeTab, setActiveTab] = useState<CourseDetailTab>('curriculum')
+  const [tierFilter, setTierFilter] = useState<TopicTierFilter>('all')
   const [userToggledTopicId, setUserToggledTopicId] = useState<number | 'none' | null>(null)
 
   const handleEnrollAndStart = async () => {
@@ -113,6 +115,9 @@ export function CourseRoadmapPage() {
 
   const {
     course,
+    core_topic_count,
+    optional_topic_count,
+    course_study_time,
     is_enrolled,
     diagnostic_completed,
     course_progress,
@@ -128,6 +133,13 @@ export function CourseRoadmapPage() {
 
   const totalExercises = topics.reduce((acc, t) => acc + t.coding_exercises.length, 0)
   const totalQuestions = topics.reduce((acc, t) => acc + t.question_count, 0)
+  const coreCount = core_topic_count ?? topics.filter((t) => !t.topic.is_optional).length
+  const optionalCount = optional_topic_count ?? topics.filter((t) => t.topic.is_optional).length
+  const visibleTopics = topics.filter((card) => {
+    if (tierFilter === 'core') return !card.topic.is_optional
+    if (tierFilter === 'optional') return Boolean(card.topic.is_optional)
+    return true
+  })
 
   // Mặc định chỉ mở đúng 1 chương đang học (ưu tiên chương có cảnh báo cần củng cố hoặc bài đọc dang dở)
   const defaultOpenTopicId =
@@ -201,11 +213,30 @@ export function CourseRoadmapPage() {
             ) : null}
 
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-sky-100">
-              <span>{topics.length} chương</span>
+              <span>
+                {topics.length} chương
+                {optionalCount > 0 ? ` (${coreCount} bắt buộc • ${optionalCount} mở rộng)` : ''}
+              </span>
               <span>{course_progress.course_total_lessons} bài đọc</span>
               <span>{totalExercises} bài viết code</span>
               <span>{totalQuestions} câu trắc nghiệm</span>
+              {course_study_time && course_study_time.total_hours > 0 ? (
+                <span
+                  className="inline-flex items-center gap-1 rounded-full bg-white/12 px-2.5 py-0.5 text-xs font-semibold text-white"
+                  title={`Đọc & ví dụ: ${course_study_time.reading_minutes} phút • Tự viết code: ${course_study_time.coding_minutes} phút • Trắc nghiệm & ôn tập: ${course_study_time.review_minutes} phút`}
+                >
+                  <IconClock size={13} aria-hidden="true" />
+                  <span>~{course_study_time.total_hours} giờ thực học</span>
+                </span>
+              ) : null}
             </div>
+            {course_study_time && course_study_time.total_minutes > 0 ? (
+              <p className="text-xs text-sky-200/90">
+                Phân bổ thời gian dự kiến: Đọc & ví dụ ({Math.round(course_study_time.reading_minutes / 6) / 10}g) •
+                Tự viết code & bài tập ({Math.round(course_study_time.coding_minutes / 6) / 10}g) •
+                Trắc nghiệm & ôn tập ({Math.round(course_study_time.review_minutes / 6) / 10}g)
+              </p>
+            ) : null}
 
             {is_enrolled ? (
               <div className="max-w-md space-y-1.5 pt-1">
@@ -323,7 +354,39 @@ export function CourseRoadmapPage() {
       {/* TAB 1: CHƯƠNG TRÌNH HỌC (ACCORDION — CHỈ MỞ CHƯƠNG ĐANG HỌC) */}
       {activeTab === 'curriculum' ? (
         <div className="space-y-3">
-          {topics.map((card) => {
+          {optionalCount > 0 ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-3 text-xs">
+              <p className="text-muted">
+                Lớp này tách rõ <strong className="text-foreground">chương Bắt buộc</strong> (đi thẳng sang lớp tiếp theo) và{' '}
+                <strong className="text-foreground">chương Mở rộng</strong> (nhánh chuyên sâu, không chặn tiến trình lên Data Science/ML).
+              </p>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {(
+                  [
+                    { id: 'all', label: `Tất cả (${topics.length})` },
+                    { id: 'core', label: `Bắt buộc (${coreCount})` },
+                    { id: 'optional', label: `Mở rộng (${optionalCount})` },
+                  ] as const
+                ).map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setTierFilter(item.id)}
+                    className={cn(
+                      'cursor-pointer rounded-full px-3 py-1 font-semibold transition-colors',
+                      tierFilter === item.id
+                        ? 'bg-primary text-white'
+                        : 'bg-subtle text-muted hover:text-foreground',
+                    )}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          {visibleTopics.map((card) => {
             const t = card.topic
             const isOpen = expandedTopicId === t.id
             const status = formatTopicStatus(card.color, card.gap?.gap_type)
@@ -370,10 +433,26 @@ export function CourseRoadmapPage() {
                       <span className="rounded-md bg-subtle px-2 py-0.5 text-xs font-bold text-foreground">
                         Chương {card.topo_rank}
                       </span>
+                      {t.is_optional ? (
+                        <Badge variant="outline" className="border-dashed border-indigo-400/70 text-indigo-700 dark:text-indigo-300">
+                          Mở rộng
+                        </Badge>
+                      ) : optionalCount > 0 ? (
+                        <Badge variant="primary">Bắt buộc</Badge>
+                      ) : null}
                       <Badge variant={status.tone}>
                         {renderTopicIcon(card.color)}
                         <span>{status.label}</span>
                       </Badge>
+                      {card.study_time && card.study_time.total_hours > 0 ? (
+                        <span
+                          className="inline-flex items-center gap-1 text-xs font-medium text-muted"
+                          title={`Đọc & ví dụ: ${card.study_time.reading_minutes} phút • Viết code: ${card.study_time.coding_minutes} phút • Trắc nghiệm & ôn tập: ${card.study_time.review_minutes} phút`}
+                        >
+                          <IconClock size={13} aria-hidden="true" />
+                          <span>~{card.study_time.total_hours} giờ học</span>
+                        </span>
+                      ) : null}
                       {card.prerequisites.length > 0 ? (
                         <span
                           className="text-xs text-muted"
@@ -433,6 +512,16 @@ export function CourseRoadmapPage() {
 
                 {isOpen ? (
                   <CardContent className="space-y-4 border-t border-border p-5">
+                    {card.study_time && card.study_time.total_minutes > 0 ? (
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg bg-subtle/60 px-3.5 py-2 text-xs text-muted">
+                        <span className="font-semibold text-foreground">
+                          Thời lượng thực học (~{card.study_time.total_hours} giờ):
+                        </span>
+                        <span>Đọc hiểu & ví dụ: {card.study_time.reading_minutes} phút</span>
+                        <span>• Tự viết code: {card.study_time.coding_minutes} phút</span>
+                        <span>• Trắc nghiệm & ôn tập: {card.study_time.review_minutes} phút</span>
+                      </div>
+                    ) : null}
                     {/* Cảnh báo gọn 1 câu + Vì sao? */}
                     {gapCopy ? (
                       <Alert tone={gapCopy.tone} title={gapCopy.title}>

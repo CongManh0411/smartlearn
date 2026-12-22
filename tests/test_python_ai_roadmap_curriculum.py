@@ -129,7 +129,11 @@ def test_python_ai_roadmap_6_classes_structure_and_dag():
             if topic.course_id == g6_course_id:
                 assert "sklearn" in mods, f"Bài Lớp 6 '{ex.title}' phải dùng scikit-learn thật"
 
-        # Kiểm tra DAG liên thông 6 lớp không chu trình: G1 -> G2 -> G3 -> G4 -> G5 -> G6
+        # Kiểm tra phân tầng Bắt buộc (Core) vs Mở rộng (Optional) ở Lớp 3–4
+        optional_codes = {t.code for t in topics if t.is_optional}
+        assert optional_codes == {"G3-T4", "G4-T1", "G4-T2", "G4-T4"}
+
+        # Kiểm tra DAG liên thông 6 lớp không chu trình + tách nhánh mở rộng không chặn đường sang G5/G6
         edges = [(r.prerequisite_topic_id, r.topic_id) for r in db.query(TopicPrerequisite).all()]
         assert len(edges) == 27
         is_valid, cycle_path, err = validate_dag(nodes=[t.id for t in topics], edges=edges)
@@ -139,7 +143,16 @@ def test_python_ai_roadmap_6_classes_structure_and_dag():
         assert len(topo) == 28
         assert (topic_by_code["G1-T5"].id, topic_by_code["G2-T1"].id) in edges
         assert (topic_by_code["G2-T5"].id, topic_by_code["G3-T1"].id) in edges
+        # Tách nhánh G3: G3-T3 -> G3-T5 (Bắt buộc) và G3-T3 -> G3-T4 (Mở rộng, không chặn G3-T5)
+        assert (topic_by_code["G3-T3"].id, topic_by_code["G3-T5"].id) in edges
+        assert (topic_by_code["G3-T3"].id, topic_by_code["G3-T4"].id) in edges
+        assert (topic_by_code["G3-T4"].id, topic_by_code["G3-T5"].id) not in edges
+        # Tách nhánh G4: G3-T5 -> G4-T3 -> G4-T5 (Bắt buộc) đi thẳng lên G5-T1, không bị G4-T1/G4-T2/G4-T4 chặn
+        assert (topic_by_code["G3-T5"].id, topic_by_code["G4-T3"].id) in edges
+        assert (topic_by_code["G4-T3"].id, topic_by_code["G4-T5"].id) in edges
         assert (topic_by_code["G3-T5"].id, topic_by_code["G4-T1"].id) in edges
+        assert (topic_by_code["G4-T3"].id, topic_by_code["G4-T4"].id) in edges
+        assert (topic_by_code["G4-T4"].id, topic_by_code["G4-T5"].id) not in edges
         assert (topic_by_code["G4-T5"].id, topic_by_code["G5-T1"].id) in edges
         assert (topic_by_code["G5-T4"].id, topic_by_code["G6-T1"].id) in edges
     finally:

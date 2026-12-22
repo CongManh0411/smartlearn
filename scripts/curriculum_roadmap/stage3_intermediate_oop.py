@@ -6,10 +6,9 @@ STAGE3_COURSE: dict = {
     "code": "PY-G3",
     "title": "Lớp 3: Python Trung cấp — File, OOP, Exception & Generator",
     "description": (
-        "Giai đoạn 3 trong lộ trình Python đến Data Science/AI (Phương án B chuyên sâu): "
-        "làm chủ xử lý file TXT/CSV/JSON, Context Manager (with), Exception Handling (try/except/finally), "
-        "Module/Package/venv/pip, OOP đầy đủ (Class, __init__, Encapsulation, Inheritance, Polymorphism), "
-        "Iterator/Generator (yield) và Git & GitHub cơ bản cho lập trình viên kèm dự án Quản lý Kho & Bán hàng."
+        "Giai đoạn 3 trong lộ trình Python đến Data Science/AI: phân tầng rõ 4 chương Bắt buộc "
+        "(File TXT/CSV/JSON & with, Exception & venv/pip, OOP đầy đủ, Git & GitHub cơ bản) đi thẳng lên lớp sau, "
+        "kèm 1 chương Mở rộng chuyên sâu (Iterator & Generator yield tối ưu RAM) tách nhánh song song trên DAG."
     ),
     "is_published": True,
     "topics": [
@@ -19,14 +18,15 @@ STAGE3_COURSE: dict = {
         {
             "code": "G3-T1",
             "title": "Xử lý File (TXT, CSV, JSON) & Context Manager (with)",
-            "description": "Đọc ghi văn bản UTF-8, phân tích CSV bằng DictReader, tuần tự hóa JSON và cơ chế đóng tài nguyên tự động của with.",
+            "description": "Bắt buộc: Đọc ghi văn bản UTF-8, phân tích CSV bằng DictReader, tuần tự hóa JSON và dùng câu lệnh with an toàn (phần tự viết __enter__/__exit__ là nội dung mở rộng).",
             "order_index": 1,
+            "is_optional": False,
             "prerequisites": ["PY-G2:G2-T5"],
             "lessons": [
                 {
                     "title": "Bài 3.1: Đọc ghi File TXT, CSV và JSON chuẩn thực chiến",
                     "order_index": 1,
-                    "estimated_minutes": 20,
+                    "estimated_minutes": 30,
                     "content_md": """# Xử lý File TXT, CSV và JSON trong Python 3.10+
 
 ## 1. Giải thích bản chất
@@ -94,8 +94,10 @@ Tên SP đầu tiên sau khi load JSON: Chuột không dây
                 {
                     "title": "Bài 3.2: Context Manager (with) & Giao thức __enter__ / __exit__",
                     "order_index": 2,
-                    "estimated_minutes": 16,
+                    "estimated_minutes": 25,
                     "content_md": """# Context Manager (`with`) — Quản lý Tài nguyên An toàn
+
+> **Phân loại kiến thức:** Sử dụng `with open(...)` là **Bắt buộc** cho mọi lập trình viên Python. Phần tự định nghĩa class `__enter__` / `__exit__` và `@contextmanager` là kiến thức **Mở rộng nâng cao** — bạn có thể nắm ý tưởng trước và đào sâu khi xây dựng thư viện/backend.
 
 ## 1. Giải thích bản chất
 - Khi bạn mở file, kết nối Database hay khóa luồng (Lock), bạn **phải đóng lại** sau khi dùng xong, kể cả khi code ở giữa bị lỗi (exception). Nếu không, hệ thống bị rò rỉ tài nguyên (resource leak).
@@ -546,14 +548,15 @@ def json_records_to_csv(json_text: str, fieldnames: list[str]) -> str:
         {
             "code": "G3-T2",
             "title": "Exception Handling (try/except/finally), Module, Package & venv/pip",
-            "description": "Bắt lỗi chính xác theo phân cấp ngoại lệ, tạo Custom Exception, tổ chức dự án đa module và quản lý môi trường ảo venv/pip.",
+            "description": "Bắt buộc: Bắt lỗi chính xác theo phân cấp ngoại lệ, tạo Custom Exception, tổ chức dự án đa module và quản lý môi trường ảo venv/pip.",
             "order_index": 2,
+            "is_optional": False,
             "prerequisites": ["G3-T1"],
             "lessons": [
                 {
                     "title": "Bài 3.3: Exception Handling — try / except / else / finally & Custom Exception",
                     "order_index": 1,
-                    "estimated_minutes": 18,
+                    "estimated_minutes": 28,
                     "content_md": """# Xử lý Ngoại lệ (Exception Handling) chuẩn Production
 
 ## 1. Giải thích bản chất
@@ -609,7 +612,7 @@ Input 'abc' -> Lỗi: 'abc' không phải số nguyên hợp lệ
                 {
                     "title": "Bài 3.4: Module, Package, Virtual Environment (venv) và Quản lý thư viện pip",
                     "order_index": 2,
-                    "estimated_minutes": 16,
+                    "estimated_minutes": 26,
                     "content_md": """# Tổ chức Dự án: Module, Package, `venv` và `pip`
 
 ## 1. Giải thích bản chất
@@ -1023,14 +1026,15 @@ def parse_requirements(req_text: str) -> dict[str, str]:
         {
             "code": "G3-T3",
             "title": "Lập trình Hướng đối tượng (OOP): Class, __init__, Đóng gói, Kế thừa & Đa hình",
-            "description": "Thiết kế mô hình hướng đối tượng chuẩn Python: Class, Object, self, @property đóng gói, super() kế thừa và đa hình.",
+            "description": "Bắt buộc: Thiết kế mô hình hướng đối tượng chuẩn Python: Class, Object, self, @property đóng gói, super() kế thừa và đa hình.",
             "order_index": 3,
+            "is_optional": False,
             "prerequisites": ["G3-T2"],
             "lessons": [
                 {
                     "title": "Bài 3.5: Class, Object, Constructor __init__ và Tham chiếu self",
                     "order_index": 1,
-                    "estimated_minutes": 18,
+                    "estimated_minutes": 30,
                     "content_md": """# Class, Object, `__init__` và `self` trong Python
 
 ## 1. Giải thích bản chất
@@ -1079,7 +1083,7 @@ print(p1.summary())
                 {
                     "title": "Bài 3.6: 3 Trụ cột OOP — Encapsulation (@property), Inheritance & Polymorphism",
                     "order_index": 2,
-                    "estimated_minutes": 20,
+                    "estimated_minutes": 32,
                     "content_md": """# Đóng gói (Encapsulation), Kế thừa (Inheritance) & Đa hình (Polymorphism)
 
 ## 1. Giải thích bản chất
@@ -1626,14 +1630,15 @@ def total_area(shapes: list[Shape]) -> float:
         {
             "code": "G3-T4",
             "title": "Iterator, Generator (yield) & Xử lý luồng dữ liệu lớn (Streaming)",
-            "description": "Hiểu giao thức __iter__/__next__, viết Generator với yield, Generator Expression và tối ưu RAM cho Big Data / AI DataLoader.",
-            "order_index": 4,
+            "description": "Mở rộng (Nâng cao): Hiểu giao thức __iter__/__next__, viết Generator với yield, Generator Expression và tối ưu RAM cho Big Data / AI DataLoader. Nhánh mở rộng song song, không chặn đường sang Git và Lớp 4–5.",
+            "order_index": 5,
+            "is_optional": True,
             "prerequisites": ["G3-T3"],
             "lessons": [
                 {
                     "title": "Bài 3.7: Iterator Protocol & Generator (yield) — Tối ưu bộ nhớ RAM",
                     "order_index": 1,
-                    "estimated_minutes": 18,
+                    "estimated_minutes": 28,
                     "content_md": """# Iterator và Generator (`yield`) trong Python
 
 ## 1. Giải thích bản chất
@@ -1686,7 +1691,7 @@ RAM Generator: 200 bytes
                 {
                     "title": "Bài 3.8: Kiến trúc Pipeline Generator & Tổng kết Dự án Lớp 3",
                     "order_index": 2,
-                    "estimated_minutes": 16,
+                    "estimated_minutes": 26,
                     "content_md": """# Xâu chuỗi Generator (Data Pipeline) trong Thực tế
 
 ## 1. Giải thích bản chất
@@ -2080,14 +2085,15 @@ def rolling_averages(data: list[float], window: int):
         {
             "code": "G3-T5",
             "title": "Git & GitHub cơ bản cho Lập trình viên",
-            "description": "Làm chủ quy trình Git cục bộ (3 vùng trạng thái, commit, log, diff, .gitignore, Conventional Commits) và cộng tác trên GitHub (Branching, Merge Conflict, Remote, Pull Request & Code Review).",
-            "order_index": 5,
-            "prerequisites": ["G3-T4"],
+            "description": "Bắt buộc: Làm chủ quy trình Git cục bộ (3 vùng trạng thái, commit, log, diff, .gitignore, Conventional Commits) và cộng tác trên GitHub (Branching, Merge Conflict, Remote, Pull Request & Code Review).",
+            "order_index": 4,
+            "is_optional": False,
+            "prerequisites": ["G3-T3"],
             "lessons": [
                 {
                     "title": "Bài 3.9: Làm chủ Git cục bộ — 3 Vùng trạng thái, Commit, .gitignore & Conventional Commits",
                     "order_index": 1,
-                    "estimated_minutes": 20,
+                    "estimated_minutes": 30,
                     "content_md": """# Làm chủ Git cục bộ cho Lập trình viên Python
 
 ## 1. Giải thích bản chất — Mô hình 3 vùng trạng thái của Git
@@ -2198,7 +2204,7 @@ File bị cảnh báo: ['.env', 'app/__pycache__/main.cpython-311.pyc']
                 {
                     "title": "Bài 3.10: Làm việc nhóm với GitHub — Branching, Merge Conflict, Remote & Pull Request",
                     "order_index": 2,
-                    "estimated_minutes": 22,
+                    "estimated_minutes": 32,
                     "content_md": """# Làm việc nhóm trên GitHub: Branch, Merge Conflict & Pull Request
 
 ## 1. Giải thích bản chất — Branching & Quy trình Feature Branch

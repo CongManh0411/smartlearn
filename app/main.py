@@ -26,7 +26,14 @@ from app.config import (
     SESSION_MAX_AGE,
     validate_production_config,
 )
-from app.database import Base, SessionLocal, engine, ensure_mysql_database_exists, get_db
+from app.database import (
+    Base,
+    SessionLocal,
+    engine,
+    ensure_mysql_database_exists,
+    ensure_schema_columns,
+    get_db,
+)
 from app.hardening import (
     CSRFOriginMiddleware,
     RateLimitMiddleware,
@@ -144,6 +151,7 @@ async def lifespan(app: FastAPI):
         if app_config.AUTO_INIT_DB:
             ensure_mysql_database_exists()
             Base.metadata.create_all(bind=engine)
+            ensure_schema_columns(engine)
             db = SessionLocal()
             try:
                 seed_initial_data(

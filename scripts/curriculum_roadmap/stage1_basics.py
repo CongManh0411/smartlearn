@@ -6,10 +6,10 @@ STAGE1_COURSE: dict = {
     "code": "PY-G1",
     "title": "Lớp 1: Python Cơ bản — Nền tảng Bắt buộc",
     "description": (
-        "Giai đoạn 1 trong lộ trình Python đến Data Science/AI (Phương án B chuyên sâu): "
-        "nắm vững bản chất Biến & Kiểu dữ liệu, Toán tử, Nhập xuất f-string, Câu điều kiện (if/elif/else & match-case), "
-        "Vòng lặp (for/while, range, break/continue), Xử lý Chuỗi (str) và Đọc Traceback, Phân loại Lỗi & Kỹ năng Debug cơ bản "
-        "kèm bảng Trace, 60 câu hỏi đa chiều và 20 bài thực hành code chuẩn hóa."
+        "Giai đoạn 1 trong lộ trình Python đến Data Science/AI: rèn vững tư duy lập trình 7 bước "
+        "(phân tích đề → Input/Output → trường hợp biên → thuật toán tự nhiên → code Python → kiểm thử) "
+        "xuyên suốt Biến & Kiểu dữ liệu, Toán tử, Nhập xuất f-string, Câu điều kiện (if/elif/else & match-case), "
+        "Vòng lặp, Xử lý Chuỗi (str) và Đọc Traceback & Debug cơ bản kèm 60 câu hỏi và 20 bài thực hành code."
     ),
     "is_published": True,
     "topics": [
@@ -26,7 +26,7 @@ STAGE1_COURSE: dict = {
                 {
                     "title": "Bài 1.1: Biến (Variables) và 4 Kiểu dữ liệu nền tảng (int, float, str, bool)",
                     "order_index": 1,
-                    "estimated_minutes": 18,
+                    "estimated_minutes": 28,
                     "content_md": """# Biến và 4 Kiểu dữ liệu nền tảng trong Python 3.10+
 
 ## 1. Giải thích bản chất
@@ -94,14 +94,24 @@ Tuổi: 21, Điểm cắt nguyên: 8, Tỉ lệ: 0.001, Chuỗi: True
 - **Backend:** Lưu cấu hình server (`PORT = 8000`, `DEBUG = False`), dữ liệu người dùng, cờ phân quyền (`is_verified`).
 - **Data / AI:** Khai báo siêu tham số (hyperparameters) khi huấn luyện mô hình: `learning_rate = 3e-4`, `batch_size = 32`, `use_gpu = True`, `model_id = "gemini-2.5-flash"`.
 
-## 6. Tự luyện nhanh trước khi sang bài kế
+## 6. Khung Tư duy Giải Bài toán 7 Bước (Áp dụng xuyên suốt Lớp 1 & Lớp 2)
+Học lập trình không phải học thuộc cú pháp mà là **học cách phân tích và chuyển ý tưởng thành thuật toán**. Trước mỗi bài tập code trong Lớp 1–2, hãy đi đủ 7 bước:
+1. **Đọc kỹ đề bài:** Gạch chân yêu cầu chính và các quy tắc/ràng buộc.
+2. **Xác định Input:** Đầu vào có mấy tham số, kiểu dữ liệu gì (`int`, `float`, `str`, `list`)?
+3. **Xác định Output:** Kết quả trả về hay in ra, kiểu dữ liệu và định dạng chính xác ra sao?
+4. **Phân tích các trường hợp & trường hợp biên (Edge Cases):** Giá trị `0`, số âm, rỗng, mốc chuyển bậc?
+5. **Viết thuật toán bằng ngôn ngữ tự nhiên:** Chia bài toán thành từng bước ngắn 1–2 dòng tiếng Việt.
+6. **Chuyển từng bước sang Python:** Đặt tên biến rõ nghĩa, mỗi bước tương ứng 1 khối lệnh nhỏ.
+7. **Chạy vết (Trace) & kiểm tra kết quả với trường hợp biên:** Tự thay 2–3 bộ số nhỏ để đối chiếu trước khi nộp bài.
+
+## 7. Tự luyện nhanh trước khi sang bài kế
 - Hãy thử đoán trong đầu giá trị của `int(float("9.8"))` và `bool(" ")` (chuỗi có 1 dấu cách) rồi chuyển sang mục **Trắc nghiệm** và **Viết code** của chương này để kiểm chứng!
 """,
                 },
                 {
                     "title": "Bài 1.2: Toán tử, Biểu thức & Cơ chế Đoản mạch (Short-circuiting)",
                     "order_index": 2,
-                    "estimated_minutes": 18,
+                    "estimated_minutes": 28,
                     "content_md": """# Toán tử (Operators) và Biểu thức (Expressions)
 
 ## 1. Giải thích bản chất
@@ -546,7 +556,7 @@ def check_compound_target(principal: float, annual_rate: float, years: int, targ
                 {
                     "title": "Bài 1.3: Nhập xuất dữ liệu chuẩn Python 3.10+ & f-string thực chiến",
                     "order_index": 1,
-                    "estimated_minutes": 15,
+                    "estimated_minutes": 25,
                     "content_md": """# Nhập xuất dữ liệu với `input()`, `print()` và f-string
 
 ## 1. Giải thích bản chất
@@ -599,7 +609,7 @@ Log nhanh: epoch=10, loss=0.0314
                 {
                     "title": "Bài 1.4: Câu điều kiện if / elif / else, Truthy-Falsy & match-case (Python 3.10+)",
                     "order_index": 2,
-                    "estimated_minutes": 20,
+                    "estimated_minutes": 30,
                     "content_md": """# Câu điều kiện `if / elif / else` và `match-case`
 
 ## 1. Giải thích bản chất
@@ -671,7 +681,23 @@ HTTP 404: Không tìm thấy tài nguyên
 ## 5. Ứng dụng thực tế (Backend / Data / AI)
 - **Backend:** Phân luồng HTTP status code, kiểm tra luật nghiệp vụ khuyến mãi, kiểm soát phân quyền RBAC.
 - **Data / AI:** Phân lớp theo ngưỡng xác suất (thresholding), lưu model checkpoint khi `val_loss < best_loss`.
-""",
+
+## 6. Thực hành Tư duy 7 Bước qua Bài toán Tính Tiền điện Bậc thang
+Trước khi gõ code cho bài tính tiền điện lũy tiến (`1–50`: 1800đ, `51–100`: 2000đ, `101–200`: 2500đ, `>200`: 3000đ), hãy đi từng bước:
+1. **Đọc đề:** Tiền tính **lũy tiến từng bậc** — chỉ phần kWh vượt mốc mới áp dụng đơn giá bậc cao hơn.
+2. **Input:** `kwh: int` (số điện tiêu thụ).
+3. **Output:** `int` (tổng tiền điện tính bằng VNĐ).
+4. **Phân tích các trường hợp & biên:**
+   - Biên không hợp lệ/bằng 0: `kwh <= 0` → `0`.
+   - Mốc chuyển bậc: `50`, `51`, `100`, `101`, `200`, `201`.
+5. **Thuật toán bằng ngôn ngữ tự nhiên:**
+   - Nếu `kwh <= 0`: trả về `0`.
+   - Nếu `kwh <= 50`: tiền = `kwh × 1800`.
+   - Nếu `kwh <= 100`: tiền = tiền 50 số bậc 1 + `(kwh - 50) × 2000`.
+   - Nếu `kwh <= 200`: tiền = tiền bậc 1 + bậc 2 + `(kwh - 100) × 2500`.
+   - Ngược lại (`> 200`): tiền = tiền 3 bậc đầu + `(kwh - 200) × 3000`.
+6. **Chuyển sang Python:** Viết chuỗi `if / elif / else` theo đúng thứ tự ngưỡng tăng dần.
+7. **Kiểm tra trường hợp biên:** Thử tay với `kwh = 0` (`0`), `kwh = 50` (`90000`), `kwh = 51` (`92000`), `kwh = 120` (`240000`).""",
                 },
             ],
             "questions": [
@@ -959,6 +985,12 @@ Viết hàm `calc_electricity_bill(kwh: int) -> int` tính tổng tiền điện
 - **Bậc 3** (`101` đến `200` kWh tiếp theo): `2500` VNĐ/kWh.
 - **Bậc 4** (từ kWh thứ `201` trở lên): `3000` VNĐ/kWh.
 
+### Hướng dẫn phân tích bài toán (7 bước tư duy lập trình)
+1. **Input / Output:** Nhận `kwh` (`int`) → trả về tổng tiền (`int`).
+2. **Các trường hợp cần tách nhánh:** `kwh <= 0`, `1..50`, `51..100`, `101..200`, `>= 201`.
+3. **Thuật toán ngôn ngữ tự nhiên:** Cộng dồn tiền cố định của các bậc đã dùng hết, rồi chỉ nhân **phần dư vượt mốc** với đơn giá của bậc hiện tại.
+4. **Kiểm tra biên trước khi nộp:** Tự kiểm tra bằng tay các mốc `kwh = 0`, `kwh = 50`, `kwh = 51`, `kwh = 200`, `kwh = 250`.
+
 ### Ví dụ
 - `calc_electricity_bill(40)` → `40 * 1800 = 72000`
 - `calc_electricity_bill(120)` → `50 * 1800 + 50 * 2000 + 20 * 2500 = 240000`""",
@@ -1053,7 +1085,7 @@ Xây dựng hàm `dispatch_command(raw_cmd: str) -> str` phân tích và định
                 {
                     "title": "Bài 1.5: Vòng lặp for, while & Bảng Trace chạy từng bước",
                     "order_index": 1,
-                    "estimated_minutes": 18,
+                    "estimated_minutes": 28,
                     "content_md": """# Vòng lặp `for` và `while` trong Python
 
 ## 1. Giải thích bản chất
@@ -1107,7 +1139,7 @@ Tổng chữ số của 2026: 10
                 {
                     "title": "Bài 1.6: Điều khiển luồng với range(), break, continue & for...else",
                     "order_index": 2,
-                    "estimated_minutes": 18,
+                    "estimated_minutes": 28,
                     "content_md": """# Kiểm soát vòng lặp: `range()`, `break`, `continue` và `for...else`
 
 ## 1. Giải thích bản chất
@@ -1570,7 +1602,7 @@ Viết hàm `run_early_stopping(val_losses: list[float], patience: int) -> str`:
                 {
                     "title": "Bài 1.7: Bản chất String (Immutable) & Bộ phương thức xử lý chuỗi",
                     "order_index": 1,
-                    "estimated_minutes": 18,
+                    "estimated_minutes": 28,
                     "content_md": """# String và Các phương thức xử lý chuỗi
 
 ## 1. Giải thích bản chất
@@ -1619,17 +1651,20 @@ Vị trí 'AI': -1
 """,
                 },
                 {
-                    "title": "Bài 1.8: Tổng kết Giai đoạn 1 — Tư duy phân rã bài toán & Chuẩn bị sang Giai đoạn 2",
+                    "title": "Bài 1.8: Tổng kết Giai đoạn 1 — Tư duy phân rã bài toán 7 bước & Chuẩn bị sang Giai đoạn 2",
                     "order_index": 2,
-                    "estimated_minutes": 15,
-                    "content_md": """# Tổng kết Giai đoạn 1 & Tư duy Giải quyết Bài toán
+                    "estimated_minutes": 25,
+                    "content_md": """# Tổng kết Giai đoạn 1 & Quy trình Tư duy Giải quyết Bài toán 7 Bước
 
-## 1. Quy trình 4 bước giải mọi bài lập trình thực tế
-Trước khi gõ dòng code đầu tiên cho 4 bài tổng hợp (Máy tính, Số nguyên tố, Bảng cửu chương, Trò chơi đoán số) hay các dự án lớn hơn, kỹ sư Python luôn đi qua 4 bước:
-1. **Xác định rõ Input / Output & Trường hợp biên (Edge Cases):** Số âm? Số 0? Chuỗi rỗng? Khoảng trắng thừa?
-2. **Thiết kế luồng xử lý bằng lời (Pseudocode):** Khi nào cần `if/elif`, khi nào cần `for`, khi nào cần `while`?
-3. **Trace thử bằng tay trên 1–2 ví dụ nhỏ:** Chắc chắn không bị off-by-one hay lặp vô hạn.
-4. **Viết code sạch chuẩn PEP 8 & Kiểm thử:** Đặt tên biến có nghĩa, tránh lặp code thừa.
+## 1. Quy trình 7 bước giải mọi bài lập trình thực tế
+Trước khi gõ dòng code đầu tiên cho các bài tổng hợp (Máy tính, Tính tiền điện, Số nguyên tố, Bảng cửu chương, Trò chơi đoán số, Chuẩn hóa văn bản), lập trình viên luôn đi qua **7 bước hệ thống**:
+1. **Đọc kỹ đề bài:** Tách biệt dữ kiện cho sẵn và yêu cầu cần tính.
+2. **Xác định Input:** Liệt kê kiểu dữ liệu, phạm vi giá trị hợp lệ của đầu vào.
+3. **Xác định Output:** Xác định đúng kiểu trả về (`return`) hoặc định dạng in (`print`).
+4. **Phân tích các trường hợp & trường hợp biên (Edge Cases):** Số âm? Số `0`? Chuỗi rỗng `""`? Khoảng trắng thừa? Mốc chuyển bậc?
+5. **Viết thuật toán bằng ngôn ngữ tự nhiên (Pseudocode):** Ghi rõ từng bước bằng tiếng Việt: khi nào rẽ nhánh `if/elif`, khi nào lặp `for/while`, điều kiện dừng là gì.
+6. **Chuyển thuật toán sang Python:** Viết code sạch chuẩn PEP 8, đặt tên biến mô tả đúng ý nghĩa.
+7. **Trace từng dòng & kiểm thử biên:** Tự chạy tay trên 1–2 ví dụ bình thường và 2 ví dụ biên để chặn sớm lỗi off-by-one hoặc lặp vô hạn.
 
 ## 2. Ví dụ tổng hợp: Chuẩn hóa dữ liệu đầu vào trước khi phân tích
 
@@ -2015,7 +2050,7 @@ Viết hàm `rle_compress(text: str) -> str`:
                 {
                     "title": "Bài 1.9: Đọc hiểu Python Traceback từ dưới lên & 6 loại Lỗi kinh điển",
                     "order_index": 1,
-                    "estimated_minutes": 20,
+                    "estimated_minutes": 30,
                     "content_md": """# Đọc hiểu Python Traceback từ dưới lên & 6 loại Lỗi kinh điển
 
 ## 1. Giải thích bản chất: Đừng sợ chữ đỏ — Traceback là "bản đồ kho báu"!
@@ -2094,7 +2129,7 @@ Bắt được lỗi ở tầng ngoài: ZeroDivisionError | division by zero
                 {
                     "title": "Bài 1.10: Kỹ thuật Debug thực chiến — Print-debugging, Edge-case Testing, assert & pdb cơ bản",
                     "order_index": 2,
-                    "estimated_minutes": 20,
+                    "estimated_minutes": 30,
                     "content_md": """# Kỹ thuật Debug thực chiến: Print-debugging, Edge-case, `assert` & `pdb`
 
 ## 1. Giải thích bản chất: Tư duy gỡ lỗi có hệ thống (Scientific Debugging)

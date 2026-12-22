@@ -188,6 +188,11 @@ export function LessonReaderPage() {
             >
               <span className="min-w-0 flex-1 break-words text-sm font-semibold leading-snug text-foreground">
                 Chương {idx + 1}: {t.title}
+                {t.is_optional ? (
+                  <span className="ml-1.5 inline-block rounded border border-dashed border-indigo-400/70 px-1.5 py-0.2 text-[10px] font-semibold text-indigo-700 dark:text-indigo-300">
+                    Mở rộng
+                  </span>
+                ) : null}
               </span>
               <span className="mt-0.5 flex shrink-0 items-center gap-1.5">
                 <span className="font-mono text-xs text-muted">
@@ -383,9 +388,14 @@ export function LessonReaderPage() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="primary">{topic.title}</Badge>
+                {topic.is_optional ? (
+                  <Badge variant="outline" className="border-dashed border-indigo-400/70 text-indigo-700 dark:text-indigo-300">
+                    Chương mở rộng
+                  </Badge>
+                ) : null}
                 <span className="inline-flex items-center gap-1 text-sm text-muted">
                   <IconClock size={15} aria-hidden="true" />
-                  <span>{lesson.estimated_minutes} phút đọc</span>
+                  <span>{lesson.estimated_minutes} phút đọc & chạy ví dụ</span>
                 </span>
                 <Badge variant={is_completed ? 'success' : 'warning'}>
                   {is_completed ? (

@@ -23,7 +23,13 @@ from app.config import (
     MYSQL_PORT,
     MYSQL_USER,
 )
-from app.database import Base, SessionLocal, engine, ensure_mysql_database_exists
+from app.database import (
+    Base,
+    SessionLocal,
+    engine,
+    ensure_mysql_database_exists,
+    ensure_schema_columns,
+)
 from app.models import (
     CodingExercise,
     CodingTestCase,
@@ -70,6 +76,7 @@ def main() -> int:
 
     print(f"[SmartLearn] Đã đảm bảo database `{MYSQL_DATABASE}` (utf8mb4_unicode_ci) tồn tại.")
     Base.metadata.create_all(bind=engine)
+    ensure_schema_columns(engine)
 
     db = SessionLocal()
     try:
@@ -90,7 +97,12 @@ def main() -> int:
             if instructor is None:
                 instructor = db.query(User).order_by(User.id.asc()).first()
             if instructor is not None:
-                load_curriculum_file(db, ROADMAP_CURRICULUM_PATH, instructor_id=instructor.id)
+                load_curriculum_file(
+                    db,
+                    ROADMAP_CURRICULUM_PATH,
+                    instructor_id=instructor.id,
+                    sync_prerequisites=True,
+                )
         else:
             print(
                 f"[CẢNH BÁO] Không tìm thấy {ROADMAP_CURRICULUM_PATH}. "

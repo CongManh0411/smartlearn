@@ -2,7 +2,7 @@ import logging
 import ssl
 
 import pymysql
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 from app.config import (
@@ -95,6 +95,21 @@ def ensure_mysql_database_exists() -> None:
         _logger.warning("Bỏ qua CREATE DATABASE (CSDL cloud có thể đã tồn tại sẵn hoặc giới hạn quyền tạo DB).")
     finally:
         conn.close()
+
+
+def ensure_schema_columns(target_engine=None) -> None:
+    """Bổ sung an toàn các cột mới cho CSDL đã khởi tạo trước đó (idempotent cho cả MySQL & SQLite)."""
+    eng = target_engine or engine
+    try:
+        insp = inspect(eng)
+        if not insp.has_table("topics"):
+            return
+        topic_cols = {col["name"] for col in insp.get_columns("topics")}
+        if "is_optional" not in topic_cols:
+            with eng.begin() as conn:
+                conn.execute(text("ALTER TABLE topics ADD COLUMN is_optional BOOLEAN NOT NULL DEFAULT 0"))
+    except Exception as exc:
+        _logger.warning("Không thể tự động bổ sung cột schema mới: %s", exc)
 
 
 def get_db():

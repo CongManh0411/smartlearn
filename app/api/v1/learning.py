@@ -28,6 +28,7 @@ from app.services.analytics_service import get_student_analytics, resolve_topic_
 from app.services.gap_detector import analyze_student_course_gaps
 from app.services.progress_service import (
     ensure_student_enrollment,
+    estimate_study_time_breakdown,
     get_course_progress,
     get_topic_progress,
     set_lesson_completion,
@@ -47,6 +48,9 @@ def _serialize_course_card(
     question_count: int = 0,
     exercise_count: int = 0,
     estimated_minutes: int = 0,
+    study_time: Optional[dict[str, Any]] = None,
+    core_topic_count: int = 0,
+    optional_topic_count: int = 0,
 ) -> dict[str, Any]:
     return {
         "id": course.id,
@@ -60,12 +64,20 @@ def _serialize_course_card(
         "diagnostic_completed": diagnostic_completed,
         "gap_summary": gap_summary,
         "topic_count": len(prog["topics"]),
+        "core_topic_count": core_topic_count,
+        "optional_topic_count": optional_topic_count,
         "done_lessons": prog["course_done_lessons"],
         "total_lessons": prog["course_total_lessons"],
         "progress_p": prog["course_progress_p"],
         "question_count": question_count,
         "exercise_count": exercise_count,
         "estimated_minutes": estimated_minutes,
+        "study_time": study_time
+        or estimate_study_time_breakdown(
+            reading_minutes=estimated_minutes,
+            exercise_weights=[2] * exercise_count,
+            question_count=question_count,
+        ),
     }
 
 
@@ -149,6 +161,28 @@ def api_student_dashboard(
         if published_course_ids
         else {}
     )
+    course_ex_weights: dict[int, list[int]] = {}
+    if published_course_ids:
+        for cid, weight in (
+            db.query(Topic.course_id, CodingExercise.difficulty_weight)
+            .join(CodingExercise, CodingExercise.topic_id == Topic.id)
+            .filter(Topic.course_id.in_(published_course_ids))
+            .all()
+        ):
+            course_ex_weights.setdefault(cid, []).append(int(weight or 2))
+
+    course_topic_tiers: dict[int, dict[str, int]] = {}
+    if published_course_ids:
+        for cid, is_opt in (
+            db.query(Topic.course_id, Topic.is_optional)
+            .filter(Topic.course_id.in_(published_course_ids))
+            .all()
+        ):
+            bucket = course_topic_tiers.setdefault(cid, {"core": 0, "optional": 0})
+            if is_opt:
+                bucket["optional"] += 1
+            else:
+                bucket["core"] += 1
 
     for c in published_courses:
         prog = get_course_progress(db, student_id=student.id, course_id=c.id)
@@ -172,6 +206,12 @@ def api_student_dashboard(
         c_q_cnt = course_q_counts.get(c.id, 0)
         c_ex_cnt = course_ex_counts.get(c.id, 0)
         c_est_mins = course_est_mins.get(c.id, 0)
+        c_study_time = estimate_study_time_breakdown(
+            reading_minutes=c_est_mins,
+            exercise_weights=course_ex_weights.get(c.id, []),
+            question_count=c_q_cnt,
+        )
+        c_tiers = course_topic_tiers.get(c.id, {"core": len(prog["topics"]), "optional": 0})
 
         card = _serialize_course_card(
             course=c,
@@ -183,6 +223,9 @@ def api_student_dashboard(
             question_count=c_q_cnt,
             exercise_count=c_ex_cnt,
             estimated_minutes=c_est_mins,
+            study_time=c_study_time,
+            core_topic_count=c_tiers["core"],
+            optional_topic_count=c_tiers["optional"],
         )
         if is_enrolled:
             enrolled_courses.append(card)
@@ -361,10 +404,31 @@ def api_course_roadmap(
     external_added: set[int] = set()
 
     topic_cards: list[dict[str, Any]] = []
+    course_read_minutes = 0
+    course_ex_weights_list: list[int] = []
+    course_question_total = 0
+    core_topic_count = 0
+    optional_topic_count = 0
     for rank, t in enumerate(ordered_topics, start=1):
         t_prog = progress["topics"].get(t.id, {"done_count": 0, "total_count": 0, "progress_p": 0.0})
+        t_lessons = curriculum["lessons_by_topic"].get(t.id, [])
         t_questions = questions_by_topic.get(t.id, [])
         t_exercises = exercises_by_topic.get(t.id, [])
+        t_read_mins = sum(int(l_item.estimated_minutes or 10) for l_item in t_lessons)
+        t_ex_weights = [int(ex.difficulty_weight or 2) for ex in t_exercises]
+        t_study_time = estimate_study_time_breakdown(
+            reading_minutes=t_read_mins,
+            exercise_weights=t_ex_weights,
+            question_count=len(t_questions),
+        )
+        course_read_minutes += t_read_mins
+        course_ex_weights_list.extend(t_ex_weights)
+        course_question_total += len(t_questions)
+        if t.is_optional:
+            optional_topic_count += 1
+        else:
+            core_topic_count += 1
+
         t_diag = topic_profiles.get(t.id)
         mastery_info = t_diag["mastery"] if t_diag else None
         gap_info = t_diag["gap"] if t_diag else None
@@ -381,6 +445,7 @@ def api_course_roadmap(
                 "title": t.title,
                 "topo_rank": rank,
                 "is_external": False,
+                "is_optional": bool(t.is_optional),
                 "color": color,
                 "progress_p": t_prog["progress_p"],
                 "effective_m": mastery_info["effective_m"] if mastery_info else 0.0,
@@ -399,6 +464,7 @@ def api_course_roadmap(
                     "title": t.title,
                     "description": t.description,
                     "order_index": t.order_index,
+                    "is_optional": bool(t.is_optional),
                 },
                 "color": color,
                 "prerequisites": curriculum["prereq_labels_by_topic"].get(t.id, []),
@@ -410,8 +476,9 @@ def api_course_roadmap(
                         "order_index": l_item.order_index,
                         "is_completed": l_item.id in completed_ids,
                     }
-                    for l_item in curriculum["lessons_by_topic"].get(t.id, [])
+                    for l_item in t_lessons
                 ],
+                "study_time": t_study_time,
                 "question_count": len(t_questions),
                 "solved_question_count": sum(1 for q in t_questions if q.id in solved_q_ids),
                 "coding_exercises": [
@@ -452,6 +519,7 @@ def api_course_roadmap(
                     "title": src.title,
                     "topo_rank": 0,
                     "is_external": True,
+                    "is_optional": bool(src.is_optional),
                     "color": "gray",
                     "progress_p": 0.0,
                     "effective_m": 0.0,
@@ -469,6 +537,12 @@ def api_course_roadmap(
             }
         )
 
+    course_study_time = estimate_study_time_breakdown(
+        reading_minutes=course_read_minutes,
+        exercise_weights=course_ex_weights_list,
+        question_count=course_question_total,
+    )
+
     instructor = db.get(User, course.instructor_id)
     return {
         "course": {
@@ -480,6 +554,9 @@ def api_course_roadmap(
             "instructor_id": course.instructor_id,
             "instructor_name": instructor.full_name if instructor else "Giảng viên SmartLearn",
         },
+        "core_topic_count": core_topic_count,
+        "optional_topic_count": optional_topic_count,
+        "course_study_time": course_study_time,
         "is_enrolled": enrollment is not None,
         "diagnostic_completed": bool(enrollment and enrollment.diagnostic_completed),
         "course_progress": {
@@ -555,6 +632,7 @@ def api_lesson_reader(
                 "id": t.id,
                 "code": t.code,
                 "title": t.title,
+                "is_optional": bool(t.is_optional),
                 "progress_p": tp["progress_p"],
                 "done_count": tp["done_count"],
                 "total_count": tp["total_count"],
@@ -581,6 +659,7 @@ def api_lesson_reader(
             "id": topic.id,
             "code": topic.code,
             "title": topic.title,
+            "is_optional": bool(topic.is_optional),
         },
         "lesson": {
             "id": lesson.id,

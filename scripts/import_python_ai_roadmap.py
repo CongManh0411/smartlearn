@@ -23,7 +23,7 @@ if str(ROOT_DIR) not in sys.path:
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
-from app.database import Base, SessionLocal, ensure_mysql_database_exists
+from app.database import Base, SessionLocal, ensure_mysql_database_exists, ensure_schema_columns
 from app.models import CodingExercise, Course, Lesson, Question, Topic, TopicPrerequisite, User
 from app.seed import seed_initial_data
 from app.services.coding_grader import grade_coding_submission, simulate_worker_execution
@@ -149,6 +149,7 @@ def verify_roadmap_in_memory(json_path: Path = ROADMAP_JSON_PATH) -> dict:
 def apply_to_live_db(json_path: Path = ROADMAP_JSON_PATH) -> dict[str, int]:
     ensure_mysql_database_exists()
     Base.metadata.create_all(bind=SessionLocal.kw["bind"])
+    ensure_schema_columns(SessionLocal.kw["bind"])
     db = SessionLocal()
     try:
         seed_initial_data(db, seed_curriculum=False)
@@ -157,7 +158,12 @@ def apply_to_live_db(json_path: Path = ROADMAP_JSON_PATH) -> dict[str, int]:
             instructor = db.query(User).order_by(User.id.asc()).first()
         if instructor is None:
             raise RuntimeError("Không tìm thấy tài khoản giảng viên trong CSDL để gán khóa học.")
-        return load_curriculum_file(db, json_path, instructor_id=instructor.id)
+        return load_curriculum_file(
+            db,
+            json_path,
+            instructor_id=instructor.id,
+            sync_prerequisites=True,
+        )
     finally:
         db.close()
 

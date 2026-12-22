@@ -7,10 +7,10 @@ STAGE6_COURSE: dict = {
     "title": "Lớp 6: Machine Learning Nhập môn với scikit-learn",
     "description": (
         "Giai đoạn 6 đặt nền móng thực chiến cho kỹ sư AI/ML với thư viện scikit-learn: "
-        "nắm vững tư duy Học có giám sát (Supervised Learning), chia Train/Test chuẩn chống rò rỉ dữ liệu (Data Leakage), "
-        "tiền xử lý đặc trưng & đóng gói Pipeline, giải quyết hai bài toán cốt lõi Hồi quy (Linear Regression, Ridge, MAE/MSE/RMSE/R²) "
-        "và Phân loại (Logistic Regression, KNN, Decision Tree, Confusion Matrix, Precision/Recall/F1), "
-        "cũng như chẩn đoán Overfitting/Underfitting, đánh giá K-Fold Cross-Validation và tinh chỉnh siêu tham số có hệ thống."
+        "nắm vững Supervised Learning, Train/Test Split chống Data Leakage, Feature Engineering & Pipeline, "
+        "Hồi quy (Linear Regression, Ridge, MAE/MSE/RMSE/R²), Phân loại (Logistic Regression, KNN, Decision Tree trực quan, "
+        "Random Forest, xử lý dữ liệu mất cân bằng & Confusion Matrix), Overfitting/Cross-Validation, "
+        "lưu/tải mô hình bằng joblib và Dự án cuối khóa Dự đoán Khách hàng Rời bỏ Dịch vụ (Customer Churn Prediction)."
     ),
     "is_published": True,
     "topics": [
@@ -30,7 +30,7 @@ STAGE6_COURSE: dict = {
                 {
                     "title": "Bài 6.1: Bản chất Machine Learning, Train/Test Split & Hiểm họa Data Leakage",
                     "order_index": 1,
-                    "estimated_minutes": 25,
+                    "estimated_minutes": 32,
                     "content_md": """# Tổng quan Machine Learning, `train_test_split` & Data Leakage
 
 ## 1. Giải thích bản chất
@@ -101,7 +101,7 @@ Tỷ lệ lớp 1 Test    : 0.20
                 {
                     "title": "Bài 6.2: Chuẩn hóa Đặc trưng (StandardScaler, MinMaxScaler) & scikit-learn Pipeline",
                     "order_index": 2,
-                    "estimated_minutes": 25,
+                    "estimated_minutes": 32,
                     "content_md": """# Chuẩn hóa Đặc trưng & Đóng gói Quy trình với `Pipeline`
 
 ## 1. Giải thích bản chất
@@ -663,7 +663,7 @@ def build_preprocess_predict_pipeline(X_train, y_train, X_test) -> list[float]:
                 {
                     "title": "Bài 6.3: Linear Regression, Hệ số coef_/intercept_ & Trực giác OLS",
                     "order_index": 1,
-                    "estimated_minutes": 25,
+                    "estimated_minutes": 32,
                     "content_md": """# Hồi quy Tuyến tính (`LinearRegression`) & Trực giác OLS
 
 ## 1. Giải thích bản chất
@@ -734,7 +734,7 @@ Giá dự đoán (60m2, 2PN): 2540.00 triệu VNĐ
                 {
                     "title": "Bài 6.4: Thước đo Hồi quy (MAE, MSE, RMSE, R²) & Điều chuẩn L2 với Ridge",
                     "order_index": 2,
-                    "estimated_minutes": 25,
+                    "estimated_minutes": 32,
                     "content_md": """# Đánh giá Hồi quy (MAE, MSE, RMSE, $R^2$) & Ridge Regression
 
 ## 1. Giải thích bản chất
@@ -1296,18 +1296,18 @@ def select_best_ridge_alpha(X_train, y_train, X_val, y_val, alphas) -> dict:
         # =====================================================================
         {
             "code": "G6-T3",
-            "title": "Bài toán Phân loại (Classification): Logistic Regression, KNN, Decision Tree & Confusion Matrix",
+            "title": "Bài toán Phân loại: Logistic Regression, KNN, Decision Tree trực quan, Random Forest & Dữ liệu Mất cân bằng",
             "description": (
-                "Thực hành 3 họ mô hình phân loại kinh điển (LogisticRegression, KNeighborsClassifier, DecisionTreeClassifier), "
-                "làm chủ ma trận nhầm lẫn (TP/FP/TN/FN), tránh bẫy Accuracy trên dữ liệu mất cân bằng bằng Precision, Recall và F1-score."
+                "Thực hành 4 họ mô hình phân loại cốt lõi (LogisticRegression, KNN, DecisionTree trực quan với export_text/feature_importances_, "
+                "RandomForestClassifier), xử lý dữ liệu mất cân bằng (class_weight='balanced', ngưỡng xác suất) và làm chủ Confusion Matrix / Precision / Recall / F1."
             ),
             "order_index": 3,
             "prerequisites": ["G6-T2"],
             "lessons": [
                 {
-                    "title": "Bài 6.5: Logistic Regression (Sigmoid), KNN & Decision Tree trong scikit-learn",
+                    "title": "Bài 6.5: Logistic Regression, KNN, Decision Tree trực quan & Random Forest",
                     "order_index": 1,
-                    "estimated_minutes": 25,
+                    "estimated_minutes": 38,
                     "content_md": """# 3 Mô hình Phân loại Nền tảng: Logistic Regression, KNN & Decision Tree
 
 ## 1. Giải thích bản chất
@@ -1379,12 +1379,28 @@ Tree(d=2)  | preds=[0, 1] | P(y=1)=[0.0, 1.0]
 - **Dùng KNN mà quên `StandardScaler`:** Đây là lỗi kinh điển nhất! Chỉ cần 1 cột có đơn vị triệu đồng bên cạnh cột tuổi, độ chính xác KNN có thể tụt từ `100%` xuống gần đoán mò.
 - **Lấy nhầm cột `predict_proba(X)[:, 0]` thay vì `[:, 1]`:** Trong phân loại nhị phân nhãn `[0, 1]`, cột `0` là xác suất lớp `0`, còn cột `1` mới là xác suất của lớp dương `1` (`clf.classes_`).
 - **Không đặt `max_depth` cho `DecisionTreeClassifier`:** Luôn kiểm soát `max_depth` (hoặc `min_samples_leaf`) và đặt `random_state=42` để tránh cây học vẹt và đảm bảo tính tái lập.
+
+## 4. Mở rộng thực chiến: Decision Tree trực quan & `RandomForestClassifier`
+- **Giải thích trực quan cách Cây Quyết định ra quyết định:** Dùng `sklearn.tree.export_text(tree, feature_names=...)` để in ra toàn bộ luật `if/else` và đọc `tree.feature_importances_` để biết đặc trưng nào quan trọng nhất.
+- **Random Forest (`RandomForestClassifier`):** Kết hợp hàng chục đến hàng trăm cây quyết định (Bagging + chọn ngẫu nhiên tập con đặc trưng) rồi lấy đa số phiếu — giảm mạnh Overfitting so với 1 cây đơn lẻ và là mô hình chuẩn rất mạnh cho dữ liệu dạng bảng (Tabular Data).
+
+```python
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.tree import DecisionTreeClassifier, export_text
+
+tree = DecisionTreeClassifier(max_depth=2, random_state=42).fit(X_train, y_train)
+print(export_text(tree, feature_names=["income_k", "debt_ratio"]))
+print("Độ quan trọng đặc trưng (Tree):", tree.feature_importances_.round(3))
+
+rf = RandomForestClassifier(n_estimators=50, max_depth=3, random_state=42).fit(X_train, y_train)
+print("Dự đoán Random Forest:", rf.predict(X_new).tolist())
+```
 """,
                 },
                 {
-                    "title": "Bài 6.6: Ma trận Nhầm lẫn (Confusion Matrix), Bẫy Accuracy & Precision/Recall/F1",
+                    "title": "Bài 6.6: Ma trận Nhầm lẫn, Xử lý Dữ liệu Mất cân bằng & Precision/Recall/F1",
                     "order_index": 2,
-                    "estimated_minutes": 25,
+                    "estimated_minutes": 36,
                     "content_md": """# Confusion Matrix, Bẫy Accuracy & Precision / Recall / F1-Score
 
 ## 1. Giải thích bản chất
@@ -1457,6 +1473,21 @@ Mo hinh B (tot)  | TN=8 FP=1 FN=0 TP=1 | Acc=0.90 P=0.50 R=1.00 F1=0.6667
 - **Cảnh báo `UndefinedMetricWarning` khi `TP + FP = 0`:** Nếu mô hình không dự đoán bất kỳ mẫu nào là lớp `1`, công thức Precision có mẫu số bằng `0`. Hãy luôn truyền **`zero_division=0`** vào `precision_score`, `recall_score`, `f1_score` để trả về `0.0` sạch sẽ không cảnh báo.
 - **Lạm dụng trung bình cộng `(P + R) / 2` thay cho F1:** Nếu `Precision = 1.0` và `Recall = 0.0`, trung bình cộng vẫn cho `0.5` gây ảo giác, trong khi `F1 = 0.0` phản ánh trung thực sự thất bại.
 - **Chỉ nhìn mỗi Accuracy khi chọn mô hình:** Trong các bài toán thực tế (gian lận, bệnh hiếm, khách hàng rời bỏ), hãy luôn in kèm Confusion Matrix và tối ưu theo **F1**, **Recall**, hoặc **Precision** tùy theo chi phí nghiệp vụ của FP vs FN.
+
+## 4. Chiến lược Xử lý Dữ liệu Mất cân bằng (Imbalanced Data) trong thực tế
+Khi lớp dương (`churn = 1` hoặc gian lận) chỉ chiếm 5%–25% dữ liệu, 3 kỹ thuật cốt lõi trong scikit-learn giúp mô hình không bỏ sót lớp thiểu số là:
+1. **`class_weight="balanced"`:** Tự động tăng trọng số phạt lên lớp thiểu số theo tỷ lệ nghịch tần suất (`LogisticRegression(class_weight="balanced")`, `RandomForestClassifier(class_weight="balanced")`).
+2. **Chia tập phân tầng (`stratify=y` & `StratifiedKFold`):** Giữ nguyên tỷ lệ lớp thiểu số ở mọi tập Train/Validation/Test.
+3. **Tinh chỉnh ngưỡng quyết định (`predict_proba[:, 1] >= threshold`):** Hạ ngưỡng xuống `0.3–0.4` khi chi phí bỏ sót khách hàng rời bỏ (FN) đắt hơn chi phí gửi ưu đãi giữ chân (FP).
+
+```python
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
+
+# Gắn class_weight='balanced' để phạt nặng hơn khi bỏ sót lớp thiểu số (churn=1)
+clf_lr = LogisticRegression(class_weight="balanced", max_iter=1000, random_state=42)
+clf_rf = RandomForestClassifier(n_estimators=50, max_depth=4, class_weight="balanced", random_state=42)
+```
 """,
                 },
             ],
@@ -1884,74 +1915,98 @@ def knn_scaling_impact(X_train, y_train, X_test, y_test, n_neighbors=3) -> dict:
                     ],
                 },
                 {
-                    "title": "Bài tập 6.12: Khảo sát Độ sâu Cây Quyết định (DecisionTreeClassifier max_depth)",
+                    "title": "Bài tập 6.12: Decision Tree Trực quan (Độ sâu & Feature Importance) vs Random Forest",
                     "problem_md": """### Đề bài
-Viết hàm `compare_tree_depths(X_train, y_train, X_test, y_test, depths) -> list[dict]`:
-1. Với mỗi giá trị `d` trong danh sách `depths`, huấn luyện `DecisionTreeClassifier(max_depth=int(d), random_state=42)` trên `(X_train, y_train)`.
-2. Tính `train_acc` (độ chính xác trên tập Train) và `test_acc` (độ chính xác trên tập Test), làm tròn 4 chữ số thập phân.
-3. Trả về danh sách các dictionary theo đúng thứ tự `depths`, mỗi phần tử có dạng:
-   `{"max_depth": int(d), "train_acc": ..., "test_acc": ...}`.""",
+Mở rộng bài toán phân loại cây quyết định: viết hàm `compare_tree_and_forest(X_train, y_train, X_val, y_val, depths, random_state=42) -> dict`:
+1. Với mỗi `d` trong `depths`, huấn luyện `DecisionTreeClassifier(max_depth=int(d), random_state=random_state)` trên `(X_train, y_train)` và đo độ chính xác trên `(X_val, y_val)`.
+2. Chọn `best_depth` có `accuracy_score` trên tập Validation cao nhất (nếu hòa chọn `d` nhỏ hơn).
+3. Từ cây tốt nhất (`best_tree`), trích xuất:
+   - `"feature_importances"`: `[round(float(v), 4) for v in best_tree.feature_importances_]`
+   - `"top_feature_idx"`: `int(np.argmax(best_tree.feature_importances_))` (chỉ số đặc trưng quyết định mạnh nhất).
+4. Huấn luyện thêm `RandomForestClassifier(n_estimators=40, max_depth=best_depth, random_state=random_state)` trên `(X_train, y_train)` và đo `"rf_val_acc"` trên `(X_val, y_val)`.
+5. Trả về dictionary gồm 5 khóa: `{"best_depth", "tree_val_acc", "top_feature_idx", "feature_importances", "rf_val_acc"}` (làm tròn 4 chữ số).""",
                     "starter_code": """import numpy as np
+from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import accuracy_score
 from sklearn.tree import DecisionTreeClassifier
 
-def compare_tree_depths(X_train, y_train, X_test, y_test, depths) -> list[dict]:
-    # Khảo sát Train/Test accuracy của DecisionTreeClassifier theo từng max_depth
+def compare_tree_and_forest(X_train, y_train, X_val, y_val, depths, random_state=42) -> dict:
+    # 1. Chọn best_depth cho DecisionTreeClassifier trên X_val
+    # 2. Trích xuất feature_importances_ và top_feature_idx của cây tốt nhất
+    # 3. Huấn luyện RandomForestClassifier(n_estimators=40, max_depth=best_depth, random_state=random_state)
     pass
 """,
                     "solution_code": """import numpy as np
+from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import accuracy_score
 from sklearn.tree import DecisionTreeClassifier
 
-def compare_tree_depths(X_train, y_train, X_test, y_test, depths) -> list[dict]:
+def compare_tree_and_forest(X_train, y_train, X_val, y_val, depths, random_state=42) -> dict:
     X_tr = np.asarray(X_train, dtype=float)
     y_tr = np.asarray(y_train, dtype=int)
-    X_te = np.asarray(X_test, dtype=float)
-    y_te = np.asarray(y_test, dtype=int)
-    rows = []
+    X_va = np.asarray(X_val, dtype=float)
+    y_va = np.asarray(y_val, dtype=int)
+
+    best_depth = None
+    best_val_acc = None
+    best_tree = None
     for d in depths:
-        clf = DecisionTreeClassifier(max_depth=int(d), random_state=42)
+        clf = DecisionTreeClassifier(max_depth=int(d), random_state=random_state)
         clf.fit(X_tr, y_tr)
-        rows.append({
-            "max_depth": int(d),
-            "train_acc": round(float(accuracy_score(y_tr, clf.predict(X_tr))), 4),
-            "test_acc": round(float(accuracy_score(y_te, clf.predict(X_te))), 4),
-        })
-    return rows
+        va_acc = float(accuracy_score(y_va, clf.predict(X_va)))
+        if best_val_acc is None or va_acc > best_val_acc or (va_acc == best_val_acc and int(d) < best_depth):
+            best_val_acc = va_acc
+            best_depth = int(d)
+            best_tree = clf
+
+    importances = [round(float(v), 4) for v in best_tree.feature_importances_]
+    top_feature_idx = int(np.argmax(best_tree.feature_importances_))
+
+    rf = RandomForestClassifier(n_estimators=40, max_depth=best_depth, random_state=random_state)
+    rf.fit(X_tr, y_tr)
+    rf_val_acc = float(accuracy_score(y_va, rf.predict(X_va)))
+
+    return {
+        "best_depth": int(best_depth),
+        "tree_val_acc": round(float(best_val_acc), 4),
+        "top_feature_idx": top_feature_idx,
+        "feature_importances": importances,
+        "rf_val_acc": round(float(rf_val_acc), 4),
+    }
 """,
                     "difficulty_weight": 3,
-                    "hint_level_1": "Khởi tạo `DecisionTreeClassifier(max_depth=int(d), random_state=42)` cho từng độ sâu `d`.",
-                    "hint_level_2": "Gọi `accuracy_score` trên cả `clf.predict(X_tr)` và `clf.predict(X_te)` rồi thêm vào danh sách kết quả.",
+                    "hint_level_1": "Giữ lại đối tượng `best_tree` tương ứng với `best_depth` (khi hòa độ chính xác thì ưu tiên độ sâu nhỏ hơn để tránh Overfitting).",
+                    "hint_level_2": "Đọc `best_tree.feature_importances_` và dùng `int(np.argmax(...))` để lấy đặc trưng quan trọng nhất, sau đó fit `RandomForestClassifier(n_estimators=40, max_depth=best_depth, random_state=random_state)`.",
                     "primary_error_type": "application",
                     "time_limit_sec": 10,
                     "test_cases": [
                         {
-                            "input_data": "Xtr = [[1],[2],[3],[4],[5],[6],[7],[8]]\nytr = [0,0,1,1,1,0,0,0]\nXte = [[1.5],[4.0],[7.0],[7.5]]\nprint(compare_tree_depths(Xtr, ytr, Xte, [0,1,0,0], [1, 2, 3]))",
-                            "expected_output": "[{'max_depth': 1, 'train_acc': 0.75, 'test_acc': 0.75}, {'max_depth': 2, 'train_acc': 1.0, 'test_acc': 1.0}, {'max_depth': 3, 'train_acc': 1.0, 'test_acc': 1.0}]",
+                            "input_data": "Xtr = [[1, 10], [2, 20], [3, 15], [4, 5], [8, 12], [9, 8], [10, 18], [11, 6]]\nytr = [0, 0, 0, 0, 1, 1, 1, 1]\nXva = [[2.5, 9], [9.5, 11]]\nprint(compare_tree_and_forest(Xtr, ytr, Xva, [0, 1], [1, 2, 3], 42))",
+                            "expected_output": "{'best_depth': 1, 'tree_val_acc': 1.0, 'top_feature_idx': 0, 'feature_importances': [1.0, 0.0], 'rf_val_acc': 1.0}",
                             "is_hidden": False,
                             "order_index": 1,
-                            "description": "Mẫu 1: depth=1 chưa đủ rẽ 2 ngưỡng, depth=2 đạt 100%",
+                            "description": "Mẫu 1: cột 0 tách hoàn hảo ở depth=1, Random Forest đạt 1.0",
                         },
                         {
-                            "input_data": "Xtr = [[1],[2],[3],[4],[5],[6],[7],[8]]\nytr = [0,0,1,0,1,1,1,1]\nXte = [[1.5],[3.2],[6.5],[7.5]]\nprint(compare_tree_depths(Xtr, ytr, Xte, [0,0,1,1], [1, 4]))",
-                            "expected_output": "[{'max_depth': 1, 'train_acc': 0.875, 'test_acc': 1.0}, {'max_depth': 4, 'train_acc': 1.0, 'test_acc': 0.75}]",
+                            "input_data": "Xtr = [[0, 0], [0, 1], [1, 0], [1, 1], [0.1, 0.1], [0.1, 0.9], [0.9, 0.1], [0.9, 0.9]]\nytr = [0, 1, 1, 0, 0, 1, 1, 0]\nXva = [[0.05, 0.05], [0.05, 0.95], [0.95, 0.05], [0.95, 0.95]]\nprint(compare_tree_and_forest(Xtr, ytr, Xva, [0, 1, 1, 0], [1, 2, 3], 42))",
+                            "expected_output": "{'best_depth': 2, 'tree_val_acc': 1.0, 'top_feature_idx': 1, 'feature_importances': [0.0, 1.0], 'rf_val_acc': 1.0}",
                             "is_hidden": False,
                             "order_index": 2,
-                            "description": "Mẫu 2: depth=4 học vẹt điểm nhiễu khiến Test tụt từ 1.0 xuống 0.75",
+                            "description": "Mẫu 2: bài toán phi tuyến XOR cần depth=2",
                         },
                         {
-                            "input_data": "print(compare_tree_depths([[0],[1],[10],[11]], [0,0,1,1], [[0.5],[10.5]], [0,1], [1, 2]))",
-                            "expected_output": "[{'max_depth': 1, 'train_acc': 1.0, 'test_acc': 1.0}, {'max_depth': 2, 'train_acc': 1.0, 'test_acc': 1.0}]",
+                            "input_data": "Xtr = [[5, 1], [5, 2], [5, 3], [5, 4], [5, 10], [5, 11], [5, 12], [5, 13]]\nytr = [0, 0, 0, 0, 1, 1, 1, 1]\nXva = [[5, 2.5], [5, 11.5]]\nprint(compare_tree_and_forest(Xtr, ytr, Xva, [0, 1], [1, 2], 42))",
+                            "expected_output": "{'best_depth': 1, 'tree_val_acc': 1.0, 'top_feature_idx': 1, 'feature_importances': [0.0, 1.0], 'rf_val_acc': 1.0}",
                             "is_hidden": True,
                             "order_index": 3,
-                            "description": "Ẩn 1: bài toán tách tuyến tính 1 ngưỡng",
+                            "description": "Ẩn 1: đặc trưng thứ 2 (idx=1) quyết định 100%",
                         },
                         {
-                            "input_data": "print(compare_tree_depths([[1],[2],[3],[4],[5],[6]], [0,0,1,1,0,0], [[1.5],[3.5],[5.5]], [0,1,0], [1, 2]))",
-                            "expected_output": "[{'max_depth': 1, 'train_acc': 0.6667, 'test_acc': 0.6667}, {'max_depth': 2, 'train_acc': 1.0, 'test_acc': 1.0}]",
+                            "input_data": "Xtr = [[1, 1], [2, 1], [1, 2], [2, 2], [1, 9], [2, 9], [9, 1], [9, 2], [9, 9], [8, 9], [9, 8], [8, 8]]\nytr = [0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0]\nXva = [[1.5, 1.5], [1.5, 9.0], [9.0, 1.5], [8.5, 8.5]]\nprint(compare_tree_and_forest(Xtr, ytr, Xva, [0, 1, 1, 0], [1, 2, 3], 42))",
+                            "expected_output": "{'best_depth': 2, 'tree_val_acc': 1.0, 'top_feature_idx': 1, 'feature_importances': [0.0833, 0.9167], 'rf_val_acc': 1.0}",
                             "is_hidden": True,
                             "order_index": 4,
-                            "description": "Ẩn 2: dải lớp 1 ở giữa 2 vùng lớp 0",
+                            "description": "Ẩn 2: 4 cụm phi tuyến, kiểm tra feature_importances_ của 2 cột",
                         },
                     ],
                 },
@@ -1962,10 +2017,11 @@ def compare_tree_depths(X_train, y_train, X_test, y_test, depths) -> list[dict]:
         # =====================================================================
         {
             "code": "G6-T4",
-            "title": "Overfitting, Underfitting, Cross-Validation & Tinh chỉnh Siêu tham số",
+            "title": "Overfitting, Cross-Validation, Lưu Mô hình (joblib) & Dự án Customer Churn",
             "description": (
-                "Hiểu sự đánh đổi Bias–Variance, chẩn đoán Underfitting/Overfitting với PolynomialFeatures & Regularization, "
-                "đánh giá khách quan bằng K-Fold Cross-Validation và chọn siêu tham số/mô hình sạch bằng Pipeline + GridSearchCV."
+                "Hiểu sự đánh đổi Bias–Variance, chẩn đoán Underfitting/Overfitting với PolynomialFeatures, "
+                "đánh giá khách quan bằng K-Fold Cross-Validation & GridSearchCV, tạo đặc trưng (Feature Engineering), "
+                "lưu/tải mô hình bằng joblib để dự đoán dữ liệu mới và hoàn thành Dự án cuối khóa Customer Churn Prediction."
             ),
             "order_index": 4,
             "prerequisites": ["G6-T3"],
@@ -1973,7 +2029,7 @@ def compare_tree_depths(X_train, y_train, X_test, y_test, depths) -> list[dict]:
                 {
                     "title": "Bài 6.7: Đánh đổi Bias–Variance, Underfitting vs Overfitting & PolynomialFeatures",
                     "order_index": 1,
-                    "estimated_minutes": 25,
+                    "estimated_minutes": 34,
                     "content_md": """# Đánh đổi Bias–Variance, Underfitting vs Overfitting & `PolynomialFeatures`
 
 ## 1. Giải thích bản chất
@@ -2045,9 +2101,9 @@ Degree=5 + Ridge | Train R2= 0.7789 | Test R2=  0.8624
 """,
                 },
                 {
-                    "title": "Bài 6.8: K-Fold Cross-Validation, GridSearchCV & Quy trình ML Hoàn chỉnh",
+                    "title": "Bài 6.8: K-Fold CV, GridSearchCV, Lưu Mô hình (joblib) & Dự án Customer Churn",
                     "order_index": 2,
-                    "estimated_minutes": 25,
+                    "estimated_minutes": 40,
                     "content_md": """# K-Fold Cross-Validation, Tinh chỉnh Siêu tham số & Quy trình ML Chuẩn ngành
 
 ## 1. Giải thích bản chất
@@ -2131,6 +2187,27 @@ Test Accuracy=1.0000 | Test F1=1.0000
 - **Sai cú pháp `param_grid` trong `Pipeline`:** Viết `{"n_neighbors": [1, 3, 5]}` sẽ văng `ValueError: Invalid parameter 'n_neighbors' for estimator Pipeline`. Bắt buộc phải gắn tiền tố tên bước kèm **hai dấu gạch dưới**: `{"knn__n_neighbors": [1, 3, 5]}`.
 - **Quên `shuffle=True` trong `KFold` khi dữ liệu đang xếp theo nhãn:** Nếu nửa đầu mảng toàn lớp `0` và nửa sau toàn lớp `1`, `KFold(shuffle=False)` sẽ tạo ra những fold chỉ có 1 lớp duy nhất! Hãy đặt `KFold(n_splits=5, shuffle=True, random_state=42)` (hoặc `StratifiedKFold` cho phân loại).
 - **Quên đổi dấu khi dùng `neg_mean_squared_error`:** Lấy `np.sqrt(scores)` trực tiếp trên số âm sẽ trả ra `nan`! Luôn viết `np.sqrt(-scores)`.
+
+## 4. Lưu & Tải Mô hình (Model Persistence với `joblib`) và Dự đoán Dữ liệu Mới
+Một dự án Machine Learning thực tế **chưa hoàn chỉnh** nếu chỉ in ra độ chính xác trong Notebook. Để đưa vào ứng dụng Web/API dự đoán khách hàng mới, ta cần:
+1. **Tạo đặc trưng nhất quán (Feature Engineering):** Viết hàm biến đổi dùng chung cho cả dữ liệu huấn luyện và khách hàng mới (ví dụ `total_spend = tenure_months * monthly_fee`, `tickets_per_month = support_tickets / max(tenure_months, 1)`).
+2. **Lưu toàn bộ `Pipeline` (cả Scaler lẫn Classifier) bằng `joblib.dump`:** Tránh lỗi lệch thang đo khi triển khai.
+3. **Tải lại mô hình bằng `joblib.load` và gọi `.predict()` / `.predict_proba()` trên dữ liệu khách hàng mới.**
+
+```python
+import io
+import joblib
+
+# Lưu toàn bộ Pipeline đã huấn luyện (dùng tên file 'churn_model.joblib' hoặc io.BytesIO)
+buffer = io.BytesIO()
+joblib.dump(grid.best_estimator_, buffer)
+
+# Ở dịch vụ dự đoán (Inference API): tải lại Pipeline và dự đoán khách hàng mới
+buffer.seek(0)
+loaded_model = joblib.load(buffer)
+new_preds = loaded_model.predict(X_test[:2])
+print("Dự đoán sau khi load joblib:", new_preds.tolist())
+```
 """,
                 },
             ],
@@ -2577,126 +2654,151 @@ def tune_knn_with_cv(X, y, k_values, n_splits=5) -> dict:
                     ],
                 },
                 {
-                    "title": "Bài tập 6.16: Quy trình ML Phân loại Hoàn chỉnh chống Rò rỉ Dữ liệu (Capstone)",
-                    "problem_md": """### Đề bài
-Kết hợp toàn bộ kiến thức Lớp 6, viết hàm `select_and_evaluate_classifier(X, y, test_size=0.25, n_splits=4, random_state=42) -> dict`:
-1. **Chia & khóa tập Test:** Tách `(X, y)` bằng `train_test_split(..., test_size=test_size, random_state=random_state, stratify=y)`.
-2. **So sánh 3 ứng viên Pipeline trên `(X_train, y_train)` ONLY** theo đúng thứ tự sau bằng `KFold(n_splits=int(n_splits), shuffle=True, random_state=random_state)` và `cross_val_score(..., scoring="f1")`:
-   - `"logistic"`: `Pipeline([("scaler", StandardScaler()), ("clf", LogisticRegression(max_iter=1000, random_state=random_state))])`
-   - `"knn3"`: `Pipeline([("scaler", StandardScaler()), ("clf", KNeighborsClassifier(n_neighbors=3))])`
-   - `"tree3"`: `Pipeline([("clf", DecisionTreeClassifier(max_depth=3, random_state=random_state))])`
-3. Chọn mô hình có trung bình CV F1 cao nhất (nếu hòa giữ mô hình đứng trước theo thứ tự `"logistic" -> "knn3" -> "tree3"`).
-4. **Refit & Đánh giá cuối cùng:** Huấn luyện lại Pipeline thắng cuộc trên toàn bộ `(X_train, y_train)` và đo `accuracy_score`, `f1_score(..., zero_division=0)` trên `(X_test, y_test)`.
-5. Trả về dictionary gồm 4 khóa: `"best_model"`, `"best_cv_f1"`, `"test_accuracy"`, `"test_f1"` (các số thực làm tròn 4 chữ số thập phân).""",
-                    "starter_code": """import numpy as np
+                    "title": "Bài tập 6.16 (Capstone Cuối khóa): Dự đoán Khách hàng Rời bỏ Dịch vụ (Customer Churn Prediction)",
+                    "problem_md": """### Đề bài Dự án Cuối khóa Lớp 6 *(End-to-End ML với Pandas, scikit-learn & joblib)*
+Xây dựng trọn vẹn quy trình **Dự đoán Khách hàng Rời bỏ Dịch vụ (Customer Churn Prediction)** qua hàm `run_customer_churn_pipeline(records: list[dict], new_customers: list[dict], random_state: int = 42) -> dict`:
+- Mỗi bản ghi trong `records` gồm: `tenure_months`, `monthly_fee`, `support_tickets`, `is_monthly_contract` và nhãn mất cân bằng `churn` (`0` = ở lại, `1` = rời bỏ).
+- `new_customers` gồm các khách hàng mới (4 cột đặc trưng đầu, chưa có nhãn `churn`).
+
+Thực hiện đủ **5 bước chuẩn kỹ sư ML**:
+1. **Feature Engineering (Tạo đặc trưng):** Với cả `records` và `new_customers`, tạo 2 đặc trưng mới:
+   - `total_spend = tenure_months * monthly_fee`
+   - `tickets_per_month = support_tickets / np.maximum(tenure_months, 1.0)`
+   Ghép thành ma trận 6 cột theo đúng thứ tự: `[tenure_months, monthly_fee, support_tickets, is_monthly_contract, total_spend, tickets_per_month]`.
+2. **Chia tập phân tầng chống Data Leakage:** Tách `X, y` bằng `train_test_split(..., test_size=0.25, random_state=random_state, stratify=y)`.
+3. **Xử lý dữ liệu mất cân bằng & So sánh mô hình bằng 3-Fold `StratifiedKFold` CV (`scoring="f1"`)** trên `(X_train, y_train)`:
+   - `"logistic_balanced"`: `Pipeline([("scaler", StandardScaler()), ("clf", LogisticRegression(class_weight="balanced", max_iter=1000, random_state=random_state))])`
+   - `"random_forest_balanced"`: `Pipeline([("clf", RandomForestClassifier(n_estimators=50, max_depth=4, class_weight="balanced", random_state=random_state))])`
+   Chọn mô hình có trung bình CV F1 cao hơn (hòa giữ `"logistic_balanced"`).
+4. **Refit & Lưu/Tải mô hình (`joblib`):** Huấn luyện lại `best_pipe` trên toàn bộ `(X_train, y_train)`, lưu ra `buf = io.BytesIO()` bằng **`joblib.dump(best_pipe, buf)`**, đặt `buf.seek(0)` và tải lại bằng **`loaded_pipe = joblib.load(buf)`**.
+5. **Đánh giá Test & Dự đoán khách hàng mới:** Dùng `loaded_pipe` chấm `test_f1`, `test_recall` (với `zero_division=0`) trên `(X_test, y_test)` và dự đoán nhãn `new_preds` (`list[int]`) cho `new_customers`.
+
+**Output:** Dictionary gồm 6 khóa: `{"best_model", "best_cv_f1", "test_f1", "test_recall", "new_preds", "persisted_bytes"}` (trong đó `persisted_bytes` = `int(buf.getbuffer().nbytes > 0)`, các điểm làm tròn 4 chữ số).""",
+                    "starter_code": """import io
+import joblib
+import numpy as np
+import pandas as pd
+from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import accuracy_score, f1_score
-from sklearn.model_selection import KFold, cross_val_score, train_test_split
-from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import f1_score, recall_score
+from sklearn.model_selection import StratifiedKFold, cross_val_score, train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
-from sklearn.tree import DecisionTreeClassifier
 
-def select_and_evaluate_classifier(X, y, test_size=0.25, n_splits=4, random_state=42) -> dict:
-    # Bước 1: Stratified train_test_split
-    # Bước 2: K-Fold CV (scoring='f1') trên X_train để chọn giữa logistic, knn3, tree3
-    # Bước 3: Refit Pipeline tốt nhất trên X_train và đánh giá 1 lần cuối trên X_test
+def run_customer_churn_pipeline(records: list[dict], new_customers: list[dict], random_state: int = 42) -> dict:
+    # 1. Feature Engineering (total_spend, tickets_per_month)
+    # 2. Stratified train_test_split (test_size=0.25)
+    # 3. 3-Fold StratifiedKFold CV (scoring='f1') giữa logistic_balanced & random_forest_balanced
+    # 4. Refit, lưu/tải mô hình qua joblib.dump/load với io.BytesIO
+    # 5. Đánh giá trên X_test và dự đoán new_customers bằng mô hình đã tải lại
     pass
 """,
-                    "solution_code": """import numpy as np
+                    "solution_code": """import io
+import joblib
+import numpy as np
+import pandas as pd
+from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import accuracy_score, f1_score
-from sklearn.model_selection import KFold, cross_val_score, train_test_split
-from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import f1_score, recall_score
+from sklearn.model_selection import StratifiedKFold, cross_val_score, train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
-from sklearn.tree import DecisionTreeClassifier
 
-def select_and_evaluate_classifier(X, y, test_size=0.25, n_splits=4, random_state=42) -> dict:
-    X_arr = np.asarray(X, dtype=float)
-    y_arr = np.asarray(y, dtype=int)
+def run_customer_churn_pipeline(records: list[dict], new_customers: list[dict], random_state: int = 42) -> dict:
+    def _build_features(items: list[dict]) -> np.ndarray:
+        df_local = pd.DataFrame(items)
+        tenure = df_local["tenure_months"].astype(float).to_numpy()
+        fee = df_local["monthly_fee"].astype(float).to_numpy()
+        tickets = df_local["support_tickets"].astype(float).to_numpy()
+        monthly_c = df_local["is_monthly_contract"].astype(float).to_numpy()
+        total_spend = tenure * fee
+        tickets_per_month = tickets / np.maximum(tenure, 1.0)
+        return np.column_stack([tenure, fee, tickets, monthly_c, total_spend, tickets_per_month])
+
+    X = _build_features(records)
+    y = np.asarray([int(r["churn"]) for r in records], dtype=int)
+    X_new = _build_features(new_customers)
+
     X_train, X_test, y_train, y_test = train_test_split(
-        X_arr,
-        y_arr,
-        test_size=test_size,
-        random_state=random_state,
-        stratify=y_arr,
+        X, y, test_size=0.25, random_state=random_state, stratify=y
     )
+
     candidates = [
         (
-            "logistic",
+            "logistic_balanced",
             Pipeline([
                 ("scaler", StandardScaler()),
-                ("clf", LogisticRegression(max_iter=1000, random_state=random_state)),
+                ("clf", LogisticRegression(class_weight="balanced", max_iter=1000, random_state=random_state)),
             ]),
         ),
         (
-            "knn3",
+            "random_forest_balanced",
             Pipeline([
-                ("scaler", StandardScaler()),
-                ("clf", KNeighborsClassifier(n_neighbors=3)),
-            ]),
-        ),
-        (
-            "tree3",
-            Pipeline([
-                ("clf", DecisionTreeClassifier(max_depth=3, random_state=random_state)),
+                ("clf", RandomForestClassifier(n_estimators=50, max_depth=4, class_weight="balanced", random_state=random_state)),
             ]),
         ),
     ]
-    kf = KFold(n_splits=int(n_splits), shuffle=True, random_state=random_state)
+    skf = StratifiedKFold(n_splits=3, shuffle=True, random_state=random_state)
     best_name = None
     best_pipe = None
-    best_cv = None
+    best_cv_f1 = None
     for name, pipe in candidates:
-        mean_f1 = float(np.mean(cross_val_score(pipe, X_train, y_train, cv=kf, scoring="f1")))
-        if best_cv is None or mean_f1 > best_cv:
-            best_cv = mean_f1
+        cv_f1 = float(np.mean(cross_val_score(pipe, X_train, y_train, cv=skf, scoring="f1")))
+        if best_cv_f1 is None or cv_f1 > best_cv_f1:
+            best_cv_f1 = cv_f1
             best_name = name
             best_pipe = pipe
 
     best_pipe.fit(X_train, y_train)
-    y_pred = best_pipe.predict(X_test)
+    buf = io.BytesIO()
+    joblib.dump(best_pipe, buf)
+    buf.seek(0)
+    loaded_pipe = joblib.load(buf)
+
+    y_pred = loaded_pipe.predict(X_test)
+    new_preds = [int(p) for p in loaded_pipe.predict(X_new)]
     return {
         "best_model": best_name,
-        "best_cv_f1": round(float(best_cv), 4),
-        "test_accuracy": round(float(accuracy_score(y_test, y_pred)), 4),
+        "best_cv_f1": round(float(best_cv_f1), 4),
         "test_f1": round(float(f1_score(y_test, y_pred, zero_division=0)), 4),
+        "test_recall": round(float(recall_score(y_test, y_pred, zero_division=0)), 4),
+        "new_preds": new_preds,
+        "persisted_bytes": int(buf.getbuffer().nbytes > 0),
     }
 """,
                     "difficulty_weight": 3,
-                    "hint_level_1": "Giữ đúng thứ tự ứng viên `logistic`, `knn3`, `tree3` và chỉ cập nhật `best_model` khi `mean_f1 > best_cv` (lớn hơn hẳn).",
-                    "hint_level_2": "Chỉ truyền `(X_train, y_train)` vào `cross_val_score`; sau khi chọn được `best_pipe`, mới gọi `best_pipe.fit(X_train, y_train)` và `best_pipe.predict(X_test)`.",
+                    "hint_level_1": "Viết hàm phụ `_build_features(items)` dùng chung cho cả `records` lẫn `new_customers` để đảm bảo 6 cột đặc trưng khớp thứ tự 100%.",
+                    "hint_level_2": "Sau khi chọn `best_pipe` bằng `StratifiedKFold(n_splits=3, shuffle=True, random_state=random_state)`, gọi `best_pipe.fit(X_train, y_train)`, `joblib.dump(best_pipe, buf)`, `buf.seek(0)` và `loaded_pipe = joblib.load(buf)`.",
                     "primary_error_type": "application",
-                    "time_limit_sec": 10,
+                    "time_limit_sec": 12,
                     "test_cases": [
                         {
-                            "input_data": "X = [[-5,-4],[-4.5,-5],[-4,-3],[-3.5,-4],[-3,-2],[-2.5,-3],[-2,-2],[-1.5,-2.5],[-1,-1.5],[-3.2,-3.1],[-2.8,-1.9],[-4.1,-2.7],[5,4],[4.5,5],[4,3],[3.5,4],[3,2],[2.5,3],[2,2],[1.5,2.5],[1,1.5],[3.2,3.1],[2.8,1.9],[4.1,2.7]]\ny = [0]*12 + [1]*12\nprint(select_and_evaluate_classifier(X, y, 0.25, 4, 42))",
-                            "expected_output": "{'best_model': 'logistic', 'best_cv_f1': 1.0, 'test_accuracy': 1.0, 'test_f1': 1.0}",
+                            "input_data": "recs = [{'tenure_months': 24 + (i % 6), 'monthly_fee': 45 + (i % 5), 'support_tickets': i % 2, 'is_monthly_contract': 0, 'churn': 0} for i in range(24)] + [{'tenure_months': 1 + (i % 3), 'monthly_fee': 90 + (i % 6), 'support_tickets': 5 + (i % 2), 'is_monthly_contract': 1, 'churn': 1} for i in range(8)]\nnew_c = [{'tenure_months': 28, 'monthly_fee': 46, 'support_tickets': 0, 'is_monthly_contract': 0}, {'tenure_months': 2, 'monthly_fee': 96, 'support_tickets': 6, 'is_monthly_contract': 1}]\nprint(run_customer_churn_pipeline(recs, new_c, 42))",
+                            "expected_output": "{'best_model': 'logistic_balanced', 'best_cv_f1': 1.0, 'test_f1': 1.0, 'test_recall': 1.0, 'new_preds': [0, 1], 'persisted_bytes': 1}",
                             "is_hidden": False,
                             "order_index": 1,
-                            "description": "Mẫu 1: dữ liệu tách tuyến tính rõ ràng -> chọn logistic",
+                            "description": "Mẫu 1: dữ liệu Churn mất cân bằng tuyến tính (25% churn) -> logistic_balanced thắng & dự đoán đúng khách hàng mới",
                         },
                         {
-                            "input_data": "X = [[-6],[-5.5],[-5],[-4.5],[-4],[-3.5],[3.5],[4],[4.5],[5],[5.5],[6],[-1.2],[-1.0],[-0.8],[-0.5],[-0.2],[0.0],[0.2],[0.5],[0.8],[1.0],[1.2],[1.4]]\ny = [0]*12 + [1]*12\nprint(select_and_evaluate_classifier(X, y, 0.25, 4, 42))",
-                            "expected_output": "{'best_model': 'knn3', 'best_cv_f1': 1.0, 'test_accuracy': 1.0, 'test_f1': 1.0}",
+                            "input_data": "nl_recs = [{'tenure_months': 12 + (i % 5), 'monthly_fee': 25 + (i % 4), 'support_tickets': 2, 'is_monthly_contract': 1, 'churn': 0} for i in range(12)] + [{'tenure_months': 12 + (i % 5), 'monthly_fee': 115 + (i % 4), 'support_tickets': 2, 'is_monthly_contract': 1, 'churn': 0} for i in range(12)] + [{'tenure_months': 12 + (i % 5), 'monthly_fee': 60 + (i % 4), 'support_tickets': 2, 'is_monthly_contract': 1, 'churn': 1} for i in range(8)]\nnl_new = [{'tenure_months': 14, 'monthly_fee': 26, 'support_tickets': 2, 'is_monthly_contract': 1}, {'tenure_months': 14, 'monthly_fee': 62, 'support_tickets': 2, 'is_monthly_contract': 1}, {'tenure_months': 14, 'monthly_fee': 117, 'support_tickets': 2, 'is_monthly_contract': 1}]\nprint(run_customer_churn_pipeline(nl_recs, nl_new, 42))",
+                            "expected_output": "{'best_model': 'random_forest_balanced', 'best_cv_f1': 1.0, 'test_f1': 1.0, 'test_recall': 1.0, 'new_preds': [0, 1, 0], 'persisted_bytes': 1}",
                             "is_hidden": False,
                             "order_index": 2,
-                            "description": "Mẫu 2: bài toán phi tuyến (lớp 1 ở giữa) -> logistic thua, knn3 thắng",
+                            "description": "Mẫu 2: bài toán Churn phi tuyến (nhóm cước trung bình rời bỏ) -> random_forest_balanced thắng vượt trội",
                         },
                         {
-                            "input_data": "X = [[i, i * 0.3] for i in range(-10, 0)] + [[i, i * 0.3] for i in range(1, 11)]\ny = [0]*10 + [1]*10\nprint(select_and_evaluate_classifier(X, y, 0.3, 4, 7))",
-                            "expected_output": "{'best_model': 'logistic', 'best_cv_f1': 1.0, 'test_accuracy': 1.0, 'test_f1': 1.0}",
+                            "input_data": "recs = [{'tenure_months': 24 + (i % 6), 'monthly_fee': 45 + (i % 5), 'support_tickets': i % 2, 'is_monthly_contract': 0, 'churn': 0} for i in range(24)] + [{'tenure_months': 1 + (i % 3), 'monthly_fee': 90 + (i % 6), 'support_tickets': 5 + (i % 2), 'is_monthly_contract': 1, 'churn': 1} for i in range(8)]\nnew_c = [{'tenure_months': 2, 'monthly_fee': 96, 'support_tickets': 6, 'is_monthly_contract': 1}, {'tenure_months': 28, 'monthly_fee': 46, 'support_tickets': 0, 'is_monthly_contract': 0}]\nprint(run_customer_churn_pipeline(recs, new_c, 7))",
+                            "expected_output": "{'best_model': 'logistic_balanced', 'best_cv_f1': 1.0, 'test_f1': 1.0, 'test_recall': 1.0, 'new_preds': [1, 0], 'persisted_bytes': 1}",
                             "is_hidden": True,
                             "order_index": 3,
-                            "description": "Ẩn 1: test_size=0.3 và random_state=7",
+                            "description": "Ẩn 1: seed=7 và đảo thứ tự khách hàng mới",
                         },
                         {
-                            "input_data": "X = [[-5,-4],[-4.5,-5],[-4,-3],[-3.5,-4],[-3,-2],[-2.5,-3],[-2,-2],[-1.5,-2.5],[-1,-1.5],[-3.2,-3.1],[-2.8,-1.9],[-4.1,-2.7],[5,4],[4.5,5],[4,3],[3.5,4],[3,2],[2.5,3],[2,2],[1.5,2.5],[1,1.5],[3.2,3.1],[2.8,1.9],[4.1,2.7]]\ny = [0]*12 + [1]*12\nprint(select_and_evaluate_classifier(X, y, 0.5, 3, 0))",
-                            "expected_output": "{'best_model': 'logistic', 'best_cv_f1': 1.0, 'test_accuracy': 1.0, 'test_f1': 1.0}",
+                            "input_data": "nl_recs = [{'tenure_months': 12 + (i % 5), 'monthly_fee': 25 + (i % 4), 'support_tickets': 2, 'is_monthly_contract': 1, 'churn': 0} for i in range(12)] + [{'tenure_months': 12 + (i % 5), 'monthly_fee': 115 + (i % 4), 'support_tickets': 2, 'is_monthly_contract': 1, 'churn': 0} for i in range(12)] + [{'tenure_months': 12 + (i % 5), 'monthly_fee': 60 + (i % 4), 'support_tickets': 2, 'is_monthly_contract': 1, 'churn': 1} for i in range(8)]\nnl_new = [{'tenure_months': 14, 'monthly_fee': 62, 'support_tickets': 2, 'is_monthly_contract': 1}, {'tenure_months': 14, 'monthly_fee': 117, 'support_tickets': 2, 'is_monthly_contract': 1}]\nprint(run_customer_churn_pipeline(nl_recs, nl_new, 7))",
+                            "expected_output": "{'best_model': 'random_forest_balanced', 'best_cv_f1': 0.8889, 'test_f1': 1.0, 'test_recall': 1.0, 'new_preds': [1, 0], 'persisted_bytes': 1}",
                             "is_hidden": True,
                             "order_index": 4,
-                            "description": "Ẩn 2: test_size=0.5, 3-Fold CV, random_state=0",
+                            "description": "Ẩn 2: Churn phi tuyến với random_state=7",
                         },
                     ],
                 },

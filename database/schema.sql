@@ -66,6 +66,7 @@ CREATE TABLE IF NOT EXISTS topics (
     title VARCHAR(160) NOT NULL,
     description TEXT,
     order_index INT NOT NULL DEFAULT 0,
+    is_optional BOOLEAN NOT NULL DEFAULT FALSE,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE KEY uq_topics_course_code (course_id, code),
     CONSTRAINT fk_topics_course FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE CASCADE

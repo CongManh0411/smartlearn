@@ -6,9 +6,9 @@ STAGE5_COURSE: dict = {
     "code": "PY-G5",
     "title": "Lớp 5: Python cho Data Science & AI (NumPy, Pandas, EDA)",
     "description": (
-        "Giai đoạn 5 trọng tâm AI Engineer trong lộ trình SmartLearn (Phương án B chuyên sâu): "
+        "Giai đoạn 5 trọng tâm AI Engineer trong lộ trình SmartLearn: "
         "làm chủ NumPy (ndarray, Vectorization, Broadcasting, Axis), Pandas (DataFrame, Data Cleaning, GroupBy, Merge), "
-        "Trực quan hóa dữ liệu với Matplotlib & Seaborn và thực hành hoàn chỉnh quy trình EDA thu nhỏ chuẩn ngành."
+        "Trực quan hóa dữ liệu với Matplotlib & Seaborn và hoàn thành Dự án EDA Phân tích Dữ liệu Bán hàng thực tế từ file CSV."
     ),
     "is_published": True,
     "topics": [
@@ -25,7 +25,7 @@ STAGE5_COURSE: dict = {
                 {
                     "title": "Bài 5.1: NumPy ndarray, Shape/Axis & Sức mạnh Vectorization",
                     "order_index": 1,
-                    "estimated_minutes": 20,
+                    "estimated_minutes": 30,
                     "content_md": """# NumPy `ndarray` và Tư duy Vectorization
 
 ## 1. Giải thích bản chất
@@ -80,7 +80,7 @@ Các điểm >= 8.5: [9.  9.5 8.5]
                 {
                     "title": "Bài 5.2: Quy tắc Broadcasting kèm Bảng Trace Shape & Đại số tuyến tính AI",
                     "order_index": 2,
-                    "estimated_minutes": 18,
+                    "estimated_minutes": 28,
                     "content_md": """# Broadcasting và Phép toán Ma trận trong AI
 
 ## 1. Giải thích bản chất
@@ -614,7 +614,7 @@ def cosine_similarity_matrix(embeddings: list[list[float]]) -> list[list[float]]
                 {
                     "title": "Bài 5.3: Pandas DataFrame, .loc/.iloc & Quy trình Làm sạch Dữ liệu (Cleaning)",
                     "order_index": 1,
-                    "estimated_minutes": 20,
+                    "estimated_minutes": 32,
                     "content_md": """# Pandas `DataFrame` và Làm sạch Dữ liệu (Data Cleaning)
 
 ## 1. Giải thích bản chất
@@ -669,7 +669,7 @@ print(clean_df)
                 {
                     "title": "Bài 5.4: Phân tích Tổng hợp với GroupBy & Ghép bảng Merge (SQL-style)",
                     "order_index": 2,
-                    "estimated_minutes": 18,
+                    "estimated_minutes": 30,
                     "content_md": """# `GroupBy` (Split–Apply–Combine) và `Merge` trong Pandas
 
 ## 1. Giải thích bản chất
@@ -1240,7 +1240,7 @@ def clean_orders_df(rows: list[dict]) -> list[dict]:
                 {
                     "title": "Bài 5.5: Matplotlib (Figure / Axes) & Bản đồ chọn đúng loại Biểu đồ",
                     "order_index": 1,
-                    "estimated_minutes": 18,
+                    "estimated_minutes": 28,
                     "content_md": """# Trực quan hóa Dữ liệu với Matplotlib (Chuẩn Object-Oriented API)
 
 ## 1. Giải thích bản chất
@@ -1290,7 +1290,7 @@ fig.tight_layout()
                 {
                     "title": "Bài 5.6: Seaborn thống kê nâng cao (Histplot, Boxplot, Heatmap tương quan)",
                     "order_index": 2,
-                    "estimated_minutes": 18,
+                    "estimated_minutes": 28,
                     "content_md": """# Seaborn — Trực quan hóa Thống kê cho Data Science & AI
 
 ## 1. Giải thích bản chất
@@ -1805,112 +1805,141 @@ def grouped_bar_series(records: list[dict]) -> dict[str, dict[str, float]]:
         # =====================================================================
         {
             "code": "G5-T4",
-            "title": "Dự án Thực hành: Quy trình EDA Thu nhỏ Chuẩn AI Engineer",
-            "description": "Tạo dữ liệu giả lập thực tế, làm sạch bằng Pandas, phân tích thống kê NumPy/GroupBy, vẽ 3 biểu đồ chiến lược và rút ra Insight ML.",
+            "title": "Dự án Thực tế: Phân tích Dữ liệu Bán hàng (Sales EDA) từ CSV",
+            "description": "Thực hiện trọn vẹn quy trình EDA chuẩn ngành trên dataset đơn hàng bán hàng CSV: đọc CSV, kiểm tra thiếu, khử trùng lặp, chuẩn hóa, phân tích doanh thu & khách hàng, trực quan hóa và viết báo cáo nhận xét.",
             "order_index": 4,
             "prerequisites": ["G5-T3"],
             "lessons": [
                 {
-                    "title": "Bài 5.7: Quy trình EDA 4 bước — Sinh dữ liệu giả lập, Làm sạch & Tính toán KPI",
+                    "title": "Bài 5.7: Dự án Phân tích Dữ liệu Bán hàng (Phần 1) — Đọc CSV, Làm sạch & KPI Doanh thu",
                     "order_index": 1,
-                    "estimated_minutes": 22,
-                    "content_md": """# Dự án EDA Thu nhỏ (Phần 1): Sinh dữ liệu, Làm sạch & Phân tích KPI
+                    "estimated_minutes": 35,
+                    "content_md": """# Dự án Thực tế Lớp 5 (Phần 1): Đọc CSV Bán hàng, Làm sạch Dữ liệu & Phân tích Doanh thu
 
-## 1. Mục tiêu bài toán thực chiến
-Một nền tảng học trực tuyến (như **SmartLearn**) muốn hiểu yếu tố nào giúp học viên đạt điểm kiểm tra cao và hoàn thành khóa học. Trước khi huấn luyện mô hình Machine Learning dự đoán rủi ro bỏ học, AI Engineer **bắt buộc** thực hiện **EDA (Exploratory Data Analysis)**.
+## 1. Bối cảnh & Yêu cầu Dự án
+Thay vì chỉ làm các bài tập kỹ thuật rời rạc, ở chương cuối Lớp 5 bạn sẽ đóng vai **Data Analyst / AI Engineer** xử lý **dataset đơn hàng thực tế của một cửa hàng thương mại điện tử** (`sales_orders.csv`) chứa đầy đủ các lỗi đời thực:
+- Đơn hàng bị ghi trùng `order_id` do lỗi đồng bộ thanh toán.
+- Giá trị thiếu (`NaN`) hoặc nhập âm (`-50`) ở cột số lượng (`quantity`) và đơn giá (`unit_price`).
+- Tên danh mục sản phẩm viết hoa/thường & khoảng trắng lộn xộn (`" electronics "`, `"Electronics"`, `"FASHION"`).
 
-## 2. Code hoàn chỉnh Bước 1 & 2 (Sinh dữ liệu giả lập + Làm sạch Pandas + NumPy/GroupBy)
+## 2. Quy trình 5 bước bằng Pandas & NumPy (Code thực chiến chạy trực tiếp)
 
 ```python
+import io
 import numpy as np
 import pandas as pd
 
-# Bước 1: Tạo dữ liệu giả lập 200 học viên có tính tái lập (seed=42)
-rng = np.random.default_rng(42)
-n = 200
-study_hours = rng.normal(loc=10, scale=3.5, size=n).clip(1, 25)
-quizzes_done = rng.integers(2, 20, size=n)
-track = rng.choice(["Backend", "Data", "AI"], size=n, p=[0.35, 0.35, 0.30])
-# Điểm cuối khóa phụ thuộc mạnh vào giờ học & số quiz + nhiễu ngẫu nhiên
-final_score = (35 + 2.1 * study_hours + 1.2 * quizzes_done + rng.normal(0, 6, size=n)).clip(0, 100)
+# Bước 1: Đọc dữ liệu đơn hàng CSV bằng Pandas
+sales_csv = '''order_id,customer_id,order_date,category,quantity,unit_price
+O101,C01,2026-01-05, electronics ,2,500
+O101,C01,2026-01-05,electronics,2,500
+O202,C02,2026-01-12,Fashion,3,120
+O103,C01,2026-02-02,Electronics,,500
+O104,C03,2026-02-15,fashion,1,-50
+O105,C02,2026-02-20,Home,2,250
+'''
+df = pd.read_csv(io.StringIO(sales_csv))
+print("Số dòng thô ban đầu:", len(df))
 
-df = pd.DataFrame({
-    "student_id": np.arange(1, n + 1),
-    "track": track,
-    "study_hours": np.round(study_hours, 1),
-    "quizzes_done": quizzes_done,
-    "final_score": np.round(final_score, 1),
-})
+# Bước 2: Khử đơn hàng trùng lặp theo order_id
+df["order_id"] = df["order_id"].astype(str).str.strip()
+df = df.drop_duplicates(subset=["order_id"], keep="first").copy()
 
-# Cố tình chèn lỗi thực tế (missing & outlier) để thực hành Cleaning
-df.loc[[5, 18, 44], "study_hours"] = np.nan
-df.loc[10, "final_score"] = 250.0  # Lỗi nhập liệu vượt 100!
+# Bước 3: Chuẩn hóa chuỗi danh mục & tách cột tháng (YYYY-MM)
+df["category"] = df["category"].fillna("Unknown").astype(str).str.strip().str.title()
+df["month"] = df["order_date"].astype(str).str.strip().str.slice(0, 7)
 
-# Bước 2: Làm sạch dữ liệu chuẩn ngành
-df["study_hours"] = df["study_hours"].fillna(df["study_hours"].median())
-df.loc[df["final_score"] > 100, "final_score"] = np.nan
-df["final_score"] = df["final_score"].fillna(df["final_score"].median())
+# Bước 4: Kiểm tra giá trị thiếu / phi lý (<= 0) và điền bằng trung vị (Median Imputation)
+for col in ("quantity", "unit_price"):
+    s = pd.to_numeric(df[col], errors="coerce")
+    s = s.where(s > 0, np.nan)
+    df[col] = s.fillna(s.median())
 
-# Bước 3: Tính toán KPI tổng hợp bằng NumPy + Pandas GroupBy
-summary = df.groupby("track", as_index=False).agg(
-    students=("student_id", "count"),
-    avg_hours=("study_hours", "mean"),
-    avg_score=("final_score", "mean"),
-    pass_rate=("final_score", lambda s: round((s >= 75).mean() * 100, 1)),
-)
-print(summary.round(2))
+# Bước 5: Tạo cột doanh thu & phân tích doanh thu theo Danh mục và Tháng
+df["revenue"] = df["quantity"] * df["unit_price"]
+rev_by_cat = df.groupby("category", as_index=False).agg(
+    orders=("order_id", "count"),
+    total_revenue=("revenue", "sum"),
+    avg_order_value=("revenue", "mean"),
+).sort_values("total_revenue", ascending=False)
+
+print(rev_by_cat.round(2))
 ```
 
-**Output dự kiến (mẫu tổng hợp):**
+**Output dự kiến:**
 ```text
-     track  students  avg_hours  avg_score  pass_rate
-0       AI        61       9.84      68.12       32.8
-1  Backend        72      10.21      69.45       36.1
-2     Data        67       9.73      67.80       31.3
+Số dòng thô ban đầu: 6
+      category  orders  total_revenue  avg_order_value
+0  Electronics       2         2000.0           1000.0
+2         Home       1          500.0            500.0
+1      Fashion       2          610.0            305.0
 ```
+
+## 3. Lỗi thường gặp khi làm EDA trên dữ liệu bán hàng thực tế
+- **Tính doanh thu trước khi khử trùng lặp:** Đơn hàng trùng `O101` sẽ làm phồng doanh thu lên gấp đôi! Luôn `drop_duplicates(subset=["order_id"])` **đầu tiên**.
+- **Quên chuẩn hóa chữ hoa/thường trước khi `groupby`:** `"electronics"` và `"Electronics"` sẽ bị tách thành 2 nhóm riêng nếu không gọi `.str.strip().str.title()`.
+- **Dùng `mean` thay cho `median` khi có outlier:** Một đơn nhập nhầm đơn giá `9999999` sẽ kéo lệch `mean`; luôn kiểm tra ngoại lai và dùng `median` để điền giá trị thiếu.
 """,
                 },
                 {
-                    "title": "Bài 5.8: Trực quan hóa 3 Biểu đồ Chiến lược & Rút ra Insight cho Mô hình AI",
+                    "title": "Bài 5.8: Dự án Phân tích Dữ liệu Bán hàng (Phần 2) — Phân tích Khách hàng, Trực quan hóa & Viết Báo cáo Notebook",
                     "order_index": 2,
-                    "estimated_minutes": 20,
-                    "content_md": """# Dự án EDA Thu nhỏ (Phần 2): 3 Biểu đồ Trực quan hóa & Nhận xét AI Engineer
+                    "estimated_minutes": 35,
+                    "content_md": """# Dự án Thực tế Lớp 5 (Phần 2): Phân tích Khách hàng, Trực quan hóa 3 Biểu đồ & Báo cáo Notebook
 
-## 1. Code vẽ 3 biểu đồ trên cùng 1 Dashboard phân tích
+## 1. Phân tích hành vi Khách hàng & Dashboard 3 Biểu đồ chiến lược
+Sau khi làm sạch dữ liệu ở Phần 1, ta tiếp tục trả lời 3 câu hỏi nghiệp vụ cốt lõi:
+1. **Doanh thu tăng hay giảm theo từng tháng?** (Line / Bar Chart theo `month`)
+2. **Danh mục nào đóng góp tỷ trọng doanh thu lớn nhất?** (Horizontal Bar Chart theo `category`)
+3. **Nhóm khách hàng VIP nào đang chi tiêu nhiều nhất và mua lặp lại?** (`groupby("customer_id")` tính số đơn, tổng chi tiêu và AOV)
 
 ```python
 import matplotlib.pyplot as plt
 import seaborn as sns
 
+# 1. Phân tích khách hàng (Customer Summary)
+customer_summary = (
+    df.groupby("customer_id", as_index=False)
+    .agg(
+        order_count=("order_id", "count"),
+        total_spend=("revenue", "sum"),
+        avg_order_value=("revenue", "mean"),
+    )
+    .sort_values(by=["total_spend", "customer_id"], ascending=[False, True])
+)
+print("Top khách hàng:\n", customer_summary.head(5))
+
+# 2. Dựng 3 biểu đồ chiến lược trên cùng 1 Dashboard
 sns.set_theme(style="whitegrid")
 fig, axes = plt.subplots(1, 3, figsize=(16, 4.8))
 
-# Biểu đồ 1: Histogram + KDE kiểm tra hình dạng phân phối điểm cuối khóa
-sns.histplot(data=df, x="final_score", bins=15, kde=True, color="#2563eb", ax=axes[0])
-axes[0].axvline(75, color="#dc2626", linestyle="--", label="Ngưỡng Đạt (75)")
-axes[0].set_title("1. Phân phối Điểm cuối khóa")
-axes[0].legend()
+# Biểu đồ 1: Xu hướng doanh thu theo tháng
+monthly_rev = df.groupby("month", as_index=False)["revenue"].sum()
+sns.lineplot(data=monthly_rev, x="month", y="revenue", marker="o", color="#2563eb", ax=axes[0])
+axes[0].set_title("1. Xu hướng Doanh thu theo Tháng")
 
-# Biểu đồ 2: Scatter + đường hồi quy tuyến tính kiểm chứng giả thuyết giờ học vs điểm
-sns.regplot(data=df, x="study_hours", y="final_score", scatter_kws={"alpha": 0.6}, ax=axes[1])
-axes[1].set_title("2. Tương quan Giờ học vs Điểm")
+# Biểu đồ 2: Doanh thu theo danh mục (sắp xếp giảm dần)
+cat_rev = df.groupby("category", as_index=False)["revenue"].sum().sort_values("revenue", ascending=False)
+sns.barplot(data=cat_rev, y="category", x="revenue", color="#0ea5e9", ax=axes[1])
+axes[1].set_title("2. Doanh thu theo Danh mục")
 
-# Biểu đồ 3: Heatmap tương quan giữa các biến số để chọn Feature
-corr = df[["study_hours", "quizzes_done", "final_score"]].corr()
-sns.heatmap(corr, annot=True, fmt=".2f", cmap="coolwarm", vmin=-1, vmax=1, ax=axes[2])
-axes[2].set_title("3. Ma trận Tương quan Đặc trưng")
+# Biểu đồ 3: Phân phối giá trị đơn hàng (AOV Distribution)
+sns.histplot(data=df, x="revenue", bins=10, kde=True, color="#10b981", ax=axes[2])
+axes[2].axvline(df["revenue"].mean(), color="#dc2626", linestyle="--", label="AOV trung bình")
+axes[2].set_title("3. Phân phối Giá trị Đơn hàng")
+axes[2].legend()
 
 fig.tight_layout()
-# fig.savefig("smartlearn_eda_dashboard.png", dpi=150)
+# fig.savefig("sales_eda_dashboard.png", dpi=150)
 ```
 
-## 2. Cách viết Nhận xét (Insight) chuẩn Senior AI Engineer
-Một buổi EDA **chỉ thực sự có giá trị** khi kết thúc bằng 3 nhận xét hành động được:
-1. **Chất lượng dữ liệu:** Đã phát hiện và xử lý `1.5%` giá trị thiếu ở `study_hours` bằng trung vị, đồng thời chặn outlier phi lý `final_score = 250.0` trước khi đưa vào mô hình (tránh sai lệch trọng số hồi quy).
-2. **Tín hiệu đặc trưng (Feature Signal):** Biểu đồ Scatter và Heatmap cho thấy cả `study_hours` (`r ≈ 0.65+`) và `quizzes_done` (`r ≈ 0.50+`) đều có tương quan dương rõ rệt với `final_score` → hai đặc trưng cực mạnh cho mô hình dự báo điểm.
-3. **Đề xuất sản phẩm & ML tiếp theo:** Có thể huấn luyện mô hình dự báo rủi ro sớm (Logistic Regression / LightGBM) ở tuần thứ 2 dựa trên tốc độ học và số quiz hoàn thành để SmartLearn tự động nhắc học viên kịp thời!
-
-> **Chúc mừng bạn đã hoàn thành trọn vẹn Lộ trình 5 Giai đoạn Python → Data Science / AI trên SmartLearn!** Hãy hoàn tất bài trắc nghiệm và 4 bài tập lập trình thực chiến bằng NumPy/Pandas để mở khóa trạng thái **Thành thạo (Mastered)** toàn lộ trình!
+## 2. Cấu trúc một Notebook Báo cáo Phân tích Dữ liệu (Data Analysis Report) hoàn chỉnh
+Khi nộp dự án EDA ngoài thực tế (GitHub / phỏng vấn Data Analyst / AI Engineer), Notebook của bạn nên có đủ 5 mục chuẩn mực:
+1. **Mục tiêu & Câu hỏi kinh doanh:** Cần ra quyết định gì từ bộ dữ liệu bán hàng này?
+2. **Kiểm toán chất lượng dữ liệu (Data Audit):** Báo cáo rõ bao nhiêu dòng trùng đã loại, bao nhiêu giá trị thiếu/ngoại lai đã xử lý và lý do chọn `median`.
+3. **Phân tích Doanh thu & Thời gian:** Chỉ rõ danh mục chủ lực (tỷ trọng `%` doanh thu) và xu hướng tăng/giảm theo tháng.
+4. **Phân tích Khách hàng (Customer Insights):** Xác định Top khách hàng VIP, tần suất mua lặp lại và giá trị trung bình mỗi đơn (AOV).
+5. **Khuyến nghị hành động & Bước tiếp theo cho Machine Learning:** Ví dụ tập trung ngân sách quảng cáo vào danh mục sinh lời cao nhất, thiết kế ưu đãi giữ chân nhóm khách hàng có rủi ro rời bỏ — đây chính là cầu nối trực tiếp sang **Lớp 6: Machine Learning & Dự án Customer Churn Prediction**!
 """,
                 },
             ],
@@ -2331,104 +2360,153 @@ def engineer_student_features(records: list[dict]) -> dict:
                     ],
                 },
                 {
-                    "title": "Bài tập 5.16 (Capstone Giai đoạn 5): Quy trình EDA Thu nhỏ Hoàn chỉnh (Pandas + NumPy)",
-                    "problem_md": """### Đề bài chi tiết (Capstone Giai đoạn 5 — *Thực thi trực tiếp trên Pandas + NumPy thật*)
-Xây dựng hàm `run_mini_eda(records: list[dict]) -> dict` dùng **Pandas & NumPy** (`import numpy as np`, `import pandas as pd`) thực hiện trọn vẹn 3 bước của quy trình **EDA thu nhỏ** trên dữ liệu học viên dạng `{"track": str, "hours": float | None, "score": float | None}`:
-1. **Làm sạch dữ liệu bằng Pandas:**
-   - Chuẩn hóa `track` bằng `.str.strip()`.
-   - `hours` hợp lệ phải `> 0`; mọi giá trị thiếu hoặc `<= 0` chuyển thành `np.nan` rồi điền bằng **trung vị (`median`)** của các giá trị hợp lệ (hoặc `0.0` nếu toàn bộ không hợp lệ).
-   - `score` hợp lệ phải nằm trong `[0, 100]`; mọi giá trị thiếu hoặc ngoài `[0, 100]` chuyển thành `np.nan` rồi điền bằng **trung vị (`median`)** (hoặc `0.0` nếu toàn bộ không hợp lệ).
-2. **Thống kê KPI theo nhóm `track` (sắp xếp A → Z):**
-   - Với mỗi `track`, tính `{"count": int, "avg_score": float, "pass_rate": float}` với `pass_rate` là tỷ lệ `%` học viên có `score >= 75.0` (làm tròn 2 chữ số).
-3. **Tính hệ số tương quan Pearson** giữa `hours` và `score` sau làm sạch bằng `df["hours"].corr(df["score"])` (nếu `< 2` dòng hoặc `NaN` → `0.0`; làm tròn **4 chữ số thập phân**).
+                    "title": "Bài tập 5.16 (Capstone Lớp 5): Dự án Phân tích Dữ liệu Bán hàng từ CSV (Sales EDA)",
+                    "problem_md": """### Đề bài Dự án cuối Lớp 5 *(Thực thi trực tiếp trên Pandas + NumPy thật qua Pyodide / Python Server)*
+Bạn nhận được dữ liệu thô dạng chuỗi **CSV đơn hàng bán hàng của một cửa hàng** (`csv_text`) với 6 cột:
+`order_id,customer_id,order_date,category,quantity,unit_price`.
 
-**Output:** Dictionary chuẩn Python gồm đúng 2 khóa: `{"by_track": {...}, "hours_score_corr": float}`.""",
-                    "starter_code": """import numpy as np
+Hãy viết hàm `analyze_sales_csv(csv_text: str) -> dict` dùng **`io.StringIO`**, **Pandas** và **NumPy** thực hiện trọn vẹn **quy trình EDA bán hàng 6 bước**:
+1. **Đọc CSV:** Nếu `csv_text` rỗng hoặc bảng không có dòng dữ liệu nào → trả về:
+   `{"clean_orders": 0, "duplicates_removed": 0, "missing_fixed": 0, "total_revenue": 0.0, "avg_order_value": 0.0, "revenue_by_category": {}, "revenue_by_month": {}, "top_customer": None, "insight": "Không có dữ liệu đơn hàng."}`.
+2. **Khử trùng lặp:** Chuẩn hóa `order_id` bằng `.str.strip()`, xóa các đơn hàng trùng `order_id` giữ bản ghi đầu (`keep="first"`), ghi nhận `duplicates_removed`.
+3. **Chuẩn hóa văn bản & thời gian:**
+   - `customer_id`: `.str.strip()`.
+   - `category`: điền `"Unknown"` nếu thiếu, chuẩn hóa `.str.strip().str.title()`.
+   - `month`: trích 7 ký tự đầu `YYYY-MM` từ `order_date`.
+4. **Xử lý dữ liệu thiếu & bất hợp lệ:** Với mỗi cột trong `("quantity", "unit_price")`, chuyển về số bằng `pd.to_numeric(..., errors="coerce")`. Mọi ô `NaN` hoặc `<= 0` đều được tính vào `missing_fixed`, đặt về `np.nan` rồi điền bằng **trung vị (`median`)** của các giá trị hợp lệ (`0.0` nếu toàn bộ không hợp lệ).
+5. **Phân tích Doanh thu & Khách hàng:**
+   - Tính `revenue = quantity * unit_price`, tổng doanh thu `total_revenue` và giá trị đơn trung bình `avg_order_value` (làm tròn 2 chữ số).
+   - `revenue_by_category`: dict `{category: revenue}` sắp xếp tên danh mục A → Z.
+   - `revenue_by_month`: dict `{YYYY-MM: revenue}` sắp xếp tháng tăng dần.
+   - `top_customer`: khách hàng có tổng chi tiêu cao nhất (nếu hòa chọn `customer_id` nhỏ hơn theo A → Z) dạng `{"customer_id": str, "orders": int, "revenue": float}`.
+6. **Rút ra nhận xét tự động (`insight`):** Xác định danh mục dẫn đầu doanh thu `top_cat` (hòa chọn tên A → Z), tỷ trọng `top_share = round(rev / total_revenue * 100, 1)` và trả chuỗi:
+   `f"Danh mục dẫn đầu: {top_cat} ({top_share}% doanh thu)"`.""",
+                    "starter_code": """import io
+import numpy as np
 import pandas as pd
 
 
-def run_mini_eda(records: list[dict]) -> dict:
-    # 1. Làm sạch hours (>0) và score (0..100) bằng Pandas + np.nan + fillna(median)
-    # 2. GroupBy theo track tính count, avg_score, pass_rate (>= 75)
-    # 3. Tính tương quan Pearson giữa hours và score bằng df['hours'].corr(df['score'])
+def analyze_sales_csv(csv_text: str) -> dict:
+    # 1. Đọc CSV bằng pd.read_csv(io.StringIO(csv_text.strip()))
+    # 2. Khử trùng lặp theo order_id & chuẩn hóa category / month
+    # 3. Điền các ô thiếu hoặc <= 0 của quantity, unit_price bằng median
+    # 4. Tính revenue, revenue_by_category, revenue_by_month, top_customer & insight
     pass
 """,
-                    "solution_code": """import numpy as np
+                    "solution_code": """import io
+import numpy as np
 import pandas as pd
 
 
-def run_mini_eda(records: list[dict]) -> dict:
-    if not records:
-        return {"by_track": {}, "hours_score_corr": 0.0}
+def analyze_sales_csv(csv_text: str) -> dict:
+    empty_res = {
+        "clean_orders": 0,
+        "duplicates_removed": 0,
+        "missing_fixed": 0,
+        "total_revenue": 0.0,
+        "avg_order_value": 0.0,
+        "revenue_by_category": {},
+        "revenue_by_month": {},
+        "top_customer": None,
+        "insight": "Không có dữ liệu đơn hàng.",
+    }
+    if not csv_text or not csv_text.strip():
+        return empty_res
 
-    df = pd.DataFrame(records)
-    df["track"] = df["track"].astype(str).str.strip()
+    df = pd.read_csv(io.StringIO(csv_text.strip()))
+    if df.empty:
+        return empty_res
 
-    df["hours"] = pd.to_numeric(df["hours"], errors="coerce")
-    df["hours"] = df["hours"].where(df["hours"] > 0, np.nan)
-    med_h = df["hours"].median()
-    df["hours"] = df["hours"].fillna(0.0 if pd.isna(med_h) else float(med_h))
+    raw_len = len(df)
+    df["order_id"] = df["order_id"].astype(str).str.strip()
+    df = df.drop_duplicates(subset=["order_id"], keep="first").copy()
+    duplicates_removed = int(raw_len - len(df))
 
-    df["score"] = pd.to_numeric(df["score"], errors="coerce")
-    df["score"] = df["score"].where((df["score"] >= 0) & (df["score"] <= 100), np.nan)
-    med_s = df["score"].median()
-    df["score"] = df["score"].fillna(0.0 if pd.isna(med_s) else float(med_s))
+    df["customer_id"] = df["customer_id"].astype(str).str.strip()
+    df["category"] = df["category"].fillna("Unknown").astype(str).str.strip().str.title()
+    df["month"] = df["order_date"].astype(str).str.strip().str.slice(0, 7)
 
-    by_track: dict[str, dict] = {}
-    for tr in sorted(df["track"].unique().tolist()):
-        grp = df.loc[df["track"] == tr, "score"]
-        by_track[str(tr)] = {
-            "count": int(len(grp)),
-            "avg_score": round(float(grp.mean()), 2),
-            "pass_rate": round(float((grp >= 75.0).mean() * 100.0), 2),
-        }
+    missing_fixed = 0
+    for col in ("quantity", "unit_price"):
+        s = pd.to_numeric(df[col], errors="coerce")
+        invalid_mask = s.isna() | (s <= 0)
+        missing_fixed += int(invalid_mask.sum())
+        s = s.where(~invalid_mask, np.nan)
+        med = s.median()
+        fill_val = 0.0 if pd.isna(med) else float(med)
+        df[col] = s.fillna(fill_val)
 
-    if len(df) < 2:
-        corr = 0.0
-    else:
-        raw_corr = df["hours"].corr(df["score"])
-        if pd.isna(raw_corr):
-            corr = 0.0
-        else:
-            corr = round(float(raw_corr), 4)
-            if corr == 0.0:
-                corr = 0.0
+    df["revenue"] = df["quantity"] * df["unit_price"]
+    total_rev = float(df["revenue"].sum())
+    aov = float(df["revenue"].mean()) if len(df) > 0 else 0.0
 
-    return {"by_track": by_track, "hours_score_corr": corr}
+    cat_grp = df.groupby("category")["revenue"].sum()
+    rev_by_cat = {str(k): round(float(cat_grp.loc[k]), 2) for k in sorted(cat_grp.index)}
+
+    month_grp = df.groupby("month")["revenue"].sum()
+    rev_by_month = {str(k): round(float(month_grp.loc[k]), 2) for k in sorted(month_grp.index)}
+
+    cust_grp = df.groupby("customer_id", as_index=False).agg(
+        orders=("order_id", "count"),
+        revenue=("revenue", "sum"),
+    )
+    cust_grp = cust_grp.sort_values(by=["revenue", "customer_id"], ascending=[False, True])
+    top_row = cust_grp.iloc[0]
+    top_customer = {
+        "customer_id": str(top_row["customer_id"]),
+        "orders": int(top_row["orders"]),
+        "revenue": round(float(top_row["revenue"]), 2),
+    }
+
+    top_cat = max(sorted(rev_by_cat.keys()), key=lambda k: rev_by_cat[k])
+    top_share = round((rev_by_cat[top_cat] / total_rev) * 100.0, 1) if total_rev > 0 else 0.0
+    insight = f"Danh mục dẫn đầu: {top_cat} ({top_share}% doanh thu)"
+
+    return {
+        "clean_orders": int(len(df)),
+        "duplicates_removed": duplicates_removed,
+        "missing_fixed": missing_fixed,
+        "total_revenue": round(total_rev, 2),
+        "avg_order_value": round(aov, 2),
+        "revenue_by_category": rev_by_cat,
+        "revenue_by_month": rev_by_month,
+        "top_customer": top_customer,
+        "insight": insight,
+    }
 """,
                     "difficulty_weight": 3,
-                    "hint_level_1": "Đặt các giá trị `hours <= 0` và `score` ngoài `[0, 100]` về `np.nan` bằng `.where(...)` trước khi tính `.median()` và `.fillna()`.",
-                    "hint_level_2": "Sau khi làm sạch, tính `pass_rate` bằng `(grp >= 75.0).mean() * 100.0` và tương quan bằng `df['hours'].corr(df['score'])` (xử lý `pd.isna`).",
+                    "hint_level_1": "Khử trùng lặp theo `order_id` trước (`drop_duplicates(subset=['order_id'], keep='first')`), sau đó chuẩn hóa `category` với `.str.strip().str.title()` và tách `month` bằng `.str.slice(0, 7)`.",
+                    "hint_level_2": "Với `quantity` và `unit_price`, đánh dấu lỗi bằng `s.isna() | (s <= 0)`, điền bằng `s.where(~invalid_mask, np.nan).median()`, rồi dùng `groupby` cho danh mục, tháng và khách hàng.",
                     "primary_error_type": "application",
                     "time_limit_sec": 10,
                     "test_cases": [
                         {
-                            "input_data": "recs=[{'track':'AI','hours':5,'score':60},{'track':'AI','hours':10,'score':80},{'track':'Data','hours':None,'score':90},{'track':'Data','hours':15,'score':250}]\nprint(run_mini_eda(recs))",
-                            "expected_output": "{'by_track': {'AI': {'count': 2, 'avg_score': 70.0, 'pass_rate': 50.0}, 'Data': {'count': 2, 'avg_score': 85.0, 'pass_rate': 100.0}}, 'hours_score_corr': 0.6489}",
+                            "input_data": "csv1 = 'order_id,customer_id,order_date,category,quantity,unit_price\\nO1,C01,2026-01-05, electronics ,2,500\\nO1,C01,2026-01-05,electronics,2,500\\nO2,C02,2026-01-12,Fashion,3,100\\nO3,C01,2026-02-02,Electronics,,500\\nO4,C03,2026-02-15,fashion,1,-50'\nprint(analyze_sales_csv(csv1))",
+                            "expected_output": "{'clean_orders': 4, 'duplicates_removed': 1, 'missing_fixed': 2, 'total_revenue': 2800.0, 'avg_order_value': 700.0, 'revenue_by_category': {'Electronics': 2000.0, 'Fashion': 800.0}, 'revenue_by_month': {'2026-01': 1300.0, '2026-02': 1500.0}, 'top_customer': {'customer_id': 'C01', 'orders': 2, 'revenue': 2000.0}, 'insight': 'Danh mục dẫn đầu: Electronics (71.4% doanh thu)'}",
                             "is_hidden": False,
                             "order_index": 1,
-                            "description": "Mẫu 1: đủ bước cleaning (None + outlier 250), groupby và Pearson",
+                            "description": "Mẫu 1: đầy đủ lỗi trùng đơn, thiếu quantity, giá âm và viết hoa/thường lẫn lộn",
                         },
                         {
-                            "input_data": "print(run_mini_eda([]))",
-                            "expected_output": "{'by_track': {}, 'hours_score_corr': 0.0}",
+                            "input_data": "csv2 = 'order_id,customer_id,order_date,category,quantity,unit_price\\nA1,U1,2026-03-01,books,4,50\\nA2,U2,2026-03-10,Books,2,100'\nprint(analyze_sales_csv(csv2))",
+                            "expected_output": "{'clean_orders': 2, 'duplicates_removed': 0, 'missing_fixed': 0, 'total_revenue': 400.0, 'avg_order_value': 200.0, 'revenue_by_category': {'Books': 400.0}, 'revenue_by_month': {'2026-03': 400.0}, 'top_customer': {'customer_id': 'U1', 'orders': 1, 'revenue': 200.0}, 'insight': 'Danh mục dẫn đầu: Books (100.0% doanh thu)'}",
                             "is_hidden": False,
                             "order_index": 2,
-                            "description": "Mẫu 2: danh sách rỗng",
+                            "description": "Mẫu 2: dữ liệu sạch, 2 khách hòa doanh thu chọn customer_id A -> Z",
                         },
                         {
-                            "input_data": "recs=[{'track':'AI','hours':2,'score':50},{'track':'AI','hours':4,'score':75},{'track':'AI','hours':6,'score':100}]\nprint(run_mini_eda(recs))",
-                            "expected_output": "{'by_track': {'AI': {'count': 3, 'avg_score': 75.0, 'pass_rate': 66.67}}, 'hours_score_corr': 1.0}",
+                            "input_data": "print(analyze_sales_csv(''))",
+                            "expected_output": "{'clean_orders': 0, 'duplicates_removed': 0, 'missing_fixed': 0, 'total_revenue': 0.0, 'avg_order_value': 0.0, 'revenue_by_category': {}, 'revenue_by_month': {}, 'top_customer': None, 'insight': 'Không có dữ liệu đơn hàng.'}",
                             "is_hidden": True,
                             "order_index": 3,
-                            "description": "Ẩn 1: tương quan hoàn hảo 1.0 và biên pass 75.0",
+                            "description": "Ẩn 1: chuỗi CSV rỗng",
                         },
                         {
-                            "input_data": "recs=[{'track':' Backend ','hours':-3,'score':85}]\nprint(run_mini_eda(recs))",
-                            "expected_output": "{'by_track': {'Backend': {'count': 1, 'avg_score': 85.0, 'pass_rate': 100.0}}, 'hours_score_corr': 0.0}",
+                            "input_data": "csv4 = 'order_id,customer_id,order_date,category,quantity,unit_price\\nS1,K9,2026-04-01, home ,1,200\\nS2,K2,2026-04-15,HOME,2,150\\nS2,K2,2026-04-15,HOME,2,150\\nS3,K2,2026-05-03,tech,1,400'\nprint(analyze_sales_csv(csv4))",
+                            "expected_output": "{'clean_orders': 3, 'duplicates_removed': 1, 'missing_fixed': 0, 'total_revenue': 900.0, 'avg_order_value': 300.0, 'revenue_by_category': {'Home': 500.0, 'Tech': 400.0}, 'revenue_by_month': {'2026-04': 500.0, '2026-05': 400.0}, 'top_customer': {'customer_id': 'K2', 'orders': 2, 'revenue': 700.0}, 'insight': 'Danh mục dẫn đầu: Home (55.6% doanh thu)'}",
                             "is_hidden": True,
                             "order_index": 4,
-                            "description": "Ẩn 2: 1 bản ghi duy nhất có hours âm và khoảng trắng quanh track",
+                            "description": "Ẩn 2: 2 tháng, 2 danh mục, khách hàng K2 mua lặp lại 2 đơn",
                         },
                     ],
                 },

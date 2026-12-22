@@ -66,6 +66,7 @@ def import_curriculum_json(
     raw_input: Union[str, bytes, dict[str, Any], list[Any]],
     instructor_id: int,
     allow_overwrite_others: bool = False,
+    sync_prerequisites: bool = False,
 ) -> dict[str, int]:
     """
     Nhập học liệu từ JSON vào CSDL trong một giao dịch nguyên tử (atomic transaction).
@@ -90,6 +91,8 @@ def import_curriculum_json(
 
     # pending_edges lưu (target_course_code, target_topic_code, prereq_ref_str)
     pending_edges: list[tuple[str, str, str]] = []
+    # synced_topic_keys lưu các chủ đề khai báo rõ trường 'prerequisites' khi bật sync_prerequisites
+    synced_topic_keys: set[tuple[str, str]] = set()
 
     try:
         for c_idx, c_item in enumerate(courses_data, start=1):
@@ -144,6 +147,7 @@ def import_curriculum_json(
 
                 t_desc = t_item.get("description")
                 t_order = int(t_item.get("order_index", t_idx))
+                t_optional = bool(t_item.get("is_optional", False))
 
                 topic = (
                     db.query(Topic)
@@ -157,6 +161,7 @@ def import_curriculum_json(
                         title=t_title,
                         description=str(t_desc).strip() if t_desc is not None else None,
                         order_index=t_order,
+                        is_optional=t_optional,
                     )
                     db.add(topic)
                     db.flush()
@@ -166,10 +171,14 @@ def import_curriculum_json(
                     if t_desc is not None:
                         topic.description = str(t_desc).strip()
                     topic.order_index = t_order
+                    if "is_optional" in t_item:
+                        topic.is_optional = t_optional
                     db.flush()
                     stats["topics_updated"] += 1
 
                 # Thu thập danh sách tiên quyết của chủ đề này để giải quyết sau khi đã tạo toàn bộ đỉnh
+                if sync_prerequisites and "prerequisites" in t_item:
+                    synced_topic_keys.add((c_code, t_code))
                 prereq_refs = t_item.get("prerequisites", []) or []
                 if not isinstance(prereq_refs, list):
                     raise CurriculumImportError(
@@ -359,6 +368,7 @@ def import_curriculum_json(
             (row.prerequisite_topic_id, row.topic_id)
             for row in db.query(TopicPrerequisite).all()
         }
+        desired_edges_by_target: dict[int, set[int]] = {}
         new_edge_pairs: list[tuple[int, int]] = []
 
         for target_c_code, target_t_code, prereq_ref in pending_edges:
@@ -378,14 +388,25 @@ def import_curriculum_json(
                     f"(được khai báo tại '{target_c_code}:{target_t_code}')."
                 )
 
+            desired_edges_by_target.setdefault(target_topic.id, set()).add(prereq_topic.id)
             pair = (prereq_topic.id, target_topic.id)
             if pair not in existing_edge_pairs and pair not in new_edge_pairs:
                 new_edge_pairs.append(pair)
             elif prereq_topic.id == target_topic.id:
                 new_edge_pairs.append(pair)
 
+        # Nếu bật sync_prerequisites, lọc bỏ các cạnh tiên quyết cũ không còn nằm trong payload mới
+        removed_edge_pairs: set[tuple[int, int]] = set()
+        if sync_prerequisites and synced_topic_keys:
+            synced_topic_ids = {
+                topic_by_key[k].id for k in synced_topic_keys if k in topic_by_key
+            }
+            for prereq_id, target_id in existing_edge_pairs:
+                if target_id in synced_topic_ids and prereq_id not in desired_edges_by_target.get(target_id, set()):
+                    removed_edge_pairs.add((prereq_id, target_id))
+
         # Kiểm tra tính không chu trình (DAG) trên toàn bộ đồ thị hợp nhất trước khi lưu cạnh
-        combined_edges = list(existing_edge_pairs) + new_edge_pairs
+        combined_edges = [e for e in existing_edge_pairs if e not in removed_edge_pairs] + new_edge_pairs
         is_valid, _, err_msg = validate_dag(
             nodes=[t.id for t in all_topics],
             edges=combined_edges,
@@ -393,6 +414,17 @@ def import_curriculum_json(
         )
         if not is_valid:
             raise CurriculumImportError(err_msg or "Đồ thị chủ đề tiên quyết chứa chu trình không hợp lệ.")
+
+        if removed_edge_pairs:
+            for prereq_id, target_id in removed_edge_pairs:
+                (
+                    db.query(TopicPrerequisite)
+                    .filter(
+                        TopicPrerequisite.prerequisite_topic_id == prereq_id,
+                        TopicPrerequisite.topic_id == target_id,
+                    )
+                    .delete()
+                )
 
         for prereq_id, target_id in new_edge_pairs:
             db.add(
@@ -416,6 +448,7 @@ def load_curriculum_file(
     json_path: Union[str, Path],
     instructor_id: int,
     allow_overwrite_others: bool = False,
+    sync_prerequisites: bool = False,
 ) -> dict[str, int]:
     """Đọc file JSON trên đĩa (UTF-8) và import vào CSDL."""
     path = Path(json_path)
@@ -425,6 +458,7 @@ def load_curriculum_file(
         content,
         instructor_id=instructor_id,
         allow_overwrite_others=allow_overwrite_others,
+        sync_prerequisites=sync_prerequisites,
     )
 
 
@@ -488,6 +522,7 @@ def export_course_to_dict(db: Session, course_id: int) -> dict[str, Any]:
                 "title": t.title,
                 "description": t.description or "",
                 "order_index": t.order_index,
+                "is_optional": bool(t.is_optional),
                 "prerequisites": sorted(prereqs_by_topic.get(t.id, [])),
                 "lessons": [
                     {

@@ -80,6 +80,8 @@ function CourseCard({
   isEnrolling: boolean
 }) {
   const exCount = course.exercise_count ?? 0
+  const totalHours = course.study_time?.total_hours ?? 0
+  const optionalCount = course.optional_topic_count ?? 0
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-2xs transition-shadow hover:shadow-md">
@@ -101,8 +103,10 @@ function CourseCard({
           </Link>
 
           <p className="text-sm text-muted">
-            {course.topic_count} chương • {course.total_lessons} bài đọc
+            {course.topic_count} chương
+            {optionalCount > 0 ? ` (${optionalCount} mở rộng)` : ''} • {course.total_lessons} bài đọc
             {exCount > 0 ? ` • ${exCount} bài code` : ''}
+            {totalHours > 0 ? ` • ~${totalHours} giờ thực học` : ''}
           </p>
 
           {!course.is_enrolled && course.description ? (

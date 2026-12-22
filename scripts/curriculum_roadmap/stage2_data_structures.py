@@ -6,10 +6,10 @@ STAGE2_COURSE: dict = {
     "code": "PY-G2",
     "title": "Lớp 2: Cấu trúc Dữ liệu, Hàm & Thuật toán (Big-O, Tìm kiếm & Sắp xếp)",
     "description": (
-        "Giai đoạn 2 trong lộ trình Python đến Data Science/AI (Phương án B chuyên sâu): "
+        "Giai đoạn 2 trong lộ trình Python đến Data Science/AI: tiếp nối khung tư duy giải bài toán 7 bước để "
         "làm chủ List, Tuple, Set, Dictionary, Indexing/Slicing, Comprehension, Hàm (def, return, *args, **kwargs), "
-        "Lambda/Map/Filter/Zip, Đệ quy (Recursion), Scope (Local/Global) và Độ phức tạp Thuật toán "
-        "(Big-O, Tìm kiếm Linear/Binary Search, Sắp xếp Merge/Quick/Timsort) kèm 20 bài tập thực hành code."
+        "Lambda/Map/Filter/Zip, Đệ quy (Recursion), Scope (LEGB) và Độ phức tạp Thuật toán "
+        "(Big-O, Tìm kiếm Linear/Binary Search, Sắp xếp Merge/Quick/Timsort) kèm 60 câu hỏi và 20 bài thực hành code."
     ),
     "is_published": True,
     "topics": [
@@ -26,7 +26,7 @@ STAGE2_COURSE: dict = {
                 {
                     "title": "Bài 2.1: List và Tuple — Lưu trữ có thứ tự, Mutable vs Immutable",
                     "order_index": 1,
-                    "estimated_minutes": 18,
+                    "estimated_minutes": 28,
                     "content_md": """# List và Tuple trong Python 3.10+
 
 ## 1. Giải thích bản chất
@@ -70,12 +70,17 @@ Gốc: [6.5, 7.5, 8.0, 9.2] | Giảm dần: [9.2, 8.0, 7.5, 6.5]
 ## 4. Ứng dụng thực tế (Backend / Data / AI)
 - **Backend:** Danh sách bản ghi trả về từ SQL/JSON API (`list`), bộ cấu hình bất biến (`tuple`).
 - **Data / AI:** Shape của Tensor/Ảnh luôn là `tuple` `(batch, height, width, channels)`; danh sách lịch sử loss qua các epoch là `list`.
-""",
+
+## 5. Tư duy chọn Cấu trúc Dữ liệu trong 7 bước giải bài toán
+Khi phân tích Input/Output ở Bước 2–4, hãy tự hỏi 3 câu trước khi code:
+1. **Dữ liệu có cần giữ thứ tự và thêm/xóa linh hoạt không?** → Chọn `list`.
+2. **Dữ liệu có cố định (tọa độ, cấu hình, cặp trả về từ hàm) không?** → Chọn `tuple` để chống sửa nhầm.
+3. **Có cần tra cứu nhanh theo khóa hoặc khử trùng lặp không?** → Dùng `dict` / `set` ($O(1)$) ở chương kế tiếp thay vì duyệt `list` ($O(n)$).""",
                 },
                 {
                     "title": "Bài 2.2: Indexing & Slicing chuyên sâu kèm Bảng Trace chỉ số âm",
                     "order_index": 2,
-                    "estimated_minutes": 18,
+                    "estimated_minutes": 28,
                     "content_md": """# Indexing và Slicing `[start:stop:step]`
 
 ## 1. Giải thích bản chất
@@ -457,7 +462,7 @@ Viết hàm `transpose_matrix(matrix: list[list[int]]) -> list[list[int]]` trả
                 {
                     "title": "Bài 2.3: Set và Dictionary — Sức mạnh tra cứu O(1) của Bảng băm",
                     "order_index": 1,
-                    "estimated_minutes": 18,
+                    "estimated_minutes": 28,
                     "content_md": """# Set và Dictionary trong Python 3.10+
 
 ## 1. Giải thích bản chất
@@ -515,7 +520,7 @@ Cấu hình cuối: {'lr': 0.01, 'epochs': 50, 'batch_size': 32}
                 {
                     "title": "Bài 2.4: List Comprehension & Dictionary Comprehension chuẩn Pythonic",
                     "order_index": 2,
-                    "estimated_minutes": 18,
+                    "estimated_minutes": 28,
                     "content_md": """# List Comprehension và Dictionary Comprehension
 
 ## 1. Giải thích bản chất
@@ -909,7 +914,7 @@ Viết hàm `group_by_class(records: list[tuple[str, str]]) -> dict[str, list[st
                 {
                     "title": "Bài 2.5: Hàm def, return, Tham số mặc định, *args và **kwargs",
                     "order_index": 1,
-                    "estimated_minutes": 20,
+                    "estimated_minutes": 30,
                     "content_md": """# Thiết kế Hàm sạch với `def`, `return`, `*args` và `**kwargs`
 
 ## 1. Giải thích bản chất
@@ -973,7 +978,7 @@ Hyperparams (**kwargs -> dict): {'lr': 0.001, 'epochs': 30}
                 {
                     "title": "Bài 2.6: Phạm vi biến (Scope LEGB: Local, Enclosing, Global, Built-in)",
                     "order_index": 2,
-                    "estimated_minutes": 16,
+                    "estimated_minutes": 25,
                     "content_md": """# Phạm vi biến (Scope) & Quy tắc LEGB
 
 ## 1. Giải thích bản chất
@@ -1376,7 +1381,7 @@ c()             # -> 5
                 {
                     "title": "Bài 2.7: Lambda, Map, Filter, Zip và Sắp xếp nâng cao với key=",
                     "order_index": 1,
-                    "estimated_minutes": 18,
+                    "estimated_minutes": 28,
                     "content_md": """# Lập trình Hàm thực chiến: `lambda`, `map`, `filter`, `zip`
 
 ## 1. Giải thích bản chất
@@ -1424,7 +1429,7 @@ Bảng xếp hạng: [{'name': 'Bình', 'score': 9.2}, {'name': 'Chi', 'score': 
                 {
                     "title": "Bài 2.8: Đệ quy (Recursion), Call Stack Trace & Bài toán Quản lý Sinh viên",
                     "order_index": 2,
-                    "estimated_minutes": 20,
+                    "estimated_minutes": 30,
                     "content_md": """# Đệ quy (Recursion) và Theo dõi Call Stack
 
 ## 1. Giải thích bản chất
@@ -1481,7 +1486,11 @@ Fib(35) tức thì: 9227465
 ## 5. Ứng dụng thực tế (Backend / Data / AI)
 - **Backend:** Duyệt cây thư mục lồng nhau, cây danh mục sản phẩm (category tree), kiểm tra chu trình đồ thị DAG (chính SmartLearn dùng DFS đệ quy/vòng lặp để kiểm tra lộ trình khóa học!).
 - **Data / AI:** Cây quyết định (Decision Tree), phân tích JSON lồng nhiều tầng từ API LLM.
-""",
+
+## 6. Áp dụng 7 Bước Tư duy cho Bài toán Quản lý Sinh viên & Đệ quy
+1. **Đọc đề & chia nhỏ bài toán:** Với bài toán đa yêu cầu (lọc theo từ khóa + lọc ngưỡng điểm + sắp xếp đa tiêu chí), tách thành 2 bước độc lập: **Lọc (Filter)** rồi mới **Sắp xếp (Sort)**.
+2. **Xác định Input/Output & Biên:** Danh sách rỗng `[]`, tên khác chữ hoa/thường, hai sinh viên bằng điểm GPA (cần tie-breaker theo tên tăng dần).
+3. **Thuật toán tiếng Việt:** Chuẩn hóa từ khóa → duyệt giữ các hồ sơ thỏa cả 2 điều kiện → sắp xếp theo `(-gpa, name)` → trả về danh sách kết quả không làm hỏng dữ liệu gốc.""",
                 },
             ],
             "questions": [
@@ -1860,7 +1869,7 @@ def count_ways(n: int) -> int:
                 {
                     "title": "Bài 2.9: Độ phức tạp Thời gian & Không gian (Big-O), Hash Lookup và Two Pointers",
                     "order_index": 1,
-                    "estimated_minutes": 22,
+                    "estimated_minutes": 32,
                     "content_md": """# Độ phức tạp Thuật toán (Big-O), Hash Table và Kỹ thuật Two Pointers
 
 ## 1. Giải thích bản chất
@@ -1952,7 +1961,7 @@ Two Pointers O(n), O(1) RAM: [1, 2]
                 {
                     "title": "Bài 2.10: Thuật toán Tìm kiếm (Linear, Binary Search, bisect) & Sắp xếp (Merge, Quick, Timsort)",
                     "order_index": 2,
-                    "estimated_minutes": 24,
+                    "estimated_minutes": 35,
                     "content_md": """# Thuật toán Tìm kiếm và Sắp xếp trong Python 3.10+
 
 ## 1. Giải thích bản chất: Tìm kiếm (Searching)
@@ -2249,6 +2258,11 @@ Cho danh sách số nguyên `nums` **đã sắp xếp tăng dần** (có thể c
 Viết hàm `first_occurrence(nums: list[int], target: int) -> int` sử dụng **Tìm kiếm nhị phân (`O(log n)`)** trả về **chỉ số nhỏ nhất** `i` sao cho `nums[i] == target`.
 - Nếu `target` không có trong `nums` → trả về `-1`.
 
+### Phân tích bài toán theo tư duy 7 bước
+1. **Input / Output:** `nums` đã tăng dần + `target` → chỉ số đầu tiên (`int`, hoặc `-1`).
+2. **Trường hợp biên:** Mảng rỗng `[]`, toàn bộ phần tử đều bằng `target`, `target` nhỏ hơn phần tử đầu hoặc lớn hơn phần tử cuối.
+3. **Thuật toán tự nhiên:** Giữ hai con trỏ `left = 0`, `right = len(nums) - 1`, `ans = -1`. Khi `nums[mid] == target`, ghi nhận `ans = mid` nhưng **vẫn thu hẹp sang trái** (`right = mid - 1`) để xem còn vị trí nhỏ hơn không.
+
 ### Ví dụ
 - `first_occurrence([1, 2, 2, 2, 5], 2)` → `1`
 - `first_occurrence([1, 3, 5, 7], 4)` → `-1`""",
@@ -2290,6 +2304,11 @@ Viết hàm `two_sum(nums: list[int], target: int) -> list[int]` tìm cặp ch�
 - Không được sử dụng cùng một phần tử hai lần (`i != j`).
 - Nếu không tồn tại cặp nào thỏa mãn → trả về `[]`.
 - Yêu cầu độ phức tạp thời gian **`O(n)`** bằng `dict` (Hash Map) để xử lý mượt mảng lớn.
+
+### Phân tích bài toán theo tư duy 7 bước
+1. **Cách nghĩ tự nhiên (Brute-force $O(n^2)$):** Thử mọi cặp `(i, j)` → quá chậm với mảng lớn.
+2. **Tối ưu bằng cấu trúc dữ liệu:** Khi đứng ở phần tử `x`, ta chỉ cần hỏi *"số bù `need = target - x` đã xuất hiện trước đó chưa?"* → dùng `dict` `seen[giá_trị] = chỉ_số` để hỏi trong $O(1)$.
+3. **Biên quan trọng:** Kiểm tra `need in seen` **TRƯỚC** khi lưu `seen[x] = i` để tránh ghép chính phần tử đó với bản thân nó (ví dụ `x = 3, target = 6`).
 
 ### Ví dụ
 - `two_sum([2, 7, 11, 15], 9)` → `[0, 1]`

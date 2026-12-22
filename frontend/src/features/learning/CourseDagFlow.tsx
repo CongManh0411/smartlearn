@@ -96,7 +96,14 @@ export function CourseDagFlow({
           label: (
             <div className="text-left">
               <div className="flex items-center justify-between gap-1.5">
-                <span className="font-mono text-xs font-bold">{n.code}</span>
+                <span className="inline-flex items-center gap-1 font-mono text-xs font-bold">
+                  <span>{n.code}</span>
+                  {!n.is_external && n.is_optional ? (
+                    <span className="rounded bg-indigo-100 px-1.5 py-0.2 font-sans text-[10px] font-semibold text-indigo-700">
+                      Mở rộng
+                    </span>
+                  ) : null}
+                </span>
                 <span className="text-xs font-semibold">
                   {n.is_external ? 'Khóa trước' : `${status.label} • ${Math.round(n.effective_m)}%`}
                 </span>
@@ -110,10 +117,10 @@ export function CourseDagFlow({
         style: {
           width: 225,
           backgroundColor: palette.bg,
-          borderColor: palette.border,
+          borderColor: !n.is_external && n.is_optional && n.color === 'gray' ? '#6366f1' : palette.border,
           color: palette.text,
           borderWidth: 1.5,
-          borderStyle: n.is_external ? 'dashed' : 'solid',
+          borderStyle: n.is_external || n.is_optional ? 'dashed' : 'solid',
           borderRadius: 10,
           padding: '10px 12px',
           cursor: onSelectTopic ? 'pointer' : 'default',

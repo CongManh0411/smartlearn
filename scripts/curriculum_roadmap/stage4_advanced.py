@@ -6,10 +6,9 @@ STAGE4_COURSE: dict = {
     "code": "PY-G4",
     "title": "Lớp 4: Python Nâng cao — Tư duy Kỹ sư Chuyên nghiệp",
     "description": (
-        "Giai đoạn 4 trong lộ trình Python đến Data Science/AI (Phương án B chuyên sâu): "
-        "làm chủ Closure, Higher-Order Functions, Decorator, Advanced OOP & Dunder Methods, "
-        "Type Hinting & Dataclass, Regex, Logging, Testing (unittest/pytest), Memory (Shallow vs Deep Copy), "
-        "Multithreading/Multiprocessing, Async/Await, gọi API (HTTP, requests, JSON) và Cơ sở dữ liệu SQL cơ bản với sqlite3."
+        "Giai đoạn 4 trong lộ trình Python đến Data Science/AI — phân tầng rõ 2 nhánh để tránh quá tải cho người mới: "
+        "Nhánh Bắt buộc (Regex/Logging/Testing/Deep Copy → Gọi API HTTP/JSON & SQL sqlite3) dẫn thẳng lên Lớp 5 Data Science; "
+        "Nhánh Mở rộng nâng cao (Closure/Decorator, Dunder Methods/Dataclass, Concurrency/Async/Await) có thể học song song hoặc quay lại sau."
     ),
     "is_published": True,
     "topics": [
@@ -19,14 +18,15 @@ STAGE4_COURSE: dict = {
         {
             "code": "G4-T1",
             "title": "Closure, Higher-Order Functions & Decorator chuyên nghiệp",
-            "description": "Hiểu hàm bậc nhất (first-class), trạng thái đóng (Closure) với nonlocal và viết Decorator chuẩn @functools.wraps.",
-            "order_index": 1,
+            "description": "Mở rộng (Nâng cao): Hiểu hàm bậc nhất (first-class), trạng thái đóng (Closure) với nonlocal và viết Decorator chuẩn @functools.wraps. Không chặn lộ trình sang Data Science/ML.",
+            "order_index": 3,
+            "is_optional": True,
             "prerequisites": ["PY-G3:G3-T5"],
             "lessons": [
                 {
                     "title": "Bài 4.1: Higher-Order Functions, Closure & Bảng Trace trạng thái đóng",
                     "order_index": 1,
-                    "estimated_minutes": 18,
+                    "estimated_minutes": 32,
                     "content_md": """# Higher-Order Functions và Closure
 
 ## 1. Giải thích bản chất
@@ -77,7 +77,7 @@ Counter B (độc lập): 1
                 {
                     "title": "Bài 4.2: Decorator thực chiến (@functools.wraps, Logging, Retry & Cache)",
                     "order_index": 2,
-                    "estimated_minutes": 20,
+                    "estimated_minutes": 35,
                     "content_md": """# Decorator trong Python 3.10+
 
 ## 1. Giải thích bản chất
@@ -475,14 +475,15 @@ def simple_cache(func):
         {
             "code": "G4-T2",
             "title": "Advanced OOP, Dunder Methods, Type Hinting (3.10+) & Dataclass",
-            "description": "Nạp chồng toán tử bằng Dunder Methods (__repr__, __eq__, __add__, __len__), Type Hinting mới (int | None) và @dataclass.",
-            "order_index": 2,
+            "description": "Mở rộng (Nâng cao): Nạp chồng toán tử bằng Dunder Methods (__repr__, __eq__, __add__, __len__), Type Hinting mới (int | None) và @dataclass. Không chặn lộ trình sang Data Science/ML.",
+            "order_index": 4,
+            "is_optional": True,
             "prerequisites": ["G4-T1"],
             "lessons": [
                 {
                     "title": "Bài 4.3: Dunder (Magic) Methods & Advanced OOP (__repr__, __eq__, __add__, __len__)",
                     "order_index": 1,
-                    "estimated_minutes": 18,
+                    "estimated_minutes": 32,
                     "content_md": """# Dunder Methods (Data Model của Python)
 
 ## 1. Giải thích bản chất
@@ -533,7 +534,7 @@ So sánh bằng: True
                 {
                     "title": "Bài 4.4: Type Hinting chuẩn Python 3.10+ & @dataclass",
                     "order_index": 2,
-                    "estimated_minutes": 18,
+                    "estimated_minutes": 30,
                     "content_md": """# Type Hinting (Python 3.10+) và `@dataclass`
 
 ## 1. Giải thích bản chất
@@ -948,14 +949,15 @@ Xây dựng lớp `MiniDataset(records: list[dict])` mô phỏng tập dữ li�
         {
             "code": "G4-T3",
             "title": "Regular Expression, Logging, Testing (pytest/unittest) & Shallow vs Deep Copy",
-            "description": "Trích xuất văn bản bằng re, ghi log chuyên nghiệp, viết test tự động với unittest/pytest và tránh bug tham chiếu bằng copy.deepcopy.",
-            "order_index": 3,
-            "prerequisites": ["G4-T2"],
+            "description": "Bắt buộc: Trích xuất văn bản bằng re, ghi log chuyên nghiệp, viết test tự động với unittest/pytest và tránh bug tham chiếu bằng copy.deepcopy.",
+            "order_index": 1,
+            "is_optional": False,
+            "prerequisites": ["PY-G3:G3-T5"],
             "lessons": [
                 {
                     "title": "Bài 4.5: Regular Expression (re) & Logging chuyên nghiệp",
                     "order_index": 1,
-                    "estimated_minutes": 18,
+                    "estimated_minutes": 32,
                     "content_md": """# Regular Expression (`re`) và Logging chuyên nghiệp
 
 ## 1. Giải thích bản chất
@@ -996,7 +998,7 @@ Mã khóa học: ['PY-G4', 'PY-G5']
                 {
                     "title": "Bài 4.6: Kiểm thử tự động (unittest / pytest) & Memory (Shallow vs Deep Copy)",
                     "order_index": 2,
-                    "estimated_minutes": 20,
+                    "estimated_minutes": 35,
                     "content_md": """# Kiểm thử tự động (`unittest` / `pytest`) và Quản lý Bộ nhớ (Shallow vs Deep Copy)
 
 ## 1. Giải thích bản chất
@@ -1386,14 +1388,15 @@ def parse_log_lines(lines: list[str]) -> dict:
         {
             "code": "G4-T4",
             "title": "Concurrency: Multithreading, Multiprocessing & Async/Await",
-            "description": "Hiểu GIL, chọn đúng Thread vs Process vs AsyncIO theo I/O-bound / CPU-bound và lập trình bất đồng bộ async/await.",
-            "order_index": 4,
+            "description": "Mở rộng (Có thể học sau): Hiểu GIL, chọn đúng Thread vs Process vs AsyncIO theo I/O-bound / CPU-bound và lập trình bất đồng bộ async/await. Tách nhánh song song để không chặn đường sang Data Science/ML.",
+            "order_index": 5,
+            "is_optional": True,
             "prerequisites": ["G4-T3"],
             "lessons": [
                 {
                     "title": "Bài 4.7: GIL, Multithreading (I/O-bound) vs Multiprocessing (CPU-bound)",
                     "order_index": 1,
-                    "estimated_minutes": 18,
+                    "estimated_minutes": 35,
                     "content_md": """# Multithreading vs Multiprocessing & Bản chất của GIL
 
 ## 1. Giải thích bản chất
@@ -1434,7 +1437,7 @@ Kết quả chạy đồng thời: [('BTC', 300), ('ETH', 300), ('SOL', 300), ('
                 {
                     "title": "Bài 4.8: Lập trình Bất đồng bộ (async / await, asyncio.gather)",
                     "order_index": 2,
-                    "estimated_minutes": 20,
+                    "estimated_minutes": 35,
                     "content_md": """# Lập trình Bất đồng bộ (`async` / `await` & `asyncio`)
 
 ## 1. Giải thích bản chất
@@ -1847,14 +1850,15 @@ def run_limited_batch(items: list[tuple[str, int]], max_concurrency: int = 2) ->
         {
             "code": "G4-T5",
             "title": "Gọi API (HTTP, requests, JSON) & Cơ sở dữ liệu SQL cơ bản",
-            "description": "Hiểu giao thức HTTP, REST API, mã trạng thái, gọi API an toàn với requests, xử lý dữ liệu JSON lồng nhau và truy vấn SQL an toàn bằng sqlite3.",
-            "order_index": 5,
-            "prerequisites": ["G4-T4"],
+            "description": "Bắt buộc: Hiểu giao thức HTTP, REST API, mã trạng thái, gọi API an toàn với requests, xử lý dữ liệu JSON lồng nhau và truy vấn SQL an toàn bằng sqlite3.",
+            "order_index": 2,
+            "is_optional": False,
+            "prerequisites": ["G4-T3"],
             "lessons": [
                 {
                     "title": "Bài 4.9: Giao thức HTTP, REST API, Status Codes & Gọi API an toàn với requests/JSON",
                     "order_index": 1,
-                    "estimated_minutes": 22,
+                    "estimated_minutes": 35,
                     "content_md": """# Giao thức HTTP, REST API, Status Codes & Gọi API an toàn với `requests` / `JSON`
 
 ## 1. Giải thích bản chất
@@ -1954,7 +1958,7 @@ Dữ liệu trích xuất: [('Python API', 22), ('SQL cơ bản', 0)]
                 {
                     "title": "Bài 4.10: Cơ sở dữ liệu quan hệ & SQL cơ bản trong Python với sqlite3",
                     "order_index": 2,
-                    "estimated_minutes": 24,
+                    "estimated_minutes": 38,
                     "content_md": """# Cơ sở dữ liệu quan hệ & SQL cơ bản trong Python (`sqlite3`)
 
 ## 1. Giải thích bản chất

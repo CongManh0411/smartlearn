@@ -13,6 +13,14 @@ export interface GapSummary {
   skill_imbalance_count: number
 }
 
+export interface StudyTimeBreakdown {
+  reading_minutes: number
+  coding_minutes: number
+  review_minutes: number
+  total_minutes: number
+  total_hours: number
+}
+
 export interface CourseCardData {
   id: number
   code: string
@@ -25,12 +33,15 @@ export interface CourseCardData {
   diagnostic_completed: boolean
   gap_summary: GapSummary | null
   topic_count: number
+  core_topic_count?: number
+  optional_topic_count?: number
   done_lessons: number
   total_lessons: number
   progress_p: number
   question_count?: number
   exercise_count?: number
   estimated_minutes?: number
+  study_time?: StudyTimeBreakdown
 }
 
 export interface RecommendationItem {
@@ -182,6 +193,7 @@ export interface DagNodeItem {
   title: string
   topo_rank: number
   is_external: boolean
+  is_optional?: boolean
   color: 'red' | 'yellow' | 'green' | 'gray'
   progress_p: number
   effective_m: number
@@ -205,7 +217,9 @@ export interface RoadmapTopicCard {
     title: string
     description: string | null
     order_index: number
+    is_optional?: boolean
   }
+  study_time?: StudyTimeBreakdown
   color: 'red' | 'yellow' | 'green' | 'gray'
   prerequisites: Array<{
     topic_id?: number
@@ -280,6 +294,9 @@ export interface CourseRoadmapData {
     instructor_id: number
     instructor_name: string
   }
+  core_topic_count?: number
+  optional_topic_count?: number
+  course_study_time?: StudyTimeBreakdown
   is_enrolled: boolean
   diagnostic_completed: boolean
   course_progress: {
@@ -313,6 +330,7 @@ export interface LessonReaderData {
     id: number
     code: string
     title: string
+    is_optional?: boolean
   }
   lesson: {
     id: number
@@ -340,6 +358,7 @@ export interface LessonReaderData {
     id: number
     code: string
     title: string
+    is_optional?: boolean
     progress_p: number
     done_count: number
     total_count: number

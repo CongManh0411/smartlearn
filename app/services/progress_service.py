@@ -30,6 +30,38 @@ def calculate_progress_percent(done_count: int, total_count: int) -> float:
     return round(ratio * 100.0, 2)
 
 
+EXERCISE_EFFORT_MINUTES = {
+    1: 20,
+    2: 35,
+    3: 50,
+}
+
+
+def estimate_study_time_breakdown(
+    reading_minutes: int,
+    exercise_weights: list[int],
+    question_count: int,
+) -> dict[str, Any]:
+    """
+    Ước lượng thời lượng thực học toàn diện cho một chủ đề hoặc khóa học:
+    - reading_minutes: Đọc hiểu bài giảng & chạy thử ví dụ minh họa
+    - coding_minutes: Tự phân tích bài toán, viết code & debug bài tập lập trình
+    - review_minutes: Làm trắc nghiệm 4 dạng, đọc giải thích & ôn tập ngắt quãng
+    """
+    read_m = max(0, int(reading_minutes or 0))
+    code_m = sum(EXERCISE_EFFORT_MINUTES.get(int(w or 2), 35) for w in exercise_weights)
+    q_cnt = max(0, int(question_count or 0))
+    review_m = (q_cnt * 3 + 10) if q_cnt > 0 else 0
+    total_m = read_m + code_m + review_m
+    return {
+        "reading_minutes": read_m,
+        "coding_minutes": code_m,
+        "review_minutes": review_m,
+        "total_minutes": total_m,
+        "total_hours": round(total_m / 60.0, 1),
+    }
+
+
 def ensure_student_enrollment(db: Session, student_id: int, course_id: int) -> CourseEnrollment:
     """Đảm bảo sinh viên đã được ghi danh vào khóa học (idempotent)."""
     enrollment = (
