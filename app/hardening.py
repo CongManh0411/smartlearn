@@ -4,6 +4,7 @@ Lớp bảo mật, kiểm soát tần suất, ghi log có cấu trúc, cache ng�
 
 from __future__ import annotations
 
+import json
 import logging
 import smtplib
 import threading
@@ -40,8 +41,41 @@ def configure_logging() -> None:
 
 
 # ---------------------------------------------------------------------------
-# 1. Sliding-window In-Memory Rate Limiter
+# 1. Sliding-window Rate Limiter (In-Memory mặc định + Redis tùy chọn)
 # ---------------------------------------------------------------------------
+_redis_client_lock = threading.Lock()
+_redis_client: Any = None
+_redis_client_url: Optional[str] = None
+
+
+def _get_redis_client() -> Any:
+    """Khởi tạo Redis client lười (lazy) nếu có cấu hình REDIS_URL và đã cài package `redis`."""
+    global _redis_client, _redis_client_url
+    url = getattr(app_config, "REDIS_URL", "")
+    if not url:
+        return None
+    with _redis_client_lock:
+        if _redis_client is not None and _redis_client_url == url:
+            return _redis_client
+        try:
+            import redis  # type: ignore[import-not-found]
+
+            client = redis.Redis.from_url(
+                url,
+                decode_responses=True,
+                socket_connect_timeout=1.5,
+                socket_timeout=1.5,
+            )
+            _redis_client = client
+            _redis_client_url = url
+            return client
+        except Exception as exc:
+            logger.warning("Không thể khởi tạo Redis client (%s); tạm dùng bộ nhớ cục bộ.", exc)
+            _redis_client = None
+            _redis_client_url = url
+            return None
+
+
 class SlidingWindowRateLimiter:
     def __init__(self) -> None:
         self._lock = threading.Lock()
@@ -53,7 +87,24 @@ class SlidingWindowRateLimiter:
             self._buckets.clear()
 
     def check(self, key: str, limit: int, window_sec: int) -> tuple[bool, int]:
-        """Trả về (allowed, retry_after_sec)."""
+        """Trả về (allowed, retry_after_sec). Ưu tiên Redis nếu có REDIS_URL, fallback in-memory."""
+        r = _get_redis_client()
+        if r is not None:
+            redis_key = f"smartlearn:rl:{key}"
+            try:
+                pipe = r.pipeline()
+                pipe.incr(redis_key)
+                pipe.ttl(redis_key)
+                count, ttl = pipe.execute()
+                if ttl is None or ttl < 0:
+                    r.expire(redis_key, window_sec)
+                    ttl = window_sec
+                if int(count) > limit:
+                    return False, max(1, int(ttl))
+                return True, 0
+            except Exception as exc:
+                logger.warning("Lỗi Redis rate limit (%s); fallback sang in-memory.", exc)
+
         now = time.monotonic()
         cutoff = now - window_sec
         with self._lock:
@@ -361,7 +412,7 @@ def send_password_reset_email(to_email: str, full_name: str, reset_url: str) -> 
 
 
 # ---------------------------------------------------------------------------
-# 5. Short-TTL Thread-Safe Cache cho Analytics nặng
+# 5. Short-TTL Thread-Safe Cache cho Analytics nặng (In-Memory + Redis tùy chọn)
 # ---------------------------------------------------------------------------
 class SimpleTTLCache:
     def __init__(self, max_entries: int = 256) -> None:
@@ -369,7 +420,19 @@ class SimpleTTLCache:
         self._store: dict[Any, tuple[float, Any]] = {}
         self._max_entries = max_entries
 
+    def _redis_key(self, key: Any) -> str:
+        return f"smartlearn:cache:{json.dumps(key, sort_keys=True, default=str)}"
+
     def get(self, key: Any) -> Any:
+        r = _get_redis_client()
+        if r is not None:
+            try:
+                raw = r.get(self._redis_key(key))
+                if raw is not None:
+                    return json.loads(raw)
+            except Exception as exc:
+                logger.warning("Lỗi đọc Redis cache (%s); fallback sang in-memory.", exc)
+
         now = time.monotonic()
         with self._lock:
             entry = self._store.get(key)
@@ -384,6 +447,14 @@ class SimpleTTLCache:
     def set(self, key: Any, value: Any, ttl_sec: int) -> None:
         if ttl_sec <= 0:
             return
+        r = _get_redis_client()
+        if r is not None:
+            try:
+                r.setex(self._redis_key(key), ttl_sec, json.dumps(value, default=str))
+                return
+            except Exception as exc:
+                logger.warning("Lỗi ghi Redis cache (%s); fallback sang in-memory.", exc)
+
         now = time.monotonic()
         with self._lock:
             if len(self._store) >= self._max_entries:

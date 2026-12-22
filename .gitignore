@@ -4,6 +4,7 @@ __pycache__/
 .pytest_cache/
 smartlearn.db
 .env
+.env.prod
 *.zip
 *.docx
 app/static/pyodide/

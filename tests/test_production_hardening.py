@@ -276,3 +276,29 @@ def test_admin_pagination_and_setting_validation(client):
         json={"settings": {"theory_weight": "khong-phai-so"}},
     )
     assert bad_setting.status_code == 400
+
+
+def test_validate_production_config_warns_when_smtp_missing(monkeypatch, caplog):
+    monkeypatch.setattr(app_config, "DEBUG", False)
+    monkeypatch.setattr(app_config, "SECRET_KEY", "a" * 48)
+    monkeypatch.setattr(app_config, "SMTP_HOST", "")
+    with caplog.at_level("WARNING", logger="smartlearn"):
+        app_config.validate_production_config()
+    assert any("SMTP_HOST" in rec.message for rec in caplog.records)
+
+
+def test_rate_limiter_and_cache_fallback_gracefully_with_invalid_redis(monkeypatch):
+    from app import hardening
+
+    monkeypatch.setattr(app_config, "REDIS_URL", "redis://127.0.0.1:63999/0")
+    monkeypatch.setattr(hardening, "_redis_client", None)
+    monkeypatch.setattr(hardening, "_redis_client_url", None)
+
+    allowed, retry_after = hardening.rate_limiter.check("fallback-test-key", limit=2, window_sec=60)
+    assert allowed is True
+    assert retry_after == 0
+
+    hardening.analytics_cache.set(("k", 1), {"ok": True}, ttl_sec=10)
+    assert hardening.analytics_cache.get(("k", 1)) == {"ok": True}
+    hardening.analytics_cache.clear()
+    hardening.rate_limiter.clear()

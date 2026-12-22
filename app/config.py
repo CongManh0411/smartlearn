@@ -63,6 +63,9 @@ SMTP_USE_TLS = _env_bool("SMTP_USE_TLS", True)
 
 LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").upper()
 
+# (Tùy chọn) Redis URL để đồng bộ Rate Limit & Analytics Cache giữa nhiều Gunicorn workers
+REDIS_URL = os.getenv("REDIS_URL", "").strip()
+
 # Cấu hình MySQL & Connection Pool
 MYSQL_HOST = os.getenv("MYSQL_HOST", "127.0.0.1")
 MYSQL_PORT = _env_int("MYSQL_PORT", 3306, minimum=1)
@@ -105,4 +108,10 @@ def validate_production_config() -> None:
         raise RuntimeError(
             "Cấu hình không an toàn cho Production: SECRET_KEY phải được thiết lập ngẫu nhiên "
             "và có độ dài tối thiểu 32 ký tự khi DEBUG=false."
+        )
+    if not SMTP_HOST:
+        import logging
+
+        logging.getLogger("smartlearn").warning(
+            "SMTP_HOST chưa được cấu hình ở Production — tính năng Quên mật khẩu sẽ không thể gửi email."
         )
