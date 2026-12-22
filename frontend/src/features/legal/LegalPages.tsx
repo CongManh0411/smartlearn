@@ -1,6 +1,8 @@
-import { IconArrowLeft, IconCode, IconFileText, IconShieldLock } from '@tabler/icons-react'
+import { IconCode, IconFileText, IconShieldLock } from '@tabler/icons-react'
 import { type ReactNode } from 'react'
 import { Link } from 'react-router'
+
+import { BackButton } from '@/components/ui/back-button'
 
 function LegalShell({
   icon,
@@ -25,13 +27,7 @@ function LegalShell({
               Smart<span className="text-primary">Learn</span>
             </span>
           </Link>
-          <Link
-            to="/app/login"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
-          >
-            <IconArrowLeft size={16} aria-hidden="true" />
-            <span>Quay lại ứng dụng</span>
-          </Link>
+          <BackButton fallbackTo="/app" label="Quay lại" variant="subtle" />
         </div>
       </header>
 

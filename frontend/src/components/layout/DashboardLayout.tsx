@@ -17,7 +17,8 @@ import { type ReactNode, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { toast } from 'sonner'
 
-import { type AuthUser, ROLE_LABELS, useLogoutMutation, type UserRole } from '@/api/auth'
+import { type AuthUser, getRoleHomePath, ROLE_LABELS, useLogoutMutation, type UserRole } from '@/api/auth'
+import { BackButton } from '@/components/ui/back-button'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
@@ -109,6 +110,11 @@ export function DashboardLayout({ user }: DashboardLayoutProps) {
   const isCodingIde =
     location.pathname.includes('/coding/') || /^\/app\/coding\/\d+/.test(location.pathname)
   const isFullBleedPage = isCodingIde || location.pathname === '/app/student'
+  const isTopLevelHome =
+    location.pathname === '/app/student' ||
+    location.pathname === '/app/instructor' ||
+    location.pathname === '/app/admin'
+  const roleHome = getRoleHomePath(user.role)
 
   const handleLogout = async () => {
     try {
@@ -161,6 +167,14 @@ export function DashboardLayout({ user }: DashboardLayoutProps) {
                   Smart<span className="text-primary">Learn</span>
                 </span>
               </Link>
+
+              {!isTopLevelHome ? (
+                <BackButton
+                  fallbackTo={roleHome}
+                  label="Quay lại"
+                  className="ml-1 h-8 px-2.5 text-xs sm:h-9 sm:px-3 sm:text-sm"
+                />
+              ) : null}
             </div>
 
             <nav aria-label="Điều hướng chính" className="hidden h-full items-stretch md:flex">

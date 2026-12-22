@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import { z } from 'zod'
 
 import {
+  getRoleHomePath,
   ROLE_LABELS,
   useChangePasswordMutation,
   useCurrentUser,
@@ -13,6 +14,7 @@ import {
 } from '@/api/auth'
 import { ApiError } from '@/api/client'
 import { Alert } from '@/components/ui/alert'
+import { BackButton } from '@/components/ui/back-button'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -93,6 +95,14 @@ export function AccountSettingsPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
+      <div>
+        <BackButton
+          fallbackTo={getRoleHomePath(user.role)}
+          label="Quay lại màn hình trước"
+          variant="subtle"
+        />
+      </div>
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight text-foreground">

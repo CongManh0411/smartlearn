@@ -4,7 +4,6 @@ import {
   IconArrowsMinimize,
   IconBulb,
   IconCheck,
-  IconChevronLeft,
   IconCircleCheck,
   IconCircleX,
   IconCloudUpload,
@@ -33,6 +32,7 @@ import {
 } from '@/api/assessment'
 import { ApiError } from '@/api/client'
 import { Alert } from '@/components/ui/alert'
+import { BackButton } from '@/components/ui/back-button'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { MarkdownContent } from '@/components/ui/markdown'
@@ -610,13 +610,28 @@ function CodingLabWorkspace({ data }: { data: CodingLabDetailData }) {
       {/* Thanh tiêu đề bài tập */}
       <div className="flex min-h-12 flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-ide-bar px-4 py-2 text-white">
         <div className="flex min-w-0 items-center gap-2">
+          <BackButton
+            fallbackTo={`/app/courses/${course.id}`}
+            label="Quay lại"
+            variant="dark"
+            className="shrink-0"
+          />
+          <span aria-hidden="true" className="text-slate-600">
+            /
+          </span>
           <Link
             to={`/app/courses/${course.id}`}
-            className="inline-flex min-w-0 items-center gap-1.5 rounded-md px-2 py-1 text-sm font-semibold text-slate-200 transition-colors hover:bg-white/10 hover:text-white"
+            title={`Về lộ trình khóa ${course.title}`}
+            className="hidden shrink-0 rounded-md px-2 py-1 text-xs font-medium text-slate-400 transition-colors hover:bg-white/10 hover:text-white sm:inline-flex"
           >
-            <IconChevronLeft size={18} aria-hidden="true" className="shrink-0" />
-            <span className="break-words leading-snug">{exercise.title}</span>
+            {course.code}
           </Link>
+          <span aria-hidden="true" className="hidden text-slate-600 sm:inline">
+            /
+          </span>
+          <span className="min-w-0 truncate text-sm font-semibold text-white">
+            {exercise.title}
+          </span>
         </div>
 
         {/* Danh sách bài tập cùng chương */}

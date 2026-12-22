@@ -19,11 +19,12 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
 
-import { useCurrentUser } from '@/api/auth'
+import { getRoleHomePath, useCurrentUser } from '@/api/auth'
 import { ApiError } from '@/api/client'
 import { useCourseRoadmap, useEnrollCourseMutation } from '@/api/learning'
 import { ActionMenu, type ActionMenuItem } from '@/components/ui/action-menu'
 import { Alert } from '@/components/ui/alert'
+import { BackButton } from '@/components/ui/back-button'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { buttonVariants } from '@/components/ui/button-variants'
@@ -150,6 +151,14 @@ export function CourseRoadmapPage() {
 
   return (
     <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <BackButton
+          fallbackTo={user ? getRoleHomePath(user.role) : '/app'}
+          label="Quay lại màn hình trước"
+          variant="subtle"
+        />
+      </div>
+
       {!course.is_published ? (
         <Alert tone="warning" title="Khóa học đang ở chế độ bản nháp">
           <div className="flex flex-wrap items-center justify-between gap-2">

@@ -1,5 +1,4 @@
 import {
-  IconArrowLeft,
   IconArrowRight,
   IconCircleCheck,
   IconCode,
@@ -20,6 +19,7 @@ import {
 } from '@/api/assessment'
 import { ApiError } from '@/api/client'
 import { Alert } from '@/components/ui/alert'
+import { BackButton } from '@/components/ui/back-button'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { buttonVariants } from '@/components/ui/button-variants'
@@ -237,9 +237,14 @@ export function AssessmentSessionPage({ mode }: AssessmentSessionPageProps) {
     <div className="mx-auto max-w-4xl space-y-5 pb-10">
       {/* Đường dẫn gọn */}
       <nav aria-label="Đường dẫn trang" className="flex flex-wrap items-center gap-1.5 text-sm text-muted">
-        <Link to={`/app/courses/${activeData.course.id}`} className="inline-flex items-center gap-1 font-medium hover:text-primary">
-          <IconArrowLeft size={16} aria-hidden="true" />
-          <span>{activeData.course.title}</span>
+        <BackButton
+          fallbackTo={`/app/courses/${activeData.course.id}`}
+          label="Quay lại"
+          variant="subtle"
+        />
+        <span aria-hidden="true">·</span>
+        <Link to={`/app/courses/${activeData.course.id}`} className="font-medium hover:text-primary">
+          {activeData.course.title}
         </Link>
         {activeData.topic ? (
           <>
