@@ -399,15 +399,29 @@ def send_password_reset_email(to_email: str, full_name: str, reset_url: str) -> 
     )
 
     try:
+        logger.info(
+            "Đang gửi email đặt lại mật khẩu tới %s qua SMTP host=%s port=%s tls=%s user=%s",
+            to_email,
+            app_config.SMTP_HOST,
+            app_config.SMTP_PORT,
+            app_config.SMTP_USE_TLS,
+            app_config.SMTP_USER or "(empty)",
+        )
         with smtplib.SMTP(app_config.SMTP_HOST, app_config.SMTP_PORT, timeout=10) as smtp:
             if app_config.SMTP_USE_TLS:
                 smtp.starttls()
             if app_config.SMTP_USER:
                 smtp.login(app_config.SMTP_USER, app_config.SMTP_PASSWORD)
             smtp.send_message(msg)
+        logger.info("Gửi email đặt lại mật khẩu thành công tới %s", to_email)
         return True
     except Exception:
-        logger.exception("Lỗi gửi email đặt lại mật khẩu tới %s", to_email)
+        logger.exception(
+            "Lỗi gửi email đặt lại mật khẩu tới %s (host=%s port=%s)",
+            to_email,
+            app_config.SMTP_HOST,
+            app_config.SMTP_PORT,
+        )
         return False
 
 

@@ -253,8 +253,15 @@ def api_forgot_password(
         "Nếu email tồn tại trong hệ thống, liên kết đặt lại mật khẩu đã được gửi. "
         "Vui lòng kiểm tra hộp thư (kể cả mục Spam)."
     )
+    from app.hardening import logger as _sl_logger
+
     user = db.query(User).filter(User.email == email_clean, User.is_active.is_(True)).first()
     if user:
+        _sl_logger.info(
+            "Forgot-password: tìm thấy user_id=%s email=%s — bắt đầu gửi email.",
+            user.id,
+            user.email,
+        )
         token = create_password_reset_token(
             user_id=user.id,
             email=user.email,
@@ -263,6 +270,11 @@ def api_forgot_password(
         base_url = app_config.PUBLIC_BASE_URL or str(request.base_url).rstrip("/")
         reset_url = f"{base_url}/app/reset-password?token={quote(token)}"
         send_password_reset_email(user.email, user.full_name, reset_url)
+    else:
+        _sl_logger.info(
+            "Forgot-password: không tìm thấy tài khoản đang hoạt động cho email=%s.",
+            email_clean,
+        )
 
     return {"message": generic_msg}
 
