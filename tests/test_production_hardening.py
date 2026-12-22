@@ -281,10 +281,47 @@ def test_admin_pagination_and_setting_validation(client):
 def test_validate_production_config_warns_when_smtp_missing(monkeypatch, caplog):
     monkeypatch.setattr(app_config, "DEBUG", False)
     monkeypatch.setattr(app_config, "SECRET_KEY", "a" * 48)
+    monkeypatch.setattr(app_config, "BREVO_API_KEY", "")
     monkeypatch.setattr(app_config, "SMTP_HOST", "")
     with caplog.at_level("WARNING", logger="smartlearn"):
         app_config.validate_production_config()
-    assert any("SMTP_HOST" in rec.message for rec in caplog.records)
+    assert any("SMTP_HOST" in rec.message or "BREVO_API_KEY" in rec.message for rec in caplog.records)
+
+
+def test_send_password_reset_email_prefers_brevo_https_api(monkeypatch):
+    from app import hardening
+
+    captured = {}
+
+    class _FakeResp:
+        status = 201
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+    def _fake_urlopen(req, timeout=12):
+        captured["url"] = req.full_url
+        captured["api_key"] = req.headers.get("Api-key")
+        captured["body"] = json.loads(req.data.decode("utf-8"))
+        return _FakeResp()
+
+    monkeypatch.setattr(app_config, "BREVO_API_KEY", "xkeysib-test-only")
+    monkeypatch.setattr(app_config, "SMTP_FROM", "CongManh0411@gmail.com")
+    monkeypatch.setattr(hardening.urllib.request, "urlopen", _fake_urlopen)
+
+    ok = hardening.send_password_reset_email(
+        "user@example.com",
+        "Học Viên",
+        "https://smartlearn.example/app/reset-password?token=abc",
+    )
+    assert ok is True
+    assert captured["url"] == "https://api.brevo.com/v3/smtp/email"
+    assert captured["api_key"] == "xkeysib-test-only"
+    assert captured["body"]["sender"]["email"] == "CongManh0411@gmail.com"
+    assert captured["body"]["to"][0]["email"] == "user@example.com"
 
 
 def test_rate_limiter_and_cache_fallback_gracefully_with_invalid_redis(monkeypatch):

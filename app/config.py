@@ -53,6 +53,9 @@ TRUSTED_ORIGINS = [
     if origin.strip()
 ]
 
+# Cấu hình Brevo HTTPS API (ưu tiên trên Cloud miễn phí như Render bị chặn cổng SMTP 587/465)
+BREVO_API_KEY = os.getenv("BREVO_API_KEY", "").strip()
+
 # Cấu hình SMTP gửi email đặt lại mật khẩu (tùy chọn — nếu trống sẽ log an toàn khi DEBUG=true)
 SMTP_HOST = os.getenv("SMTP_HOST", "").strip()
 SMTP_PORT = _env_int("SMTP_PORT", 587, minimum=1)
@@ -109,9 +112,9 @@ def validate_production_config() -> None:
             "Cấu hình không an toàn cho Production: SECRET_KEY phải được thiết lập ngẫu nhiên "
             "và có độ dài tối thiểu 32 ký tự khi DEBUG=false."
         )
-    if not SMTP_HOST:
+    if not BREVO_API_KEY and not SMTP_HOST:
         import logging
 
         logging.getLogger("smartlearn").warning(
-            "SMTP_HOST chưa được cấu hình ở Production — tính năng Quên mật khẩu sẽ không thể gửi email."
+            "BREVO_API_KEY và SMTP_HOST đều chưa được cấu hình ở Production — tính năng Quên mật khẩu sẽ không thể gửi email."
         )

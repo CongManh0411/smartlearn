@@ -9,6 +9,8 @@ import logging
 import smtplib
 import threading
 import time
+import urllib.error
+import urllib.request
 import uuid
 from collections import deque
 from email.message import EmailMessage
@@ -365,11 +367,60 @@ def token_matches_user_password(token_data: dict[str, Any], current_password_has
     return token_data.get("fp") == _password_fingerprint(current_password_hash)
 
 
+def _send_via_brevo_api(to_email: str, full_name: str, subject: str, body_text: str) -> bool:
+    """Gửi email qua Brevo HTTPS API (cổng 443 — không bị chặn trên Render Free)."""
+    sender_email = app_config.SMTP_FROM or app_config.SMTP_USER
+    payload = {
+        "sender": {"name": app_config.APP_NAME, "email": sender_email},
+        "to": [{"email": to_email, "name": full_name}],
+        "subject": subject,
+        "textContent": body_text,
+    }
+    req = urllib.request.Request(
+        "https://api.brevo.com/v3/smtp/email",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "api-key": app_config.BREVO_API_KEY,
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+        },
+        method="POST",
+    )
+    try:
+        logger.info("Đang gửi email đặt lại mật khẩu tới %s qua Brevo HTTPS API (sender=%s)", to_email, sender_email)
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            status_code = getattr(resp, "status", 200)
+        logger.info("Gửi email đặt lại mật khẩu thành công tới %s qua Brevo API (status=%s)", to_email, status_code)
+        return 200 <= status_code < 300
+    except urllib.error.HTTPError as exc:
+        err_body = exc.read().decode("utf-8", errors="replace")[:300]
+        logger.error("Lỗi Brevo API khi gửi tới %s (status=%s): %s", to_email, exc.code, err_body)
+        return False
+    except Exception:
+        logger.exception("Lỗi kết nối Brevo API khi gửi tới %s", to_email)
+        return False
+
+
 def send_password_reset_email(to_email: str, full_name: str, reset_url: str) -> bool:
     """
-    Gửi email đặt lại mật khẩu qua SMTP nếu đã cấu hình.
-    Trả về True nếu đã gửi qua SMTP, False nếu đang chạy chế độ không có SMTP.
+    Gửi email đặt lại mật khẩu.
+    - Ưu tiên Brevo HTTPS API (cổng 443) nếu có `BREVO_API_KEY`.
+    - Nếu không, dùng SMTP nếu đã cấu hình `SMTP_HOST`.
     """
+    subject = f"[{app_config.APP_NAME}] Yêu cầu đặt lại mật khẩu"
+    body_text = (
+        f"Xin chào {full_name},\n\n"
+        f"Chúng tôi nhận được yêu cầu đặt lại mật khẩu cho tài khoản {app_config.APP_NAME} của bạn.\n"
+        f"Hãy mở liên kết sau để tạo mật khẩu mới (có hiệu lực trong "
+        f"{max(1, app_config.PASSWORD_RESET_TOKEN_MAX_AGE // 60)} phút):\n\n"
+        f"{reset_url}\n\n"
+        f"Nếu bạn không gửi yêu cầu này, hãy bỏ qua email này.\n"
+        f"Trân trọng,\nĐội ngũ {app_config.APP_NAME}"
+    )
+
+    if app_config.BREVO_API_KEY:
+        return _send_via_brevo_api(to_email, full_name, subject, body_text)
+
     if not app_config.SMTP_HOST:
         if app_config.DEBUG:
             logger.info(
@@ -379,24 +430,16 @@ def send_password_reset_email(to_email: str, full_name: str, reset_url: str) -> 
             )
         else:
             logger.warning(
-                "SMTP_HOST chưa được cấu hình — không thể gửi email đặt lại mật khẩu cho %s.",
+                "BREVO_API_KEY và SMTP_HOST đều chưa được cấu hình — không thể gửi email đặt lại mật khẩu cho %s.",
                 to_email,
             )
         return False
 
     msg = EmailMessage()
-    msg["Subject"] = f"[{app_config.APP_NAME}] Yêu cầu đặt lại mật khẩu"
+    msg["Subject"] = subject
     msg["From"] = app_config.SMTP_FROM
     msg["To"] = to_email
-    msg.set_content(
-        f"Xin chào {full_name},\n\n"
-        f"Chúng tôi nhận được yêu cầu đặt lại mật khẩu cho tài khoản {app_config.APP_NAME} của bạn.\n"
-        f"Hãy mở liên kết sau để tạo mật khẩu mới (có hiệu lực trong "
-        f"{max(1, app_config.PASSWORD_RESET_TOKEN_MAX_AGE // 60)} phút):\n\n"
-        f"{reset_url}\n\n"
-        f"Nếu bạn không gửi yêu cầu này, hãy bỏ qua email này.\n"
-        f"Trân trọng,\nĐội ngũ {app_config.APP_NAME}"
-    )
+    msg.set_content(body_text)
 
     try:
         logger.info(
