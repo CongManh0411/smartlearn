@@ -281,11 +281,49 @@ def test_admin_pagination_and_setting_validation(client):
 def test_validate_production_config_warns_when_smtp_missing(monkeypatch, caplog):
     monkeypatch.setattr(app_config, "DEBUG", False)
     monkeypatch.setattr(app_config, "SECRET_KEY", "a" * 48)
+    monkeypatch.setattr(app_config, "MAIL_WEBHOOK_URL", "")
     monkeypatch.setattr(app_config, "BREVO_API_KEY", "")
     monkeypatch.setattr(app_config, "SMTP_HOST", "")
     with caplog.at_level("WARNING", logger="smartlearn"):
         app_config.validate_production_config()
-    assert any("SMTP_HOST" in rec.message or "BREVO_API_KEY" in rec.message for rec in caplog.records)
+    assert any("MAIL_WEBHOOK_URL" in rec.message or "SMTP_HOST" in rec.message for rec in caplog.records)
+
+
+def test_send_password_reset_email_prefers_mail_webhook(monkeypatch):
+    from app import hardening
+
+    captured = {}
+
+    class _FakeResp:
+        status = 200
+
+        def read(self):
+            return b'{"ok": true}'
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+    def _fake_urlopen(req, timeout=15):
+        captured["url"] = req.full_url
+        captured["body"] = json.loads(req.data.decode("utf-8"))
+        return _FakeResp()
+
+    monkeypatch.setattr(app_config, "MAIL_WEBHOOK_URL", "https://script.google.com/macros/s/test/exec")
+    monkeypatch.setattr(app_config, "MAIL_WEBHOOK_SECRET", "my-secret-123")
+    monkeypatch.setattr(hardening.urllib.request, "urlopen", _fake_urlopen)
+
+    ok = hardening.send_password_reset_email(
+        "user@example.com",
+        "Học Viên",
+        "https://smartlearn.example/app/reset-password?token=abc",
+    )
+    assert ok is True
+    assert captured["url"] == "https://script.google.com/macros/s/test/exec"
+    assert captured["body"]["secret"] == "my-secret-123"
+    assert captured["body"]["to"] == "user@example.com"
 
 
 def test_send_password_reset_email_prefers_brevo_https_api(monkeypatch):

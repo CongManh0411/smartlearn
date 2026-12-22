@@ -53,6 +53,10 @@ TRUSTED_ORIGINS = [
     if origin.strip()
 ]
 
+# Cấu hình Google Apps Script HTTPS Webhook (miễn phí, không cần SĐT/tên miền, không bị chặn cổng 587)
+MAIL_WEBHOOK_URL = os.getenv("MAIL_WEBHOOK_URL", "").strip()
+MAIL_WEBHOOK_SECRET = os.getenv("MAIL_WEBHOOK_SECRET", "").strip()
+
 # Cấu hình Brevo HTTPS API (ưu tiên trên Cloud miễn phí như Render bị chặn cổng SMTP 587/465)
 BREVO_API_KEY = os.getenv("BREVO_API_KEY", "").strip()
 
@@ -112,9 +116,9 @@ def validate_production_config() -> None:
             "Cấu hình không an toàn cho Production: SECRET_KEY phải được thiết lập ngẫu nhiên "
             "và có độ dài tối thiểu 32 ký tự khi DEBUG=false."
         )
-    if not BREVO_API_KEY and not SMTP_HOST:
+    if not MAIL_WEBHOOK_URL and not BREVO_API_KEY and not SMTP_HOST:
         import logging
 
         logging.getLogger("smartlearn").warning(
-            "BREVO_API_KEY và SMTP_HOST đều chưa được cấu hình ở Production — tính năng Quên mật khẩu sẽ không thể gửi email."
+            "Chưa cấu hình MAIL_WEBHOOK_URL / BREVO_API_KEY / SMTP_HOST ở Production — tính năng Quên mật khẩu sẽ không thể gửi email."
         )

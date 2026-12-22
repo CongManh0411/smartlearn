@@ -367,6 +367,39 @@ def token_matches_user_password(token_data: dict[str, Any], current_password_has
     return token_data.get("fp") == _password_fingerprint(current_password_hash)
 
 
+def _send_via_mail_webhook(to_email: str, full_name: str, subject: str, body_text: str) -> bool:
+    """Gửi email qua Google Apps Script Web App HTTPS (cổng 443 — miễn phí, không bị chặn trên Render Free)."""
+    payload = {
+        "secret": app_config.MAIL_WEBHOOK_SECRET,
+        "to": to_email,
+        "name": full_name,
+        "subject": subject,
+        "body": body_text,
+    }
+    req = urllib.request.Request(
+        app_config.MAIL_WEBHOOK_URL,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+        },
+        method="POST",
+    )
+    try:
+        logger.info("Đang gửi email đặt lại mật khẩu tới %s qua MAIL_WEBHOOK_URL", to_email)
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            status_code = getattr(resp, "status", 200)
+            resp_text = resp.read().decode("utf-8", errors="replace")[:200]
+        if 200 <= status_code < 400 and '"ok":false' not in resp_text.replace(" ", "").lower():
+            logger.info("Gửi email đặt lại mật khẩu thành công tới %s qua Webhook (status=%s)", to_email, status_code)
+            return True
+        logger.error("Webhook trả về lỗi khi gửi tới %s (status=%s): %s", to_email, status_code, resp_text)
+        return False
+    except Exception:
+        logger.exception("Lỗi gọi MAIL_WEBHOOK_URL khi gửi email tới %s", to_email)
+        return False
+
+
 def _send_via_brevo_api(to_email: str, full_name: str, subject: str, body_text: str) -> bool:
     """Gửi email qua Brevo HTTPS API (cổng 443 — không bị chặn trên Render Free)."""
     sender_email = app_config.SMTP_FROM or app_config.SMTP_USER
@@ -417,6 +450,9 @@ def send_password_reset_email(to_email: str, full_name: str, reset_url: str) -> 
         f"Nếu bạn không gửi yêu cầu này, hãy bỏ qua email này.\n"
         f"Trân trọng,\nĐội ngũ {app_config.APP_NAME}"
     )
+
+    if app_config.MAIL_WEBHOOK_URL:
+        return _send_via_mail_webhook(to_email, full_name, subject, body_text)
 
     if app_config.BREVO_API_KEY:
         return _send_via_brevo_api(to_email, full_name, subject, body_text)
