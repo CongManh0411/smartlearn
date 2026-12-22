@@ -76,12 +76,13 @@ def test_python_ai_roadmap_6_classes_structure_and_dag():
         for required_code in ("G1-T5", "G2-T5", "G3-T5", "G4-T5", "G6-T1", "G6-T2", "G6-T3", "G6-T4"):
             assert required_code in topic_by_code, f"Thiếu chương mới {required_code}"
 
-        # Đủ 56 bài giảng chuyên sâu (2 bài/chủ đề) có khối mã Python
+        # Đủ 57 bài giảng chuyên sâu (G1-T1 có thêm bài làm quen hàm def/return/type hint) có khối mã Python
         lessons = db.query(Lesson).all()
-        assert len(lessons) == 56
+        assert len(lessons) == 57
         for t in topics:
             t_lessons = [l for l in lessons if l.topic_id == t.id]
-            assert len(t_lessons) == 2, f"Topic {t.code} phải có 2 bài giảng"
+            expected_lessons = 3 if t.code == "G1-T1" else 2
+            assert len(t_lessons) == expected_lessons, f"Topic {t.code} phải có {expected_lessons} bài giảng"
             for l in t_lessons:
                 assert "```python" in (l.content_md or ""), f"Bài '{l.title}' thiếu code mẫu Python"
                 assert len(l.content_md or "") >= 800, f"Bài '{l.title}' quá ngắn, chưa đủ độ sâu"
@@ -103,12 +104,14 @@ def test_python_ai_roadmap_6_classes_structure_and_dag():
                 if q.question_type != "fill_in_code":
                     assert isinstance(q.options_json, list) and len(q.options_json) >= 4
 
-        # Đủ 112 bài tập code (4 bài/chủ đề), đủ 3 mức khó (1, 2, 3) và test cases mẫu + ẩn
+        # Đủ 116 bài tập code (các chủ đề đã tách bài ghép nhầm G1-T2, G1-T4, G4-T1 và chuyển bài Test Runner sang G4-T3 có 5 bài; còn lại 4 bài), đủ 3 mức khó (1, 2, 3) và test cases mẫu + ẩn
         exercises = db.query(CodingExercise).all()
-        assert len(exercises) == 112
+        assert len(exercises) == 116
+        five_ex_topics = {"G1-T2", "G1-T4", "G4-T1", "G4-T3"}
         for t in topics:
             t_exs = [e for e in exercises if e.topic_id == t.id]
-            assert len(t_exs) == 4, f"Topic {t.code} phải có 4 bài tập code"
+            expected_exs = 5 if t.code in five_ex_topics else 4
+            assert len(t_exs) == expected_exs, f"Topic {t.code} phải có {expected_exs} bài tập code"
             ex_weights = {e.difficulty_weight for e in t_exs}
             assert ex_weights == {1, 2, 3}, f"Topic {t.code} cần bài code đủ mức dễ/vừa/khó"
             for ex in t_exs:
@@ -160,12 +163,12 @@ def test_python_ai_roadmap_6_classes_structure_and_dag():
         engine.dispose()
 
 
-def test_python_ai_roadmap_all_112_coding_solutions_pass():
+def test_python_ai_roadmap_all_coding_solutions_pass():
     engine, db, instructor, student = _make_memory_session()
     try:
         load_curriculum_file(db, ROADMAP_PATH, instructor_id=instructor.id)
         exercises = db.query(CodingExercise).order_by(CodingExercise.id.asc()).all()
-        assert len(exercises) == 112
+        assert len(exercises) == 116
 
         for ex in exercises:
             topic = db.get(Topic, ex.topic_id)

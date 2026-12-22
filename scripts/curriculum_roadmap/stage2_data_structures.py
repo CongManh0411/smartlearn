@@ -191,10 +191,10 @@ Train: [10, 20, 30, 40] | Val: [50, 60]
                     "prompt_md": "Đoạn mã muốn in danh sách đã sắp xếp tăng dần nhưng lại in ra `None`. Vì sao?",
                     "code_snippet": "scores = [8, 5, 9]\nsorted_scores = scores.sort()\nprint(sorted_scores)",
                     "options_json": [
-                        {"key": "A", "text": "`.sort()` sắp xếp tại chỗ và trả về `None`; muốn nhận list mới phải dùng `sorted(scores)`", "distractor_error_type": None},
-                        {"key": "B", "text": "List số nguyên không gọi được phương thức `.sort()`", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Phải truyền `reverse=False` vào `.sort()` mới trả về list", "distractor_error_type": "application"},
-                        {"key": "D", "text": "Phải ép `list(scores.sort())`", "distractor_error_type": "application"},
+                        {"key": "A", "text": "`.sort()` sửa trực tiếp và trả về `None`; cần list mới hãy dùng `sorted(scores)`", "distractor_error_type": None},
+                        {"key": "B", "text": "Phương thức `.sort()` chỉ sắp xếp tạm thời và tự hoàn tác nếu không gán lại chính biến `scores` ban đầu sau khi gọi hàm", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Phải truyền rõ `reverse=False` hoặc `inplace=False` vào `.sort()` thì phương thức mới trả về danh sách đã sắp xếp", "distractor_error_type": "application"},
+                        {"key": "D", "text": "Cần gọi `scores.sort()` rồi ép kiểu bằng `list(scores.sort())` để lấy kết quả", "distractor_error_type": "application"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "`list.sort()` biến đổi list gốc tại chỗ và luôn trả về `None`. Hãy dùng `sorted(scores)` nếu muốn lấy bản sao đã sắp xếp.",
@@ -208,9 +208,9 @@ Train: [10, 20, 30, 40] | Val: [50, 60]
                     "code_snippet": "nums = [2, 4, 6]\nfor x in nums:\n    if x % 2 == 0:\n        nums.remove(x)\nprint(nums)  # [4]",
                     "options_json": [
                         {"key": "A", "text": "Xóa phần tử ngay trên list đang duyệt làm dịch chỉ số và bỏ sót phần tử kế tiếp", "distractor_error_type": None},
-                        {"key": "B", "text": "Phương thức `.remove()` chỉ xóa được tối đa 2 phần tử", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Toán tử `x % 2 == 0` sai với số 4", "distractor_error_type": "logic"},
-                        {"key": "D", "text": "Phải dùng `tuple` thay cho `list` để xóa an toàn", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "`.remove(x)` xóa theo cơ chế trì hoãn (lazy) nên chỉ áp dụng sau khi vòng lặp kết thúc, khiến phần tử giữa bị giữ lại", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Biểu thức `x % 2 == 0` bị đánh giá sai ở lượt lặp thứ hai vì `x` không tự cập nhật giá trị sau khi gọi `nums.remove(x)`", "distractor_error_type": "logic"},
+                        {"key": "D", "text": "Phải đổi `nums` sang `tuple` để xóa phần tử an toàn hơn", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Không bao giờ vừa duyệt vừa xóa trực tiếp trên chính `list` đó. Hãy tạo list mới bằng List Comprehension: `[x for x in nums if x % 2 != 0]`.",
@@ -234,10 +234,10 @@ Train: [10, 20, 30, 40] | Val: [50, 60]
                     "prompt_md": "Cho `a = [1, 2]`. Sự khác biệt giữa `a.append([3, 4])` và `a.extend([3, 4])` là gì?",
                     "code_snippet": None,
                     "options_json": [
-                        {"key": "A", "text": "Cả hai đều cho kết quả `[1, 2, 3, 4]` giống hệt nhau", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "Cả hai đều sửa `a` tại chỗ và cho `[1, 2, 3, 4]`; `extend` chỉ là tên gọi khác của `append` cho nhiều phần tử", "distractor_error_type": "concept"},
                         {"key": "B", "text": "`append` thêm cả `[3, 4]` làm 1 phần tử (`[1, 2, [3, 4]]`), còn `extend` nối từng phần tử (`[1, 2, 3, 4]`)", "distractor_error_type": None},
-                        {"key": "C", "text": "`extend` trả về list mới không sửa `a`, còn `append` sửa tại chỗ", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "`append` chỉ nhận số nguyên, không nhận được `list`", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "`extend` trả về một list mới và giữ nguyên `a` ban đầu, còn `append` sửa trực tiếp `a` tại chỗ rồi trả về chính `a`", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "`append` chỉ nhận phần tử đơn kiểu số hoặc chuỗi, còn muốn thêm một `list` con bắt buộc dùng `extend`", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "B",
                     "explanation_md": "`append(x)` luôn thêm `x` như đúng 1 phần tử ở cuối list; `extend(iterable)` duyệt qua từng phần tử của `iterable` để nối vào cuối list gốc.",
@@ -266,10 +266,10 @@ Train: [10, 20, 30, 40] | Val: [50, 60]
                     "prompt_md": "Với danh sách lồng nhau `a = [[1, 2], [3, 4]]`, sau khi chạy `b = a.copy()` và `b[0].append(99)`, giá trị của `a` là gì?",
                     "code_snippet": "a = [[1, 2], [3, 4]]\nb = a.copy()\nb[0].append(99)\nprint(a)",
                     "options_json": [
-                        {"key": "A", "text": "`[[1, 2], [3, 4]]` vì `.copy()` đã tách biệt hoàn toàn mọi cấp", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "`[[1, 2], [3, 4]]` vì `.copy()` đã tách biệt hoàn toàn mọi cấp lồng nhau, khác với phép gán tham chiếu trực tiếp `b = a`", "distractor_error_type": "concept"},
                         {"key": "B", "text": "`[[1, 2, 99], [3, 4]]` vì `.copy()` là bản sao nông (shallow copy), vẫn dùng chung list con bên trong", "distractor_error_type": None},
-                        {"key": "C", "text": "`[[1, 2, 99], [3, 4, 99]]`", "distractor_error_type": "code_tracing"},
-                        {"key": "D", "text": "Báo lỗi `AttributeError` vì nested list không có `.copy()`", "distractor_error_type": "syntax"},
+                        {"key": "C", "text": "`[[1, 2, 99], [3, 4, 99]]` vì `b[0]` và `b[1]` cùng tham chiếu tới một list con khi gọi `.copy()` trên mảng 2D", "distractor_error_type": "code_tracing"},
+                        {"key": "D", "text": "Báo lỗi `AttributeError` vì list lồng nhau không hỗ trợ phương thức `.copy()`", "distractor_error_type": "syntax"},
                     ],
                     "correct_answer": "B",
                     "explanation_md": "`list.copy()` và `a[:]` chỉ sao chép nông (shallow copy). Muốn sao chép độc lập mọi tầng lồng nhau phải dùng `copy.deepcopy(a)`.",
@@ -309,10 +309,10 @@ Train: [10, 20, 30, 40] | Val: [50, 60]
                     "prompt_md": "Đoạn mã tạo bảng `2x3` rồi đổi ô `(0, 0)` thành `1`, nhưng cả 2 hàng đều bị đổi thành `[1, 0, 0]`. Nguyên nhân là gì?",
                     "code_snippet": "grid = [[0] * 3] * 2\ngrid[0][0] = 1\nprint(grid)  # [[1, 0, 0], [1, 0, 0]]",
                     "options_json": [
-                        {"key": "A", "text": "Phép `[0] * 3` không hợp lệ cho số nguyên", "distractor_error_type": "syntax"},
-                        {"key": "B", "text": "Chỉ số `grid[0][0]` gán cho toàn bộ cột 0 trong Python", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "Toán tử `*` trong Python không hỗ trợ nhân trực tiếp một danh sách chứa số nguyên lồng nhau như `[[0] * 3] * 2` mà phải viết tường minh", "distractor_error_type": "syntax"},
+                        {"key": "B", "text": "Khi truy cập list 2 chiều, chỉ số `grid[0][0]` luôn hiểu là chọn toàn bộ cột 0 ở mọi hàng thay vì ô giao nhau của hàng 0 và cột 0", "distractor_error_type": "concept"},
                         {"key": "C", "text": "Phép `* 2` nhân bản tham chiếu tới cùng 1 list hàng; phải dùng `[[0] * 3 for _ in range(2)]`", "distractor_error_type": None},
-                        {"key": "D", "text": "Phải dùng `tuple` `((0,) * 3) * 2` mới gán được `grid[0][0] = 1`", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Nên dùng `tuple` `((0,) * 3) * 2` để tránh hai hàng bị đồng bộ", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "C",
                     "explanation_md": "`[[0] * 3] * 2` tạo ra 2 phần tử trỏ tới **cùng một đối tượng list hàng**. Dùng List Comprehension `[[0] * 3 for _ in range(2)]` sẽ tạo 2 hàng độc lập.",
@@ -321,7 +321,7 @@ Train: [10, 20, 30, 40] | Val: [50, 60]
             ],
             "coding_exercises": [
                 {
-                    "title": "Bài tập 2.1: Cắt tập Train/Val & Tạo Cửa sổ trượt (Sliding Window)",
+                    "title": "Bài tập 2.1: Tạo Cửa sổ trượt (Sliding Window) bằng Slicing",
                     "problem_md": """### Đề bài
 Viết hàm `sliding_windows(seq: list[int], window_size: int) -> list[list[int]]` cắt danh sách `seq` thành tất cả các cửa sổ con liên tiếp có độ dài `window_size`.
 - Nếu `window_size <= 0` hoặc `window_size > len(seq)` → trả về `[]`.
@@ -630,9 +630,9 @@ Danh sách vinh danh (thang 100): {'An': 85, 'Chi': 92}
                     "code_snippet": "nums = [-2, 3, -1, 5]\nfixed = [x for x in nums if x > 0 else 0]",
                     "options_json": [
                         {"key": "A", "text": "Khi có `if ... else`, biểu thức điều kiện phải đặt TRƯỚC `for`: `[x if x > 0 else 0 for x in nums]`", "distractor_error_type": None},
-                        {"key": "B", "text": "List Comprehension không hỗ trợ `else`", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Phải đổi dấu ngoặc `[]` thành `{}`", "distractor_error_type": "syntax"},
-                        {"key": "D", "text": "Thiếu dấu hai chấm `:` sau `else`", "distractor_error_type": "syntax"},
+                        {"key": "B", "text": "List Comprehension chỉ hỗ trợ mệnh đề `if`, không cho phép viết nhánh `else`", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Phải đổi dấu ngoặc `[]` sang `{}` khi có `if ... else`", "distractor_error_type": "syntax"},
+                        {"key": "D", "text": "Thiếu dấu hai chấm `:` sau điều kiện `if x > 0` và từ khóa `else`", "distractor_error_type": "syntax"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "`if` sau `for` chỉ dùng để lọc; khi biến đổi 2 nhánh bằng `if-else`, biểu thức 3 ngôi đứng ở đầu: `[x if x > 0 else 0 for x in nums]`.",
@@ -646,9 +646,9 @@ Danh sách vinh danh (thang 100): {'An': 85, 'Chi': 92}
                     "code_snippet": "counts = {}\nfor w in ['py', 'ai', 'py']:\n    counts[w] = counts[w] + 1",
                     "options_json": [
                         {"key": "A", "text": "Thay `counts[w]` bên vế phải bằng `counts.get(w, 0)`", "distractor_error_type": None},
-                        {"key": "B", "text": "Khởi tạo `counts = []` thay vì `{}`", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Đổi `+ 1` thành `+= 1` là hết lỗi", "distractor_error_type": "logic"},
-                        {"key": "D", "text": "Dùng `counts.pop(w)` thay cho `counts[w]`", "distractor_error_type": "application"},
+                        {"key": "B", "text": "Khởi tạo `counts = []` thay vì `{}` để tự động cấp phát vị trí cho từ mới", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Rút gọn thành `counts[w] += 1` để Python tự coi khóa chưa tồn tại bằng `0`", "distractor_error_type": "logic"},
+                        {"key": "D", "text": "Gọi `counts.pop(w)` ở vế phải để lấy giá trị hiện tại rồi cộng thêm `1` an toàn", "distractor_error_type": "application"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Khi khóa `w` chưa tồn tại, `counts[w]` ném `KeyError`. Dùng `counts.get(w, 0) + 1` trả về `0` làm giá trị mặc định an toàn.",
@@ -704,9 +704,9 @@ Danh sách vinh danh (thang 100): {'An': 85, 'Chi': 92}
                     "prompt_md": "Vì sao `len({1, True, 1.0})` trong Python lại trả về `1` thay vì `3`?",
                     "code_snippet": "s = {1, True, 1.0}\nprint(len(s), s)",
                     "options_json": [
-                        {"key": "A", "text": "Vì `set` chỉ cho phép chứa duy nhất một kiểu dữ liệu", "distractor_error_type": "concept"},
-                        {"key": "B", "text": "Vì `True` và `1.0` không phải kiểu hashable nên bị bỏ qua", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Vì Python tự động xóa số thực khỏi `set`", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "Vì `set` chỉ cho phép chứa duy nhất một kiểu dữ liệu, nên các giá trị khác kiểu sau `1` đều bị tự động loại bỏ", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Vì `bool` và `float` là các kiểu dữ liệu không hashable trong Python, nên `set` tự động bỏ qua `True` và `1.0`", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Vì khi đưa vào `set`, Python luôn ép `bool` về số nguyên và bỏ qua mọi số thực `float` để tránh sai số dấu phẩy động", "distractor_error_type": "concept"},
                         {"key": "D", "text": "Vì `1 == True == 1.0` và `hash(1) == hash(True) == hash(1.0)`, bảng băm xem chúng là cùng một phần tử", "distractor_error_type": None},
                     ],
                     "correct_answer": "D",
@@ -747,10 +747,10 @@ Danh sách vinh danh (thang 100): {'An': 85, 'Chi': 92}
                     "prompt_md": "Đoạn mã xóa các sinh viên dưới 5 điểm ra khỏi `scores` văng `RuntimeError: dictionary changed size during iteration`. Cách sửa đúng là gì?",
                     "code_snippet": "scores = {'An': 8, 'Bình': 4, 'Chi': 3}\nfor k, v in scores.items():\n    if v < 5:\n        del scores[k]",
                     "options_json": [
-                        {"key": "A", "text": "Thay `del scores[k]` bằng `scores.pop(k)` ngay trong vòng lặp đó", "distractor_error_type": "logic"},
-                        {"key": "B", "text": "Không xóa trực tiếp khi đang duyệt `scores.items()`; hãy duyệt `list(scores.keys())` hoặc tạo dict mới bằng Dict Comprehension", "distractor_error_type": None},
-                        {"key": "C", "text": "Chuyển `scores` thành `set` trước khi xóa", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Đổi `scores.items()` thành `scores.values()`", "distractor_error_type": "application"},
+                        {"key": "A", "text": "Thay `del scores[k]` bằng `scores.pop(k)` bên trong cùng vòng lặp để tránh lỗi thay đổi kích thước khi duyệt", "distractor_error_type": "logic"},
+                        {"key": "B", "text": "Duyệt `list(scores.keys())` hoặc tạo dict mới bằng Dict Comprehension thay vì xóa trực tiếp", "distractor_error_type": None},
+                        {"key": "C", "text": "Chuyển `scores` thành `set` để có thể xóa phần tử tùy ý ngay khi đang lặp", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Đổi `scores.items()` thành `scores.values()` để tránh khóa dict khi xóa", "distractor_error_type": "application"},
                     ],
                     "correct_answer": "B",
                     "explanation_md": "Python cấm thêm/xóa khóa trực tiếp trên `dict` đang được lặp qua. Hãy viết `scores = {k: v for k, v in scores.items() if v >= 5}` hoặc duyệt bản sao `list(scores)`.",
@@ -759,7 +759,7 @@ Danh sách vinh danh (thang 100): {'An': 85, 'Chi': 92}
             ],
             "coding_exercises": [
                 {
-                    "title": "Bài tập 2.3 (Dự án G2): Thống kê tần suất từ & Lọc Top từ khóa",
+                    "title": "Bài tập 2.3 (Dự án G2): Thống kê tần suất từ bằng Dictionary",
                     "problem_md": """### Đề bài
 Viết hàm `word_frequency(text: str) -> dict[str, int]` đếm tần suất xuất hiện của từng từ (không phân biệt chữ hoa/thường), bỏ qua dấu chấm `.` và dấu phẩy `,`.
 Trả về dictionary có các khóa được **sắp xếp theo thứ tự bảng chữ cái (A → Z)**.
@@ -954,20 +954,20 @@ Hyperparams (**kwargs -> dict): {'lr': 0.001, 'epochs': 30}
 
 ## 3. Lỗi thường gặp (Pitfalls) & Mẹo tối ưu (Best Practices)
 - **BẪY KINH ĐIỂN — Mutable Default Argument:**
-  ```python
-  def add_tag(tag, tags=[]):  # NGUY HIỂM! list [] chỉ tạo 1 lần duy nhất!
-      tags.append(tag)
-      return tags
-  ```
+```python
+def add_tag(tag, tags=[]):  # NGUY HIỂM! list [] chỉ tạo 1 lần duy nhất!
+    tags.append(tag)
+    return tags
+```
   Gọi `add_tag("a")` rồi `add_tag("b")` sẽ ra `["a", "b"]` thay vì `["b"]`!
   - *Cách sửa chuẩn Senior:*
-  ```python
-  def add_tag(tag: str, tags: list[str] | None = None) -> list[str]:
-      if tags is None:
-          tags = []
-      tags.append(tag)
-      return tags
-  ```
+```python
+def add_tag(tag: str, tags: list[str] | None = None) -> list[str]:
+    if tags is None:
+        tags = []
+    tags.append(tag)
+    return tags
+```
 - **Nhầm `print()` với `return`:** `print()` chỉ hiển thị ra màn hình, còn `return` mới giao dữ liệu cho phần code gọi hàm dùng tiếp.
 
 ## 4. Ứng dụng thực tế (Backend / Data / AI)
@@ -1005,10 +1005,20 @@ def increment_global() -> None:
     global counter  # Khai báo rõ ràng khi muốn GÁN LẠI biến global
     counter += 1
 
+def make_counter(start: int = 0):
+    current = start  # Biến thuộc phạm vi Enclosing (E)
+    def step() -> int:
+        nonlocal current  # Cho phép cập nhật biến của hàm bao ngoài mà không dùng global
+        current += 1
+        return current
+    return step
+
 print("Đọc global:", read_global())
 print("Biến local che khuất:", shadow_local(), "| Global vẫn là:", counter)
 increment_global()
 print("Sau khi increment_global():", counter)
+c = make_counter(10)
+print("Bộ đếm nonlocal:", c(), c())
 ```
 
 **Output dự kiến:**
@@ -1016,15 +1026,16 @@ print("Sau khi increment_global():", counter)
 Đọc global: 101
 Biến local che khuất: 5 | Global vẫn là: 100
 Sau khi increment_global(): 101
+Bộ đếm nonlocal: 11 12
 ```
 
 ## 3. Lỗi thường gặp (Pitfalls) & Mẹo tối ưu (Best Practices)
 - **Lỗi `UnboundLocalError`:**
-  ```python
-  x = 10
-  def broken():
-      x = x + 1   # Python thấy có phép gán `x =` nên coi x là LOCAL -> lỗi chưa gán trước khi đọc!
-  ```
+```python
+x = 10
+def broken():
+    x = x + 1   # Python thấy có phép gán `x =` nên coi x là LOCAL -> lỗi chưa gán trước khi đọc!
+```
 - **Lạm dụng từ khóa `global`:** Làm code rối, khó viết unit test và dễ sinh bug khó dò.
 - **Best Practice:** Truyền dữ liệu vào qua **tham số** và lấy kết quả ra qua **`return`** (Pure Function).
 
@@ -1044,7 +1055,7 @@ Sau khi increment_global(): 101
                         {"key": "A", "text": "`tuple` và `dict`", "distractor_error_type": None},
                         {"key": "B", "text": "`list` và `dict`", "distractor_error_type": "concept"},
                         {"key": "C", "text": "`dict` và `tuple`", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "`set` và `list`", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "`list` và `tuple`", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "`*args` gom các đối số vị trí thành `tuple`, còn `**kwargs` gom các đối số từ khóa thành `dict`.",
@@ -1090,9 +1101,9 @@ Sau khi increment_global(): 101
                     "code_snippet": "count = 0\ndef hit():\n    count += 1\nhit()",
                     "options_json": [
                         {"key": "A", "text": "Gán lại biến global trong hàm mà không khai báo `global count` (hoặc tốt hơn là truyền tham số và `return`)", "distractor_error_type": None},
-                        {"key": "B", "text": "Python không cho phép dùng `+=` với số nguyên `0`", "distractor_error_type": "syntax"},
-                        {"key": "C", "text": "Thiếu lệnh `return count`", "distractor_error_type": "logic"},
-                        {"key": "D", "text": "Tên biến `count` trùng với từ khóa của Python", "distractor_error_type": "syntax"},
+                        {"key": "B", "text": "Toán tử `+=` không dùng được cho biến kiểu số nguyên `int` mang giá trị `0` ở ngoài hàm", "distractor_error_type": "syntax"},
+                        {"key": "C", "text": "Thiếu lệnh `return count` ở cuối hàm `hit()` nên không cập nhật được giá trị ra bên ngoài", "distractor_error_type": "logic"},
+                        {"key": "D", "text": "Tên `count` trùng với từ khóa dành riêng của Python nên không thể gán lại giá trị mới", "distractor_error_type": "syntax"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Vì có phép gán `count += 1` trong hàm, Python xem `count` là biến local chưa được khởi tạo. Cần `global count` hoặc truyền qua tham số.",
@@ -1105,10 +1116,10 @@ Sau khi increment_global(): 101
                     "prompt_md": "Hàm `double(n)` dưới đây khiến câu lệnh `print(double(5) + 1)` báo `TypeError: unsupported operand type(s) for +: 'NoneType' and 'int'`. Vì sao?",
                     "code_snippet": "def double(n):\n    print(n * 2)\n\nprint(double(5) + 1)",
                     "options_json": [
-                        {"key": "A", "text": "Hàm chỉ dùng `print()` mà thiếu `return n * 2`, nên kết quả trả về là `None`", "distractor_error_type": None},
-                        {"key": "B", "text": "Không thể cộng `+ 1` ngay sau lời gọi hàm", "distractor_error_type": "syntax"},
-                        {"key": "C", "text": "Thiếu chú thích kiểu `-> int`", "distractor_error_type": "syntax"},
-                        {"key": "D", "text": "Phải viết `n ** 2` thay vì `n * 2`", "distractor_error_type": "logic"},
+                        {"key": "A", "text": "Hàm chỉ gọi `print()` mà không có `return`, nên trả về `None`", "distractor_error_type": None},
+                        {"key": "B", "text": "Python không cho phép dùng toán tử `+ 1` trực tiếp sau lời gọi hàm, phải gán vào biến trung gian", "distractor_error_type": "syntax"},
+                        {"key": "C", "text": "Chưa khai báo kiểu trả về `-> int` nên trình thông dịch tự động xem kết quả của hàm là `NoneType`", "distractor_error_type": "syntax"},
+                        {"key": "D", "text": "Phải dùng `n ** 2` thay cho `n * 2` thì kết quả mới mang kiểu số nguyên cộng được với `1`", "distractor_error_type": "logic"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Hàm không có `return` luôn trả về `None`. Không thể thực hiện `None + 1`.",
@@ -1191,10 +1202,10 @@ Sau khi increment_global(): 101
                     "prompt_md": "Định nghĩa hàm sau bị `SyntaxError` ngay lúc nạp file. Nguyên nhân là gì?",
                     "code_snippet": "def greet(prefix='Hi', name):\n    return f'{prefix} {name}'",
                     "options_json": [
-                        {"key": "A", "text": "Chuỗi mặc định bắt buộc phải dùng dấu nháy kép `\"Hi\"`", "distractor_error_type": "syntax"},
-                        {"key": "B", "text": "Tham số không có giá trị mặc định (`name`) không được đứng sau tham số có giá trị mặc định (`prefix='Hi'`)", "distractor_error_type": None},
-                        {"key": "C", "text": "Không được dùng `f-string` bên trong câu lệnh `return`", "distractor_error_type": "syntax"},
-                        {"key": "D", "text": "Thiếu `*args` giữa `prefix` và `name`", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "Giá trị mặc định dạng chuỗi trong chữ ký hàm bắt buộc dùng dấu nháy kép `\"Hi\"` thay vì nháy đơn", "distractor_error_type": "syntax"},
+                        {"key": "B", "text": "Tham số bắt buộc (`name`) không được đứng sau tham số có mặc định (`prefix='Hi'`)", "distractor_error_type": None},
+                        {"key": "C", "text": "Không thể trả về trực tiếp `f-string` mà không gán qua biến trung gian", "distractor_error_type": "syntax"},
+                        {"key": "D", "text": "Hàm có tham số mặc định bắt buộc khai báo `**kwargs` trước tham số bắt buộc", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "B",
                     "explanation_md": "Theo quy tắc thứ tự tham số Python, các tham số bắt buộc phải đứng trước các tham số có giá trị mặc định: `def greet(name, prefix='Hi'):`.",
@@ -1207,9 +1218,9 @@ Sau khi increment_global(): 101
                     "prompt_md": "Hàm `get_sorted(vals)` được kỳ vọng là Pure Function (không làm thay đổi dữ liệu đầu vào), nhưng sau khi gọi thì `raw` bị thay đổi thứ tự. Vì sao?",
                     "code_snippet": "def get_sorted(vals):\n    vals.sort()\n    return vals\n\nraw = [3, 1, 2]\nout = get_sorted(raw)\nprint(raw)  # [1, 2, 3]",
                     "options_json": [
-                        {"key": "A", "text": "Biến `raw` đang nằm ở Global scope nên luôn tự sắp xếp", "distractor_error_type": "concept"},
-                        {"key": "B", "text": "Thiếu từ khóa `global vals` bên trong hàm", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Lệnh `return vals` làm ghi đè biến `raw` bên ngoài", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "Biến `raw` được khai báo ở Global scope nên mọi hàm nhận nó đều tự động ghi đè lên bản gốc", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Thiếu từ khóa `global vals` để tách biệt phạm vi bộ nhớ giữa hàm và biến bên ngoài", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Câu lệnh `return vals` tự động đồng bộ ngược lại biến `raw` bên ngoài ngay cả khi hàm không gọi `.sort()`", "distractor_error_type": "concept"},
                         {"key": "D", "text": "`vals` nhận cùng tham chiếu với `raw` và `.sort()` sửa tại chỗ; hãy dùng `return sorted(vals)`", "distractor_error_type": None},
                     ],
                     "correct_answer": "D",
@@ -1219,7 +1230,7 @@ Sau khi increment_global(): 101
             ],
             "coding_exercises": [
                 {
-                    "title": "Bài tập 2.5: Hàm tính hóa đơn linh hoạt với *args và **kwargs",
+                    "title": "Bài tập 2.5: Hàm tính hóa đơn linh hoạt với *args và tham số keyword-only",
                     "problem_md": """### Đề bài
 Viết hàm `calc_order_total(*prices: float, discount: float = 0.0, tax: float = 0.0) -> float` thực hiện:
 1. Cộng tổng tất cả các mức giá truyền qua `*prices`.
@@ -1502,9 +1513,9 @@ Fib(35) tức thì: 9227465
                     "code_snippet": None,
                     "options_json": [
                         {"key": "A", "text": "Điều kiện dừng (Base Case) mà lời gọi đệ quy hội tụ về đó", "distractor_error_type": None},
-                        {"key": "B", "text": "Vòng lặp `while True` bên trong hàm", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Biến toàn cục `global` để đếm tầng", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Từ khóa `lambda`", "distractor_error_type": "syntax"},
+                        {"key": "B", "text": "Vòng lặp `while True` kèm `break` bên trong để thoát tầng gọi sâu", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Biến toàn cục `global` để đếm độ sâu và ngắt khi vượt giới hạn", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Từ khóa `lambda` hoặc `nonlocal` ở đầu thân hàm", "distractor_error_type": "syntax"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Thiếu Base Case (hoặc tham số không tiến về Base Case) sẽ làm hàm tự gọi vô tận cho đến khi tràn Call Stack (`RecursionError`).",
@@ -1550,9 +1561,9 @@ Fib(35) tức thì: 9227465
                     "code_snippet": "def rec_sum(n):\n    if n == 0:\n        return 0\n    return n + rec_sum(n + 1)",
                     "options_json": [
                         {"key": "A", "text": "Gọi `rec_sum(n + 1)` đi xa khỏi điểm neo `0`, phải sửa thành `rec_sum(n - 1)`", "distractor_error_type": None},
-                        {"key": "B", "text": "Base case phải trả về `1` thay vì `0`", "distractor_error_type": "logic"},
-                        {"key": "C", "text": "Phải đổi `n == 0` thành `n == 1` mới hết `RecursionError`", "distractor_error_type": "logic"},
-                        {"key": "D", "text": "Thiếu `else:` sau `return 0`", "distractor_error_type": "syntax"},
+                        {"key": "B", "text": "Base case trả về `0` khiến phép cộng không dừng lại được; phải trả về `1` để kết thúc đệ quy", "distractor_error_type": "logic"},
+                        {"key": "C", "text": "Điều kiện dừng `n == 0` không hợp lệ cho tổng từ `1`; phải sửa thành `n == 1` mới tránh được `RecursionError`", "distractor_error_type": "logic"},
+                        {"key": "D", "text": "Thiếu nhánh `else:` sau `return 0` nên hàm luôn gọi đệ quy vô tận", "distractor_error_type": "syntax"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "`n + 1` tăng mãi (`5 -> 6 -> 7 ...`) không bao giờ chạm `0`. Phải giảm `rec_sum(n - 1)`.",
@@ -1566,9 +1577,9 @@ Fib(35) tức thì: 9227465
                     "code_snippet": "students = [('Bình', 9), ('An', 9), ('Chi', 8)]\nranked = sorted(students, key=lambda s: (s[1], s[0]), reverse=True)",
                     "options_json": [
                         {"key": "A", "text": "`reverse=True` đảo ngược cả tên thành Z→A; nên bỏ `reverse=True` và dùng `key=lambda s: (-s[1], s[0])`", "distractor_error_type": None},
-                        {"key": "B", "text": "Tuple không thể làm khóa trả về của `lambda`", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Phải đổi thứ tự thành `(s[0], s[1])`", "distractor_error_type": "logic"},
-                        {"key": "D", "text": "Phải dùng `list.sort()` thay cho `sorted()`", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Hàm `lambda` không thể trả về `tuple` gồm cả kiểu số và chuỗi để so sánh cùng lúc", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Phải đổi thành `(s[0], s[1])` để ưu tiên sắp xếp tên A→Z rồi mới tới điểm giảm dần", "distractor_error_type": "logic"},
+                        {"key": "D", "text": "Hàm `sorted()` không hỗ trợ nhiều tiêu chí; phải dùng `students.sort()` trực tiếp", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Dùng `(-s[1], s[0])` với `reverse=False` (mặc định) giúp điểm lớn (âm nhỏ hơn) đứng trước và tên tăng dần A→Z khi cùng điểm.",
@@ -1592,10 +1603,10 @@ Fib(35) tức thì: 9227465
                     "prompt_md": "Mặc định (không truyền `strict=True`), `list(zip([1, 2, 3], ['a', 'b']))` trả về kết quả nào?",
                     "code_snippet": None,
                     "options_json": [
-                        {"key": "A", "text": "`[(1, 'a'), (2, 'b'), (3, None)]`", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "`[(1, 'a'), (2, 'b'), (3, None)]` (đệm `None` vào)", "distractor_error_type": "concept"},
                         {"key": "B", "text": "`[(1, 'a'), (2, 'b')]` (dừng theo danh sách ngắn hơn)", "distractor_error_type": None},
-                        {"key": "C", "text": "Luôn ném `ValueError` khi khác độ dài", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "`[(1, 'a'), (2, 'b'), (3, 'a')]`", "distractor_error_type": "logic"},
+                        {"key": "C", "text": "Luôn ném `ValueError` khi hai danh sách truyền vào khác độ dài", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "`[(1, 'a'), (2, 'b'), (3, 'a')]` (lặp lại từ đầu)", "distractor_error_type": "logic"},
                     ],
                     "correct_answer": "B",
                     "explanation_md": "`zip()` mặc định dừng ngay khi iterable ngắn nhất hết phần tử. Từ Python 3.10+, truyền `strict=True` nếu muốn bắt lỗi lệch độ dài.",
@@ -1624,9 +1635,9 @@ Fib(35) tức thì: 9227465
                     "prompt_md": "Cơ chế nào giúp decorator `@functools.lru_cache` tăng tốc hàm đệ quy Fibonacci từ `O(2^n)` xuống `O(n)`?",
                     "code_snippet": None,
                     "options_json": [
-                        {"key": "A", "text": "Tự động chạy song song trên nhiều lõi CPU", "distractor_error_type": "concept"},
-                        {"key": "B", "text": "Biên dịch hàm Python sang mã máy C", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Xóa bỏ hoàn toàn Base Case của hàm đệ quy", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "Tự động chia nhánh đệ quy chạy song song trên nhiều lõi CPU bằng đa luồng, bỏ qua giới hạn GIL của Python", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Biên dịch trước hàm Python sang mã máy C (JIT compilation) để giảm thời gian thực thi mỗi lời gọi đệ quy", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Tự động khử đệ quy sang vòng lặp `while` và loại bỏ hoàn toàn Base Case ở thời điểm chạy", "distractor_error_type": "concept"},
                         {"key": "D", "text": "Ghi nhớ (Memoization) kết quả các bài toán con đã tính để tra cứu lại trong `O(1)` thay vì tính lặp", "distractor_error_type": None},
                     ],
                     "correct_answer": "D",
@@ -1667,10 +1678,10 @@ Fib(35) tức thì: 9227465
                     "prompt_md": "Đoạn mã tạo 3 hàm trả về `0, 1, 2` nhưng kết quả lại in `[2, 2, 2]`. Nguyên nhân và cách sửa là gì?",
                     "code_snippet": "funcs = [lambda: i for i in range(3)]\nprint([f() for f in funcs])  # [2, 2, 2]",
                     "options_json": [
-                        {"key": "A", "text": "`range(3)` chỉ sinh ra số `2` lặp lại 3 lần", "distractor_error_type": "code_tracing"},
+                        {"key": "A", "text": "`range(3)` giữ lại phần tử cuối cùng là `2` và lặp lại giá trị đó 3 lần", "distractor_error_type": "code_tracing"},
                         {"key": "B", "text": "Bẫy late-binding: các `lambda` cùng đọc biến `i` sau khi vòng lặp kết thúc (`i=2`); sửa bằng `lambda i=i: i`", "distractor_error_type": None},
-                        {"key": "C", "text": "Không thể đặt `lambda` bên trong List Comprehension", "distractor_error_type": "syntax"},
-                        {"key": "D", "text": "Phải đổi `list` thành `tuple` thì mới giữ được giá trị `0, 1, 2`", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Không thể định nghĩa `lambda` bên trong List Comprehension; phải viết bằng `def` bên ngoài", "distractor_error_type": "syntax"},
+                        {"key": "D", "text": "Do `list` là kiểu khả biến nên ghi đè phần tử cuối; hãy đổi thành `tuple` hoặc `set` để bảo toàn giá trị `0, 1, 2`", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "B",
                     "explanation_md": "Closure trong Python liên kết muộn theo tên biến `i`. Ràng buộc giá trị tại thời điểm tạo hàm bằng tham số mặc định `lambda i=i: i` sẽ cho ra `[0, 1, 2]`.",
@@ -2091,9 +2102,9 @@ Bảng xếp hạng: ['Bình', 'An', 'Chi']
                     "code_snippet": None,
                     "options_json": [
                         {"key": "A", "text": "Mảng phải đã được sắp xếp theo một thứ tự xác định (tăng dần hoặc giảm dần)", "distractor_error_type": None},
-                        {"key": "B", "text": "Mảng không được chứa số âm hoặc số `0`", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Độ dài mảng phải là một lũy thừa của `2`", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Mảng không được có các phần tử trùng lặp", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Mảng chỉ được chứa các số nguyên dương, không có số âm hay số `0` khi tính chỉ số giữa", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Độ dài mảng bắt buộc là lũy thừa của `2` để mỗi bước chia đôi đều không bị dư phần", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Tất cả phần tử phải phân biệt hoàn toàn, không được có giá trị trùng lặp trong mảng gốc", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Binary Search dựa vào tính đơn điệu của mảng đã sắp xếp để loại bỏ một nửa không gian tìm kiếm ở mỗi bước (vẫn xử lý tốt phần tử trùng lặp nếu dùng biến thể Lower/Upper Bound).",
@@ -2122,9 +2133,9 @@ Bảng xếp hạng: ['Bình', 'An', 'Chi']
                     "prompt_md": "Cho tập `ids` có `1_000_000` phần tử. Vì sao chuyển `ids` sang `set` rồi kiểm tra `x in ids_set` nhanh hơn rất nhiều so với `x in ids_list`?",
                     "code_snippet": None,
                     "options_json": [
-                        {"key": "A", "text": "Vì `set` luôn tự sắp xếp tăng dần để chạy Binary Search `O(log n)`", "distractor_error_type": "concept"},
-                        {"key": "B", "text": "Vì `set` nén dữ liệu nhỏ hơn `list` gấp 10 lần", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Vì `list` không hỗ trợ toán tử `in` cho số nguyên", "distractor_error_type": "syntax"},
+                        {"key": "A", "text": "Vì `set` luôn tự động giữ các phần tử theo thứ tự tăng dần nên toán tử `in` chạy được Binary Search trong `O(log n)`", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Vì `set` lưu trữ dữ liệu nén gọn trong bộ nhớ đệm CPU nên đọc toàn bộ phần tử nhanh hơn `list` gấp nhiều lần", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Vì toán tử `in` trên `list` chỉ hỗ trợ tìm chuỗi, còn với số nguyên phải dùng `.index()`", "distractor_error_type": "syntax"},
                         {"key": "D", "text": "Vì `set` dùng bảng băm (Hash Table) tra cứu trung bình `O(1)`, còn `list` phải duyệt tuyến tính `O(n)`", "distractor_error_type": None},
                     ],
                     "correct_answer": "D",
@@ -2138,10 +2149,10 @@ Bảng xếp hạng: ['Bình', 'An', 'Chi']
                     "prompt_md": "Nhận định nào sau đây **ĐÚNG** khi so sánh **Merge Sort** và **Quick Sort** chuẩn?",
                     "code_snippet": None,
                     "options_json": [
-                        {"key": "A", "text": "Quick Sort luôn đảm bảo `O(n log n)` trong mọi trường hợp kể cả tệ nhất", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "Quick Sort luôn đảm bảo `O(n log n)` ở mọi trường hợp kể cả tệ nhất và không cần thêm bộ nhớ phụ cho stack", "distractor_error_type": "concept"},
                         {"key": "B", "text": "Merge Sort đảm bảo `O(n log n)` ở trường hợp tệ nhất và có tính ổn định (stable), nhưng cần `O(n)` bộ nhớ phụ", "distractor_error_type": None},
-                        {"key": "C", "text": "Merge Sort sắp xếp tại chỗ với `O(1)` bộ nhớ phụ và không ổn định", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Quick Sort là thuật toán sắp xếp ổn định (stable) và tốn `O(n²)` bộ nhớ phụ", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Merge Sort sắp xếp tại chỗ với `O(1)` bộ nhớ phụ nhưng không ổn định vì bước trộn hoán đổi phần tử", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Quick Sort là thuật toán ổn định (stable) và luôn tốn `O(n²)` bộ nhớ phụ khi chia mảng bằng phần tử chốt (pivot)", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "B",
                     "explanation_md": "Merge Sort luôn chia đều hai nửa nên trường hợp xấu nhất vẫn là `O(n log n)` và giữ nguyên thứ tự phần tử bằng nhau (stable), đổi lại cần mảng phụ `O(n)`. Quick Sort có thể suy biến về `O(n²)` khi chọn pivot xấu.",
@@ -2154,10 +2165,10 @@ Bảng xếp hạng: ['Bình', 'An', 'Chi']
                     "prompt_md": "Thuật toán **Timsort** đứng sau `sorted()` và `list.sort()` trong Python có đặc điểm nổi bật nào?",
                     "code_snippet": None,
                     "options_json": [
-                        {"key": "A", "text": "Là Quick Sort thuần, không ổn định và tệ nhất `O(n²)`", "distractor_error_type": "concept"},
-                        {"key": "B", "text": "Chỉ sắp xếp được danh sách số nguyên `int`, không hỗ trợ `key=`", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Lai giữa Merge Sort và Insertion Sort, luôn ổn định (stable), tệ nhất `O(n log n)` và đạt `O(n)` trên dữ liệu gần như đã sắp xếp", "distractor_error_type": None},
-                        {"key": "D", "text": "Độ phức tạp thời gian luôn là `O(1)` nhờ bảng băm", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "Là biến thể Quick Sort thuần chọn pivot ngẫu nhiên, không ổn định và suy biến về `O(n²)` ở trường hợp tệ nhất", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Chỉ tối ưu cho danh sách số nguyên `int` đồng nhất và không hỗ trợ hàm trích xuất khóa `key=` khi sắp xếp", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Lai Merge Sort với Insertion Sort, ổn định (stable), tệ nhất `O(n log n)`, đạt `O(n)` khi gần có thứ tự", "distractor_error_type": None},
+                        {"key": "D", "text": "Đạt độ phức tạp thời gian `O(1)` cho mọi danh sách nhờ lưu sẵn chỉ mục sắp xếp trong bảng băm (Hash Table)", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "C",
                     "explanation_md": "Timsort tận dụng các đoạn con đã có thứ tự (runs) bằng Insertion Sort rồi trộn chúng theo kiểu Merge Sort, vừa đảm bảo tính ổn định vừa cực nhanh trên dữ liệu thực tế.",
@@ -2197,10 +2208,10 @@ Bảng xếp hạng: ['Bình', 'An', 'Chi']
                     "prompt_md": "Hàm Binary Search dưới đây bị **vòng lặp vô hạn (Timeout)** khi tìm phần tử không có trong mảng. Lỗi nằm ở đâu?",
                     "code_snippet": "def bsearch(nums, target):\n    left, right = 0, len(nums) - 1\n    while left <= right:\n        mid = (left + right) // 2\n        if nums[mid] == target:\n            return mid\n        elif nums[mid] < target:\n            left = mid\n        else:\n            right = mid\n    return -1",
                     "options_json": [
-                        {"key": "A", "text": "Phải đổi `// 2` thành `/ 2`", "distractor_error_type": "syntax"},
-                        {"key": "B", "text": "Cập nhật `left = mid` và `right = mid` không loại trừ `mid`, gây lặp vô hạn; phải là `left = mid + 1` và `right = mid - 1`", "distractor_error_type": None},
-                        {"key": "C", "text": "Khởi tạo `right` phải là `len(nums)` mới hết lặp vô hạn", "distractor_error_type": "logic"},
-                        {"key": "D", "text": "Thiếu `break` sau câu lệnh `return mid`", "distractor_error_type": "syntax"},
+                        {"key": "A", "text": "Phải đổi phép chia `// 2` thành `/ 2` để `mid` không bị làm tròn xuống lặp lại", "distractor_error_type": "syntax"},
+                        {"key": "B", "text": "Gán `left = mid` và `right = mid` không loại trừ `mid`; phải dùng `mid + 1` và `mid - 1`", "distractor_error_type": None},
+                        {"key": "C", "text": "Khởi tạo `right = len(nums)` và đổi điều kiện thành `while left < right` để tránh bị kẹt biên", "distractor_error_type": "logic"},
+                        {"key": "D", "text": "Thiếu lệnh `break` ngay sau `return mid` nên vòng lặp không dừng được khi tìm thấy hoặc đi qua giữa", "distractor_error_type": "syntax"},
                     ],
                     "correct_answer": "B",
                     "explanation_md": "Khi `left == right` và `nums[mid] != target`, gán `left = mid` hoặc `right = mid` giữ nguyên biên mãi mãi. Phải cập nhật `mid + 1` và `mid - 1`.",
@@ -2240,10 +2251,10 @@ Bảng xếp hạng: ['Bình', 'An', 'Chi']
                     "prompt_md": "Hàm Two-Sum `O(n)` dưới đây trả về sai `[0, 0]` với `nums = [3, 5], target = 6` (dùng cùng 1 phần tử hai lần). Lỗi nằm ở đâu?",
                     "code_snippet": "def two_sum(nums, target):\n    seen = {}\n    for i, x in enumerate(nums):\n        seen[x] = i\n        need = target - x\n        if need in seen:\n            return [seen[need], i]\n    return []",
                     "options_json": [
-                        {"key": "A", "text": "Từ điển `seen` không lưu được số nguyên `3` làm khóa", "distractor_error_type": "concept"},
-                        {"key": "B", "text": "Biểu thức `target - x` bị ngược dấu, phải là `x - target`", "distractor_error_type": "logic"},
-                        {"key": "C", "text": "Ghi `seen[x] = i` TRƯỚC khi kiểm tra `need in seen` nên phần tử `x` tự khớp với chính nó; phải chuyển `seen[x] = i` xuống sau khối `if`", "distractor_error_type": None},
-                        {"key": "D", "text": "Phải sắp xếp `nums` trước khi dùng Hash Map `seen`", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "Dictionary `seen` không nên dùng số nguyên `3` làm khóa vì dễ xung đột chỉ số", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Phép tính `need = target - x` bị ngược dấu; phải viết `need = x - target` thì mới không tự khớp", "distractor_error_type": "logic"},
+                        {"key": "C", "text": "Gán `seen[x] = i` trước khi kiểm tra `need in seen` nên tự khớp; phải đặt sau khối `if`", "distractor_error_type": None},
+                        {"key": "D", "text": "Phải sắp xếp `nums` tăng dần trước khi duyệt với Hash Map `seen`", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "C",
                     "explanation_md": "Khi ghi `seen[3] = 0` trước, phép kiểm tra `need = 6 - 3 = 3 in seen` lập tức đúng với chính chỉ số `0`. Phải kiểm tra `if need in seen:` trước rồi mới lưu `seen[x] = i`.",

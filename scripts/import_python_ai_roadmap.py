@@ -12,8 +12,11 @@ Cách dùng:
 from __future__ import annotations
 
 import argparse
+import copy
 import json
+import random
 import sys
+from collections import defaultdict
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -40,10 +43,59 @@ from scripts.curriculum_roadmap.stage6_machine_learning import STAGE6_COURSE
 ROADMAP_JSON_PATH = ROOT_DIR / "database" / "python_ai_roadmap_curriculum.json"
 
 
+def balance_quiz_options(payload: dict, seed: int = 20261223) -> dict:
+    """
+    Xáo trộn thứ tự phương án A/B/C/D một cách tất định (deterministic) và cân bằng
+    tỷ lệ đáp án đúng theo từng question_type (tránh học viên đoán mò theo chữ A).
+    Đảm bảo đồng bộ chính xác `opt["key"]` và `q["correct_answer"]`.
+    """
+    result = copy.deepcopy(payload)
+    rng = random.Random(seed)
+    keys = ["A", "B", "C", "D"]
+    slot_pool_by_type: dict[str, list[str]] = defaultdict(list)
+
+    for course in result.get("courses", []):
+        for topic in course.get("topics", []):
+            for q in topic.get("questions", []):
+                opts = q.get("options_json")
+                if not isinstance(opts, list) or len(opts) != 4:
+                    continue
+                old_correct = q.get("correct_answer")
+                correct_opt = None
+                distractors = []
+                for opt in opts:
+                    if opt.get("key") == old_correct:
+                        correct_opt = opt
+                    else:
+                        distractors.append(opt)
+                if correct_opt is None or len(distractors) != 3:
+                    continue
+
+                qtype = q.get("question_type", "unknown")
+                if not slot_pool_by_type[qtype]:
+                    batch = keys.copy()
+                    rng.shuffle(batch)
+                    slot_pool_by_type[qtype].extend(batch)
+                target_key = slot_pool_by_type[qtype].pop()
+
+                rng.shuffle(distractors)
+                new_opts = []
+                d_iter = iter(distractors)
+                for k in keys:
+                    chosen = correct_opt if k == target_key else next(d_iter)
+                    new_opt = dict(chosen)
+                    new_opt["key"] = k
+                    new_opts.append(new_opt)
+
+                q["options_json"] = new_opts
+                q["correct_answer"] = target_key
+    return result
+
+
 def build_roadmap_payload() -> dict:
-    return {
+    payload = {
         "schema_version": "smartlearn.curriculum.v1",
-        "track": "Python to Data Science & Machine Learning Engineer (6 Classes - Deep Dive)",
+        "track": "Python cho Data Science & Nhập môn Machine Learning (6 lớp)",
         "courses": [
             STAGE1_COURSE,
             STAGE2_COURSE,
@@ -53,6 +105,7 @@ def build_roadmap_payload() -> dict:
             STAGE6_COURSE,
         ],
     }
+    return balance_quiz_options(payload)
 
 
 def write_roadmap_json(output_path: Path = ROADMAP_JSON_PATH) -> dict:

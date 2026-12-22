@@ -70,8 +70,31 @@ Counter B (độc lập): 1
 | `c_a(5)` | `16` | `0` | `16` |
 | `c_b()` | `16` | `1` | `1` |
 
-## 4. Ứng dụng thực tế (Backend / Data / AI)
-- Tạo factory sinh hàm chuẩn hóa/phân loại cấu hình trước (currying), nền tảng trực tiếp để xây dựng **Decorator**.
+## 4. Ví dụ chạy từng bước: So sánh lỗi Late-Binding trong vòng lặp
+
+```python
+# Sai: cả 3 lambda cùng giữ tham chiếu tới biến `i` sau khi vòng lặp kết thúc (i == 2)
+broken_funcs = [lambda x: x + i for i in range(3)]
+print("Sai (late binding):", [f(10) for f in broken_funcs])
+
+# Đúng: chốt giá trị hiện tại của `i` vào tham số mặc định `offset=i` tại thời điểm tạo hàm
+fixed_funcs = [lambda x, offset=i: x + offset for i in range(3)]
+print("Đúng (default arg):", [f(10) for f in fixed_funcs])
+```
+
+**Output dự kiến:**
+```text
+Sai (late binding): [12, 12, 12]
+Đúng (default arg): [10, 11, 12]
+```
+
+## 5. Lỗi thường gặp (Pitfalls)
+- **Quên từ khóa `nonlocal` khi gán lại biến Enclosing:** `count += step` trong hàm con sẽ văng `UnboundLocalError: cannot access local variable 'count' where it is not associated with a value`.
+- **Dính bẫy late-binding khi tạo nhiều hàm/callback trong vòng lặp `for`:** Các hàm con chỉ đọc biến vòng lặp tại lúc **được gọi**, không phải lúc **được tạo** → chốt giá trị bằng tham số mặc định (`offset=i`) hoặc tách factory function.
+- **Nhầm `nonlocal` với `global`:** `nonlocal` sửa biến ở hàm bao ngoài gần nhất; `global` trỏ hẳn ra module scope (bỏ qua hàm bao ngoài).
+
+## 6. Ứng dụng thực tế (Backend / Data / AI)
+- Tạo factory sinh hàm chuẩn hóa/phân loại cấu hình trước (currying), nền tảng trực tiếp để xây dựng **Decorator** ở bài kế tiếp.
 """,
                 },
                 {
@@ -124,11 +147,50 @@ print("Kết quả:", fetch_data(), "| Tên hàm gốc:", fetch_data.__name__)
 Kết quả: DATA_OK | Tên hàm gốc: fetch_data
 ```
 
-## 3. Lỗi thường gặp (Pitfalls) & Mẹo tối ưu (Best Practices)
-- **Quên `@wraps(func)`:** Làm `func.__name__` bị biến thành `'wrapper'`, gây hỏng tài liệu OpenAPI/FastAPI và công cụ logging/profiling!
-- **Quên `return func(*args, **kwargs)` trong `wrapper`:** Hàm được trang trí luôn trả về `None`!
+## 3. Ví dụ chạy từng bước: Thứ tự thực thi khi chồng nhiều Decorator (`@outer` trên `@inner`)
 
-## 4. Ứng dụng thực tế (Backend / Data / AI)
+```python
+from functools import wraps
+
+def log_step(tag: str):
+    def decorator(func):
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            print(f"-> Vào {tag}")
+            res = func(*args, **kwargs)
+            print(f"<- Ra {tag} (kq={res})")
+            return res
+        return wrapper
+    return decorator
+
+@log_step("OUTER")   # Tương đương: add = log_step("OUTER")(log_step("INNER")(add))
+@log_step("INNER")
+def add(a: int, b: int) -> int:
+    print(f"   Tính {a} + {b}")
+    return a + b
+
+print("Kết quả cuối:", add(2, 3))
+```
+
+**Output dự kiến:**
+```text
+-> Vào OUTER
+-> Vào INNER
+   Tính 2 + 3
+<- Ra INNER (kq=5)
+<- Ra OUTER (kq=5)
+Kết quả cuối: 5
+```
+
+> **Quy tắc ghi nhớ:** Decorator được **áp dụng từ dưới lên trên** khi định nghĩa hàm, nhưng khi gọi hàm thì lớp **ngoài cùng chạy trước** (kiểu củ hành: `OUTER → INNER → hàm gốc → INNER → OUTER`).
+
+## 4. Lỗi thường gặp (Pitfalls) & Mẹo tối ưu (Best Practices)
+- **Quên `@wraps(func)`:** Làm `func.__name__` và `func.__doc__` bị biến thành `'wrapper'`, gây hỏng tài liệu OpenAPI/FastAPI và công cụ logging/profiling!
+- **Quên `return func(*args, **kwargs)` trong `wrapper`:** Hàm được trang trí chạy xong nhưng luôn trả về `None`!
+- **Quên `*args, **kwargs` trong chữ ký `wrapper`:** Chỉ dùng được cho hàm không tham số; hễ áp lên hàm có tham số là văng `TypeError`.
+- **Thực thi hàm ngay trong decorator (`return func(...)` thay vì `return wrapper`):** Khiến hàm chạy ngay lúc `import` thay vì lúc được gọi!
+
+## 5. Ứng dụng thực tế (Backend / Data / AI)
 - **Backend:** `@app.get("/api/courses")` (FastAPI), `@login_required`, `@rate_limit`.
 - **Data / AI:** `@torch.no_grad()`, `@functools.lru_cache`, `@retry` khi gọi API LLM (Gemini/OpenAI).
 """,
@@ -159,9 +221,9 @@ Kết quả: DATA_OK | Tên hàm gốc: fetch_data
                     "code_snippet": None,
                     "options_json": [
                         {"key": "A", "text": "Để bảo toàn metadata (`__name__`, `__doc__`, chữ ký hàm) của hàm gốc `func`", "distractor_error_type": None},
-                        {"key": "B", "text": "Để giúp decorator chạy song song đa luồng", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Không có `@wraps` thì Python báo `SyntaxError`", "distractor_error_type": "syntax"},
-                        {"key": "D", "text": "Để tự động lưu cache kết quả hàm", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Để Python chuyển tiếp đúng `*args` và `**kwargs` từ hàm `wrapper` xuống hàm gốc `func`", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Vì thiếu `@wraps` khiến `wrapper` không được nhận diện là decorator hợp lệ và báo `SyntaxError`", "distractor_error_type": "syntax"},
+                        {"key": "D", "text": "Để tự động lưu cache kết quả trả về như `@functools.lru_cache`", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Không có `@wraps(func)`, tên hàm sẽ bị đổi thành `'wrapper'` và docstring gốc bị mất.",
@@ -191,9 +253,9 @@ Kết quả: DATA_OK | Tên hàm gốc: fetch_data
                     "code_snippet": "def log_call(func):\n    def wrapper(*args, **kwargs):\n        print('Calling', func.__name__)\n        func(*args, **kwargs)\n    return wrapper",
                     "options_json": [
                         {"key": "A", "text": "Thiếu `return` trước `func(*args, **kwargs)` bên trong `wrapper`", "distractor_error_type": None},
-                        {"key": "B", "text": "Thiếu dấu ngoặc `()` ở `return wrapper()`", "distractor_error_type": "syntax"},
-                        {"key": "C", "text": "Không được dùng `*args, **kwargs` trong `wrapper`", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Phải đổi `print` sang `return`", "distractor_error_type": "logic"},
+                        {"key": "B", "text": "Phải viết `return wrapper()` có dấu ngoặc mới gọi hàm bọc", "distractor_error_type": "syntax"},
+                        {"key": "C", "text": "Thiếu `@wraps(func)` nên `wrapper` không tự chuyển tiếp giá trị trả về", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Phải gọi `func(*args, **kwargs)` trước `print`", "distractor_error_type": "logic"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "`wrapper` đã gọi `func(*args, **kwargs)` nhưng không `return` kết quả của nó ra ngoài.",
@@ -207,9 +269,9 @@ Kết quả: DATA_OK | Tên hàm gốc: fetch_data
                     "code_snippet": "def make_inc():\n    n = 0\n    def inc():\n        n += 1\n        return n\n    return inc",
                     "options_json": [
                         {"key": "A", "text": "Thêm `nonlocal n` ở đầu hàm `inc()`", "distractor_error_type": None},
-                        {"key": "B", "text": "Thêm `global n` ở đầu hàm `inc()`", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Đổi `n = 0` thành `self.n = 0`", "distractor_error_type": "syntax"},
-                        {"key": "D", "text": "Xóa dòng `return n`", "distractor_error_type": "logic"},
+                        {"key": "B", "text": "Thêm `global n` ở đầu hàm `inc()` vì `n` nằm ngoài hàm con", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Đổi `n += 1` thành `n = n + 1` để Python không báo lỗi toán tử gán", "distractor_error_type": "syntax"},
+                        {"key": "D", "text": "Dùng tham số mặc định `def inc(n=n):` rồi trả về `n` sau khi cộng thêm 1", "distractor_error_type": "logic"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "`n` thuộc Enclosing Scope (không phải Global Scope), nên muốn gán lại trong hàm lồng phải khai báo `nonlocal n`.",
@@ -233,10 +295,10 @@ Kết quả: DATA_OK | Tên hàm gốc: fetch_data
                     "prompt_md": "Phát biểu nào mô tả đúng khái niệm **Higher-Order Function** (Hàm bậc cao) trong Python?",
                     "code_snippet": None,
                     "options_json": [
-                        {"key": "A", "text": "Hàm chỉ nhận tham số là số nguyên hoặc chuỗi", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "Hàm chỉ nhận và xử lý các kiểu dữ liệu phức hợp như `list`, `dict` hoặc đối tượng tùy chỉnh", "distractor_error_type": "concept"},
                         {"key": "B", "text": "Hàm nhận một hoặc nhiều hàm khác làm đối số, hoặc trả về một hàm làm kết quả", "distractor_error_type": None},
-                        {"key": "C", "text": "Hàm bắt buộc phải gọi đệ quy chính nó", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Hàm chỉ có thể định nghĩa bên trong một `class`", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Hàm gọi đệ quy chính nó với điều kiện dừng rõ ràng để chia nhỏ bài toán", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Hàm được khai báo bên trong một `class` và truy cập trực tiếp `self`", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "B",
                     "explanation_md": "Vì hàm trong Python là đối tượng hạng nhất (first-class object), Higher-Order Function có thể nhận hàm khác (như `sorted(..., key=...)`, `map`, `filter`) hoặc trả về một hàm mới (như factory/decorator).",
@@ -297,10 +359,10 @@ Kết quả: DATA_OK | Tên hàm gốc: fetch_data
                     "prompt_md": "Đoạn code muốn tạo 3 hàm cộng thêm `0, 1, 2` nhưng `adders[0](10)` lại trả về `12` thay vì `10`. Cách sửa chuẩn là gì?",
                     "code_snippet": "adders = []\nfor step in range(3):\n    adders.append(lambda x: x + step)\nprint(adders[0](10))",
                     "options_json": [
-                        {"key": "A", "text": "Đổi `lambda x: x + step` thành `lambda x, s=step: x + s` để chốt giá trị `step` tại mỗi vòng lặp", "distractor_error_type": None},
-                        {"key": "B", "text": "Thêm `nonlocal step` bên trong `lambda`", "distractor_error_type": "syntax"},
-                        {"key": "C", "text": "Đổi `range(3)` thành `range(1, 4)`", "distractor_error_type": "logic"},
-                        {"key": "D", "text": "Bọc `adders` bằng `tuple(adders)`", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "Đổi thành `lambda x, s=step: x + s` để chốt giá trị `step` tại từng vòng lặp", "distractor_error_type": None},
+                        {"key": "B", "text": "Thêm `nonlocal step` ngay trong `lambda` để khóa biến", "distractor_error_type": "syntax"},
+                        {"key": "C", "text": "Tạo biến trung gian `cur = step` trong vòng lặp rồi viết `lambda x: x + cur`", "distractor_error_type": "logic"},
+                        {"key": "D", "text": "Chuyển `adders` sang `tuple(adders)` sau vòng lặp để đóng băng các closure bên trong", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Giá trị mặc định của tham số hàm (`s=step`) được định giá ngay tại thời điểm định nghĩa `lambda`, giúp tránh bẫy late binding của vòng lặp.",
@@ -355,7 +417,7 @@ def count_calls(func):
                     ],
                 },
                 {
-                    "title": "Bài tập 4.2: Decorator kiểm tra kiểu đầu vào & Retry tự động",
+                    "title": "Bài tập 4.2: Decorator có tham số Retry tự động (retry_on_value_error)",
                     "problem_md": """### Đề bài
 Viết decorator có tham số `retry_on_value_error(max_attempts: int)` sử dụng `@wraps(func)`:
 - Thử gọi `func(*args, **kwargs)` tối đa `max_attempts` lần.
@@ -393,6 +455,65 @@ def retry_on_value_error(max_attempts: int):
                         {"input_data": "@retry_on_value_error(2)\ndef bad():\n    raise ValueError('boom')\ntry:\n    bad()\nexcept ValueError as e:\n    print(str(e))", "expected_output": "boom", "is_hidden": False, "order_index": 2, "description": "Mẫu 2: hết lượt vẫn ném lại lỗi"},
                         {"input_data": "c={'n':0}\n@retry_on_value_error(5)\ndef ok():\n    c['n']+=1\n    return 99\nprint(ok(), c['n'])", "expected_output": "99 1", "is_hidden": True, "order_index": 3, "description": "Ẩn 1: thành công ngay lần 1 không lặp thừa"},
                         {"input_data": "@retry_on_value_error(3)\ndef type_err():\n    raise TypeError('wrong type')\ntry:\n    type_err()\nexcept TypeError as e:\n    print(type(e).__name__, str(e))", "expected_output": "TypeError wrong type", "is_hidden": True, "order_index": 4, "description": "Ẩn 2: không nuốt ngoại lệ khác ValueError"},
+                    ],
+                },
+                {
+                    "title": "Bài tập 4.2c: Decorator kiểm tra kiểu đầu vào (enforce_types)",
+                    "problem_md": """### Đề bài
+Viết decorator có tham số `enforce_types(*expected_types)` sử dụng `@functools.wraps(func)` để kiểm tra kiểu dữ liệu của các **đối số vị trí (`args`)** trước khi gọi `func`:
+1. Đối chiếu từng cặp `(arg, expected_type)` bằng `zip(args, expected_types)`.
+2. Nếu `not isinstance(arg, expected_type)` → ném ngoại lệ `TypeError` với thông báo rõ ràng.
+   - **Lưu ý bẫy `bool` là lớp con của `int` trong Python:** Nếu `expected_type is int` và `isinstance(arg, bool)` thì vẫn phải coi là **sai kiểu** và ném `TypeError`.
+3. Nếu tất cả các đối số vị trí được khai báo kiểu đều hợp lệ, trả về `func(*args, **kwargs)`.
+4. Bảo toàn `__name__` và `__doc__` của hàm gốc bằng `@wraps(func)`.
+
+### Ràng buộc dữ liệu
+- Chỉ kiểm tra các cặp tương ứng trong `zip(args, expected_types)`; các đối số dư hoặc `kwargs` được chuyển tiếp nguyên vẹn cho `func`.
+
+### Ví dụ
+```python
+@enforce_types(int, int)
+def multiply(a, b):
+    return a * b
+
+multiply(3, 4)      # -> 12
+multiply(3, "4")    # -> TypeError
+multiply(True, 4)   # -> TypeError
+```""",
+                    "starter_code": """from functools import wraps
+
+def enforce_types(*expected_types):
+    # Viết decorator 3 tầng kiểm tra kiểu args (chặn bool khi expected_type là int)
+    pass
+""",
+                    "solution_code": """from functools import wraps
+
+def enforce_types(*expected_types):
+    def decorator(func):
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            for idx, (arg, expected) in enumerate(zip(args, expected_types)):
+                if expected is int and isinstance(arg, bool):
+                    raise TypeError(f"Arg {idx} must be int, got bool")
+                if not isinstance(arg, expected):
+                    raise TypeError(
+                        f"Arg {idx} must be {expected.__name__}, got {type(arg).__name__}"
+                    )
+            return func(*args, **kwargs)
+        return wrapper
+    return decorator
+""",
+                    "difficulty_weight": 2,
+                    "hint_level_1": "Dùng cấu trúc 3 tầng `enforce_types(*expected_types)` -> `decorator(func)` -> `wrapper(*args, **kwargs)` và gắn `@wraps(func)` lên `wrapper`.",
+                    "hint_level_2": "Duyệt `for idx, (arg, expected) in enumerate(zip(args, expected_types)):` và nhớ kiểm tra riêng `if expected is int and isinstance(arg, bool): raise TypeError(...)`.",
+                    "primary_error_type": "application",
+                    "time_limit_sec": 3,
+                    "test_cases": [
+                        {"input_data": "@enforce_types(int, int)\ndef mul(a, b):\n    '''Multiply'''\n    return a * b\nprint(mul(3, 4), mul.__name__, mul.__doc__)", "expected_output": "12 mul Multiply", "is_hidden": False, "order_index": 1, "description": "Mẫu 1: đúng kiểu và bảo toàn metadata"},
+                        {"input_data": "@enforce_types(int, str)\ndef repeat(n, text):\n    return text * n\ntry:\n    repeat('2', 'hi')\nexcept TypeError:\n    print('TYPE_ERR')", "expected_output": "TYPE_ERR", "is_hidden": False, "order_index": 2, "description": "Mẫu 2: sai kiểu đối số đầu"},
+                        {"input_data": "@enforce_types(int, int)\ndef add(a, b):\n    return a + b\ntry:\n    add(True, 5)\nexcept TypeError:\n    print('BOOL_REJECTED')", "expected_output": "BOOL_REJECTED", "is_hidden": True, "order_index": 3, "description": "Ẩn 1: chặn bẫy bool là lớp con của int"},
+                        {"input_data": "@enforce_types(str)\ndef greet(name, greeting='Hi'):\n    return f'{greeting} {name}'\nprint(greet('An', greeting='Hello'))", "expected_output": "Hello An", "is_hidden": True, "order_index": 4, "description": "Ẩn 2: chuyển tiếp nguyên vẹn kwargs"},
+                        {"input_data": "@enforce_types(float, int)\ndef scale(val, k=2):\n    return val * k\nprint(scale(2.5))", "expected_output": "5.0", "is_hidden": True, "order_index": 5, "description": "Ẩn 3: ít đối số vị trí hơn expected_types (dùng giá trị mặc định)"},
                     ],
                 },
                 {
@@ -583,9 +704,9 @@ c1 == c2 tự sinh nhờ @dataclass: True
                     "code_snippet": None,
                     "options_json": [
                         {"key": "A", "text": "`__init__`, `__repr__`, và `__eq__`", "distractor_error_type": None},
-                        {"key": "B", "text": "`__add__`, `__sub__`, và `__mul__`", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "`__enter__` và `__exit__`", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "`__iter__` và `__next__`", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "`__init__`, `__repr__`, `__eq__`, và `__hash__`", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "`__init__`, `__str__`, `__eq__`, và `__lt__`", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "`__copy__` và `__deepcopy__`", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "`@dataclass` loại bỏ boilerplate bằng cách tự sinh `__init__`, `__repr__`, và `__eq__` dựa trên các trường khai báo kiểu.",
@@ -631,9 +752,9 @@ c1 == c2 tự sinh nhờ @dataclass: True
                     "code_snippet": "@dataclass\nclass Order:\n    code: str\n    items: list[str] = []",
                     "options_json": [
                         {"key": "A", "text": "Thay `= []` bằng `= field(default_factory=list)`", "distractor_error_type": None},
-                        {"key": "B", "text": "Xóa bỏ chú thích kiểu `: list[str]`", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Thêm `frozen=True` vào `@dataclass`", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Đổi `list[str]` thành `tuple[str]` rồi vẫn gán `= []`", "distractor_error_type": "logic"},
+                        {"key": "B", "text": "Bỏ chú thích kiểu `: list[str]` vì dataclass chỉ cấm mutable với field có type hint", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Thêm `frozen=True` vào `@dataclass` để ngăn người dùng sửa danh sách `items`", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Đổi giá trị mặc định thành `= list()` thay vì `= []` để mỗi object có list riêng", "distractor_error_type": "logic"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Trong `@dataclass`, giá trị mặc định dạng mutable (`list`, `dict`, `set`) phải khai báo qua `field(default_factory=list)`.",
@@ -646,10 +767,10 @@ c1 == c2 tự sinh nhờ @dataclass: True
                     "prompt_md": "Lớp `@dataclass(frozen=True)` được dùng cho `Point(x, y)`. Khi chạy `p.x = 10` bị `FrozenInstanceError`. Vì sao?",
                     "code_snippet": "@dataclass(frozen=True)\nclass Point:\n    x: int\n    y: int\np = Point(1, 2)\np.x = 10",
                     "options_json": [
-                        {"key": "A", "text": "`frozen=True` làm đối tượng trở nên bất biến (immutable), không thể gán lại thuộc tính sau khi tạo", "distractor_error_type": None},
-                        {"key": "B", "text": "`Point` thiếu hàm `__init__`", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Thuộc tính `x` phải đặt tên là `_x`", "distractor_error_type": "syntax"},
-                        {"key": "D", "text": "Kiểu `int` không thể gán lại trong dataclass", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "`frozen=True` làm đối tượng bất biến, không cho phép gán lại thuộc tính sau khi khởi tạo", "distractor_error_type": None},
+                        {"key": "B", "text": "`Point` thiếu `__init__` tường minh nên bị khóa thuộc tính", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Phải dùng `setattr(p, 'x', 10)` thay vì gán `p.x = 10`", "distractor_error_type": "syntax"},
+                        {"key": "D", "text": "Kiểu `int` là bất biến nên không thể gán đè lên field đã khai báo kiểu `int` trong dataclass", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "`frozen=True` khóa mọi phép gán thuộc tính để đảm bảo tính bất biến và giúp instance trở nên hashable (dùng được làm key trong dict/set).",
@@ -673,10 +794,10 @@ c1 == c2 tự sinh nhờ @dataclass: True
                     "prompt_md": "Sự khác biệt thiết kế giữa phương thức `__repr__` và `__str__` trong Python là gì?",
                     "code_snippet": None,
                     "options_json": [
-                        {"key": "A", "text": "`__repr__` hướng tới lập trình viên (tường minh để debug), còn `__str__` hướng tới người dùng cuối (dễ đọc)", "distractor_error_type": None},
-                        {"key": "B", "text": "`__str__` chỉ dùng cho kiểu `int`, còn `__repr__` dùng cho `list`", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Bắt buộc phải viết cả hai nếu không `print(obj)` sẽ văng lỗi", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "`__repr__` trả về `bytes`, còn `__str__` trả về `str`", "distractor_error_type": "syntax"},
+                        {"key": "A", "text": "`__repr__` phục vụ lập trình viên (tường minh, debug); `__str__` phục vụ người dùng cuối (dễ đọc)", "distractor_error_type": None},
+                        {"key": "B", "text": "`__repr__` chỉ được gọi trong REPL tương tác, còn `str(obj)` luôn báo lỗi nếu lớp chưa viết `__str__`", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "`__repr__` chỉ dùng để tạo chuỗi sao chép khởi tạo, còn `print(obj)` sẽ bỏ qua nó dù lớp chưa có `__str__`", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "`__repr__` bắt buộc phải trả về đối tượng `bytes` mã hóa UTF-8, còn `__str__` bắt buộc trả về `str`", "distractor_error_type": "syntax"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Nếu lớp chỉ cài đặt `__repr__` mà không cài `__str__`, Python sẽ dùng `__repr__` làm phương án dự phòng cho cả `print()` và `str()`.",
@@ -689,10 +810,10 @@ c1 == c2 tự sinh nhờ @dataclass: True
                     "prompt_md": "Điều gì xảy ra lúc **chạy chương trình (runtime)** khi bạn gọi hàm có Type Hint `def add(a: int, b: int) -> int:` bằng đối số chuỗi `add('Py', '3')`?",
                     "code_snippet": "def add(a: int, b: int) -> int:\n    return a + b\nprint(add('Py', '3'))",
                     "options_json": [
-                        {"key": "A", "text": "Python ném ngay `TypeError` vì sai Type Hint", "distractor_error_type": "concept"},
-                        {"key": "B", "text": "Python tự ép `'Py'` và `'3'` sang `int`", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "Python tự kiểm tra chữ ký hàm lúc gọi và ném `TypeError` ngay khi đối số không khớp kiểu `int`", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Python tự động ép `'Py'` và `'3'` sang `int` rồi ném `ValueError` khi ép kiểu thất bại", "distractor_error_type": "concept"},
                         {"key": "C", "text": "Chương trình vẫn chạy bình thường và in ra `'Py3'` vì Type Hint không bị cưỡng chế lúc runtime", "distractor_error_type": None},
-                        {"key": "D", "text": "Python báo `SyntaxError` trước khi chạy", "distractor_error_type": "syntax"},
+                        {"key": "D", "text": "Trình thông dịch báo `SyntaxError` ở giai đoạn biên dịch bytecode do sai kiểu đã khai báo", "distractor_error_type": "syntax"},
                     ],
                     "correct_answer": "C",
                     "explanation_md": "Type Hint trong Python chỉ phục vụ IDE, kiểm tra tĩnh (`mypy`/`pyright`) và thư viện đọc metadata như `Pydantic`/`FastAPI`; trình thông dịch không tự chặn sai kiểu lúc runtime.",
@@ -737,10 +858,10 @@ c1 == c2 tự sinh nhờ @dataclass: True
                     "prompt_md": "Định nghĩa `@dataclass` dưới đây báo `TypeError: non-default argument 'title' follows default argument`. Nguyên nhân và cách sửa là gì?",
                     "code_snippet": "from dataclasses import dataclass\n\n@dataclass\nclass Lesson:\n    minutes: int = 15\n    title: str",
                     "options_json": [
-                        {"key": "A", "text": "Đưa trường bắt buộc `title: str` lên trước trường có giá trị mặc định `minutes: int = 15` (hoặc dùng `kw_only=True`)", "distractor_error_type": None},
-                        {"key": "B", "text": "Xóa chú thích kiểu `: str` của `title`", "distractor_error_type": "syntax"},
-                        {"key": "C", "text": "Đổi `minutes: int = 15` thành `minutes = 15`", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Bắt buộc thêm `frozen=True`", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "Đưa `title: str` lên trước `minutes: int = 15` (hoặc bật `kw_only=True`)", "distractor_error_type": None},
+                        {"key": "B", "text": "Thiếu `@property` phía trên `title: str` nên dataclass báo lỗi", "distractor_error_type": "syntax"},
+                        {"key": "C", "text": "Trong Python 3, mọi field kiểu `int` luôn phải khai báo sau cùng dù có mặc định hay không", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Thiếu tham số `order=True` trong `@dataclass` nên Python không tự sắp xếp lại field", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Giống quy tắc tham số hàm trong `__init__`, mọi trường không có giá trị mặc định phải đứng trước các trường có giá trị mặc định (trừ khi bật `kw_only=True` ở Python 3.10+).",
@@ -899,7 +1020,7 @@ def cart_total(items: list[CartItem]) -> float:
                 {
                     "title": "Bài tập 4.4b: Lớp MiniDataset hỗ trợ Dunder (__len__, __getitem__, __contains__, __add__)",
                     "problem_md": """### Đề bài
-Xây dựng lớp `MiniDataset(records: list[dict])` mô phỏng tập dữ liệu kiểu PyTorch `Dataset` với các Dunder Methods:
+Xây dựng lớp `MiniDataset(records: list[dict])` mô phỏng tập dữ liệu ML theo phong cách Pythonic `Dataset` với các Dunder Methods:
 - `__init__(self, records: list[dict])`: lưu bản sao nông `list(records)` vào `self.records`.
 - `__len__(self) -> int`: trả về số lượng bản ghi.
 - `__getitem__(self, idx: int | slice)`: nếu `idx` là `slice`, trả về một `MiniDataset` mới chứa lát cắt đó; nếu là `int`, trả về đúng bản ghi `dict` tại chỉ số `idx`.
@@ -981,6 +1102,12 @@ print("Mã khóa học:", course_codes)
 logging.basicConfig(level=logging.INFO, format="[%(levelname)s] %(message)s")
 logger = logging.getLogger("smartlearn")
 logger.info("Đã trích xuất thành công %d email", len(emails))
+
+# 3. Thay thế chuỗi với re.sub() & backreference (\\1) + Named Groups (?P<name>...)
+masked = re.sub(r"\\b0\\d{6}(\\d{3})\\b", r"0******\\1", "Gọi 0912345678")
+log_re = re.compile(r"^\\[(?P<level>INFO|ERROR)\\]\\s+(?P<msg>.+)$")
+m = log_re.match("[ERROR] timeout")
+print("Masked:", masked, "| Parsed:", m.group("level"), m.group("msg"))
 ```
 
 **Output dự kiến:**
@@ -988,6 +1115,7 @@ logger.info("Đã trích xuất thành công %d email", len(emails))
 Emails: ['mentor@smartlearn.vn', 'ai.team@company.org']
 Mã khóa học: ['PY-G4', 'PY-G5']
 [INFO] Đã trích xuất thành công 2 email
+Masked: Gọi 0******678 | Parsed: ERROR timeout
 ```
 
 ## 3. Lỗi thường gặp (Pitfalls)
@@ -1059,9 +1187,9 @@ Deep copy: [64, 32, 999]
                     "code_snippet": None,
                     "options_json": [
                         {"key": "A", "text": "`re.match()` chỉ khớp từ đầu chuỗi, còn `re.search()` tìm khớp ở bất kỳ vị trí nào trong chuỗi", "distractor_error_type": None},
-                        {"key": "B", "text": "`re.match()` tìm tất cả kết quả; `re.search()` chỉ tìm 1 kết quả", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "`re.search()` không phân biệt chữ hoa/thường", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Hai hàm hoàn toàn giống nhau", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "`re.match()` trả về danh sách mọi kết quả khớp; `re.search()` chỉ trả về kết quả đầu tiên", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "`re.search()` tự động bỏ qua phân biệt hoa/thường khi quét toàn bộ chuỗi", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "`re.match()` chỉ dùng cho chuỗi đơn dòng, còn `re.search()` cho đa dòng", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "`re.match` neo tại vị trí 0 của chuỗi; muốn tìm trong toàn chuỗi dùng `re.search` hoặc `re.findall`.",
@@ -1092,7 +1220,7 @@ Deep copy: [64, 32, 999]
                     "options_json": [
                         {"key": "A", "text": "`DEBUG < INFO < WARNING < ERROR < CRITICAL`", "distractor_error_type": None},
                         {"key": "B", "text": "`INFO < DEBUG < WARNING < ERROR < CRITICAL`", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "`TRACE < INFO < ALERT < FATAL`", "distractor_error_type": "syntax"},
+                        {"key": "C", "text": "`TRACE < DEBUG < INFO < WARNING < ERROR < CRITICAL`", "distractor_error_type": "syntax"},
                         {"key": "D", "text": "`WARNING < INFO < DEBUG < ERROR < CRITICAL`", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
@@ -1107,9 +1235,9 @@ Deep copy: [64, 32, 999]
                     "code_snippet": "def clone_config(cfg: dict) -> dict:\n    return cfg.copy()",
                     "options_json": [
                         {"key": "A", "text": "Dùng `copy.deepcopy(cfg)` thay cho `cfg.copy()`", "distractor_error_type": None},
-                        {"key": "B", "text": "Dùng `dict(cfg)` thay cho `cfg.copy()`", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Dùng `{**cfg}` thay cho `cfg.copy()`", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Trả về trực tiếp `cfg`", "distractor_error_type": "logic"},
+                        {"key": "B", "text": "Dùng `dict(cfg)` thay cho `cfg.copy()` để tạo một dictionary hoàn toàn độc lập ở mọi cấp", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Dùng cú pháp giải nén `{**cfg}` để sao chép đệ quy các dictionary lồng bên trong", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Duyệt từng key rồi gán `new[k] = v` vào một dict rỗng để ngắt tham chiếu tới dict con", "distractor_error_type": "logic"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Cả `cfg.copy()`, `dict(cfg)` và `{**cfg}` đều chỉ là **shallow copy**. Chỉ `copy.deepcopy(cfg)` mới sao chép độc lập dict lồng nhau.",
@@ -1123,9 +1251,9 @@ Deep copy: [64, 32, 999]
                     "code_snippet": "import re\nm = re.match(r'\\d{10}', 'SĐT của tôi là 0912345678')",
                     "options_json": [
                         {"key": "A", "text": "`re.match` chỉ khớp từ đầu chuỗi; phải thay bằng `re.search` (hoặc `re.findall`)", "distractor_error_type": None},
-                        {"key": "B", "text": "`\\d{10}` sai cú pháp Regex", "distractor_error_type": "syntax"},
-                        {"key": "C", "text": "Không được dùng `r'...'` với `re.match`", "distractor_error_type": "syntax"},
-                        {"key": "D", "text": "Số điện thoại bắt đầu bằng `0` không khớp `\\d`", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Quantifier `{10}` không áp dụng được cho `\\d`", "distractor_error_type": "syntax"},
+                        {"key": "C", "text": "Không nên dùng raw string `r'...'` khi truyền mẫu vào `re.match`, phải dùng chuỗi thường", "distractor_error_type": "syntax"},
+                        {"key": "D", "text": "`\\d` chỉ khớp chữ số `1–9`, bỏ sót số `0` ở đầu", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Vì chuỗi bắt đầu bằng `'SĐT...'` chứ không phải chữ số, `re.match` trả `None`. Đổi thành `re.search` sẽ khớp `'0912345678'`.",
@@ -1149,10 +1277,10 @@ Deep copy: [64, 32, 999]
                     "prompt_md": "Trong kiểm thử đơn vị (`pytest` / `unittest`), mô hình **AAA** đại diện cho 3 bước nào?",
                     "code_snippet": None,
                     "options_json": [
-                        {"key": "A", "text": "Analyze – Apply – Archive", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "Analyze (phân tích yêu cầu) – Apply (triển khai hàm) – Archive (lưu trữ mã nguồn sau kiểm thử)", "distractor_error_type": "concept"},
                         {"key": "B", "text": "Arrange (chuẩn bị dữ liệu) – Act (gọi hàm cần kiểm thử) – Assert (đối chiếu kết quả)", "distractor_error_type": None},
-                        {"key": "C", "text": "Async – Await – Alert", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Allocate – Assign – Abort", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Allocate (cấp phát bộ nhớ) – Access (truy cập tài nguyên) – Abort (dừng test ngay khi hoàn tất)", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Attach (gắn debugger vào hàm) – Assert (so sánh đầu ra) – Audit (xuất báo cáo độ phủ kiểm thử)", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "B",
                     "explanation_md": "Mô hình AAA (Arrange – Act – Assert) giúp mỗi test case có cấu trúc rõ ràng: thiết lập đầu vào, thực thi hành vi cần test và kiểm chứng kết quả mong đợi.",
@@ -1165,10 +1293,10 @@ Deep copy: [64, 32, 999]
                     "prompt_md": "Vì sao luôn khuyến nghị dùng **raw string** `r\"...\"` khi viết mẫu Regex trong Python?",
                     "code_snippet": None,
                     "options_json": [
-                        {"key": "A", "text": "Để Regex chạy nhanh hơn 10 lần", "distractor_error_type": "concept"},
-                        {"key": "B", "text": "Để Python giữ nguyên ký tự gạch chéo ngược `\\` truyền thẳng cho engine Regex, tránh xung đột ký tự thoát như `\\b`, `\\n`", "distractor_error_type": None},
-                        {"key": "C", "text": "Vì không có `r\"...\"` thì `re.findall` báo `SyntaxError`", "distractor_error_type": "syntax"},
-                        {"key": "D", "text": "Để tự động bật cờ không phân biệt hoa/thường `re.IGNORECASE`", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "Để Python biên dịch trước mẫu Regex vào bộ nhớ đệm giống `re.compile()`, giúp tìm kiếm nhanh hơn trong vòng lặp lớn", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Để giữ nguyên ký tự `\\` truyền thẳng cho engine Regex, tránh Python diễn giải nhầm ký tự thoát như `\\b`, `\\n`", "distractor_error_type": None},
+                        {"key": "C", "text": "Vì trong Python 3, truyền chuỗi không có tiền tố `r` vào `re.findall` hoặc `re.match` sẽ lập tức báo lỗi `SyntaxError`", "distractor_error_type": "syntax"},
+                        {"key": "D", "text": "Để engine Regex tự động bật chế độ đa dòng và không phân biệt hoa/thường thay cho cờ `re.IGNORECASE` và `re.MULTILINE`", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "B",
                     "explanation_md": "Trong chuỗi thường, `\"\\b\"` là ký tự Backspace (ASCII 8), còn trong raw string `r\"\\b\"` là 2 ký tự `\\` và `b` đại diện cho ranh giới từ (word boundary) của Regex.",
@@ -1214,9 +1342,9 @@ Deep copy: [64, 32, 999]
                     "code_snippet": "import pytest\n\ndef test_divide_zero():\n    assert divide(10, 0) == ZeroDivisionError",
                     "options_json": [
                         {"key": "A", "text": "Dùng context manager `with pytest.raises(ZeroDivisionError): divide(10, 0)`", "distractor_error_type": None},
-                        {"key": "B", "text": "Đổi `==` thành `is` (`assert divide(10, 0) is ZeroDivisionError`)", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Đổi `ZeroDivisionError` thành chuỗi `'ZeroDivisionError'`", "distractor_error_type": "logic"},
-                        {"key": "D", "text": "Xóa từ khóa `assert`", "distractor_error_type": "syntax"},
+                        {"key": "B", "text": "Đổi `==` thành `is` để so sánh trực tiếp đối tượng ngoại lệ", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Đổi `ZeroDivisionError` thành chuỗi `'ZeroDivisionError'` để so sánh", "distractor_error_type": "logic"},
+                        {"key": "D", "text": "Dùng `return pytest.raises(ZeroDivisionError)` thay cho `assert`", "distractor_error_type": "syntax"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Khi `divide(10, 0)` ném ngoại lệ trước khi toán tử `==` kịp chạy, test sẽ lỗi ngay. Phải dùng `with pytest.raises(ZeroDivisionError):` (hoặc `self.assertRaises` trong `unittest`).",
@@ -1380,6 +1508,55 @@ def parse_log_lines(lines: list[str]) -> dict:
                         {"input_data": "logs=['  [DEBUG] ml: epoch 1: loss=0.2  ', '[INFO] ml: done']\nprint(parse_log_lines(logs))", "expected_output": "{'counts': {'DEBUG': 1, 'INFO': 1}, 'errors': []}", "is_hidden": True, "order_index": 4, "description": "Ẩn 2: thông điệp chứa thêm dấu hai chấm"},
                     ],
                 },
+                {
+                    "title": "Bài tập 4.8 (Dự án G4): Pipeline kiểm thử tự động & Đánh giá kết quả nhiều Test",
+                    "problem_md": """### Đề bài
+Xây dựng bộ chạy kiểm thử thu nhỏ (Mini Test Runner) bằng hàm `run_test_suite(func, cases: list[tuple]) -> dict`:
+- Mỗi phần tử trong `cases` là một tuple `(args_tuple, expected_value)`.
+- Gọi `func(*args_tuple)` trong `try / except Exception as exc:` để không làm sập toàn bộ suite khi 1 case lỗi.
+- Trả về dictionary gồm 3 khóa:
+  - `"passed"`: số case trả đúng `expected_value`
+  - `"failed"`: số case sai kết quả hoặc văng exception
+  - `"errors"`: danh sách tên loại ngoại lệ (`type(exc).__name__`) của những case bị văng lỗi.
+
+### Ràng buộc dữ liệu
+- `cases` là danh sách (có thể rỗng) các cặp `(args_tuple, expected_value)`.
+
+### Ví dụ
+- `run_test_suite(lambda a, b: a / b, [((10, 2), 5.0), ((5, 0), 0)])` → `{'passed': 1, 'failed': 1, 'errors': ['ZeroDivisionError']}`""",
+                    "starter_code": """def run_test_suite(func, cases: list[tuple]) -> dict:
+    # Chạy từng case, bắt ngoại lệ và tổng hợp passed, failed, errors
+    pass
+""",
+                    "solution_code": """def run_test_suite(func, cases: list[tuple]) -> dict:
+    passed = 0
+    failed = 0
+    errors: list[str] = []
+    for args, expected in cases:
+        try:
+            actual = func(*args)
+        except Exception as exc:
+            failed += 1
+            errors.append(type(exc).__name__)
+        else:
+            if actual == expected:
+                passed += 1
+            else:
+                failed += 1
+    return {"passed": passed, "failed": failed, "errors": errors}
+""",
+                    "difficulty_weight": 3,
+                    "hint_level_1": "Giải nén đối số khi gọi hàm bằng `func(*args)` bên trong `try:`.",
+                    "hint_level_2": "Nếu có ngoại lệ, tăng `failed += 1` và thêm `type(exc).__name__` vào `errors`.",
+                    "primary_error_type": "application",
+                    "time_limit_sec": 3,
+                    "test_cases": [
+                        {"input_data": "div=lambda a,b: a/b\nprint(run_test_suite(div, [((10,2),5.0), ((9,3),4.0), ((5,0),0)]))", "expected_output": "{'passed': 1, 'failed': 2, 'errors': ['ZeroDivisionError']}", "is_hidden": False, "order_index": 1, "description": "Mẫu 1: 1 pass, 1 sai logic, 1 exception"},
+                        {"input_data": "add=lambda a,b: a+b\nprint(run_test_suite(add, [((1,2),3), ((5,5),10)]))", "expected_output": "{'passed': 2, 'failed': 0, 'errors': []}", "is_hidden": False, "order_index": 2, "description": "Mẫu 2: pass 100%"},
+                        {"input_data": "print(run_test_suite(int, [(('12',),12), (('abc',),0)]))", "expected_output": "{'passed': 1, 'failed': 1, 'errors': ['ValueError']}", "is_hidden": True, "order_index": 3, "description": "Ẩn 1: hàm 1 tham số và ValueError"},
+                        {"input_data": "print(run_test_suite(len, [(([1,2],),2), ((None,),0)]))", "expected_output": "{'passed': 1, 'failed': 1, 'errors': ['TypeError']}", "is_hidden": True, "order_index": 4, "description": "Ẩn 2: bắt TypeError khi gọi len(None)"},
+                    ],
+                },
             ],
         },
         # =====================================================================
@@ -1429,9 +1606,42 @@ print("Kết quả chạy đồng thời:", results)
 Kết quả chạy đồng thời: [('BTC', 300), ('ETH', 300), ('SOL', 300), ('ADA', 300)]
 ```
 
-## 3. Lỗi thường gặp (Pitfalls)
+## 3. Ví dụ chạy từng bước: So sánh thời gian I/O tuần tự vs `ThreadPoolExecutor`
+
+```python
+import time
+from concurrent.futures import ThreadPoolExecutor
+
+def simulate_io(task_id: int) -> str:
+    time.sleep(0.05)  # Giả lập chờ API 50ms (trong thời gian chờ, Python nhả GIL!)
+    return f"task-{task_id}-ok"
+
+task_ids = [1, 2, 3, 4]
+
+t0 = time.perf_counter()
+seq_results = [simulate_io(i) for i in task_ids]
+seq_ms = (time.perf_counter() - t0) * 1000
+
+t1 = time.perf_counter()
+with ThreadPoolExecutor(max_workers=4) as executor:
+    par_results = list(executor.map(simulate_io, task_ids))
+par_ms = (time.perf_counter() - t1) * 1000
+
+print("Kết quả giống nhau:", seq_results == par_results)
+print(f"Tuần tự: ~{seq_ms:.0f} ms | 4 threads: ~{par_ms:.0f} ms")
+```
+
+**Output dự kiến (số ms có thể lệch nhẹ theo máy):**
+```text
+Kết quả giống nhau: True
+Tuần tự: ~200 ms | 4 threads: ~55 ms
+```
+
+## 4. Lỗi thường gặp (Pitfalls) & Mẹo tối ưu (Best Practices)
 - **Dùng `Multithreading` cho tác vụ tính toán CPU nặng bằng Python thuần:** Không nhanh hơn (thậm chí chậm hơn do chi phí chuyển ngữ cảnh vì GIL). Hãy dùng `ProcessPoolExecutor` hoặc NumPy/C-extension (nhả GIL).
 - **Quên bảo vệ điểm vào `if __name__ == "__main__":` trên Windows khi dùng `multiprocessing`:** Gây vòng lặp sinh tiến trình vô hạn (`RuntimeError`)!
+- **Dùng `executor.map` nhưng không bọc `list(...)` hoặc bỏ qua lỗi từng tác vụ:** `map()` trả về iterator *lazy* — lỗi bên trong chỉ nổ ra khi bạn duyệt tới phần tử đó. Với tác vụ cần xử lý lỗi riêng lẻ, dùng `executor.submit()` kết hợp `as_completed()` và `try/except future.result()`.
+- **Ghi đè chung 1 biến/list từ nhiều thread mà không dùng `threading.Lock()`:** Có thể sinh lỗi *race condition* khó tái hiện (dữ liệu bị mất hoặc sai ngẫu nhiên).
 """,
                 },
                 {
@@ -1472,11 +1682,65 @@ asyncio.run(main())
 Tất cả kết quả: ['Response#1', 'Response#2', 'Response#3']
 ```
 
-## 3. Lỗi thường gặp (Pitfalls) & Mẹo tối ưu (Best Practices)
+## 3. Ví dụ chạy từng bước: So sánh `gather(..., return_exceptions=True)` và thứ tự hoàn thành
+
+```python
+import asyncio
+
+async def fetch_item(name: str, delay: float, should_fail: bool = False) -> str:
+    print(f"Bắt đầu {name}")
+    await asyncio.sleep(delay)
+    if should_fail:
+        raise RuntimeError(f"Lỗi tại {name}")
+    print(f"Xong {name}")
+    return f"OK:{name}"
+
+async def main() -> None:
+    # return_exceptions=True giúp 1 tác vụ lỗi không làm sập toàn bộ batch!
+    results = await asyncio.gather(
+        fetch_item("A", 0.04),
+        fetch_item("B", 0.01),
+        fetch_item("C", 0.02, should_fail=True),
+        return_exceptions=True,
+    )
+    print("Kết quả theo đúng thứ tự đầu vào:")
+    for item in results:
+        print(" ", repr(item))
+
+asyncio.run(main())
+```
+
+**Output dự kiến:**
+```text
+Bắt đầu A
+Bắt đầu B
+Bắt đầu C
+Xong B
+Xong A
+Kết quả theo đúng thứ tự đầu vào:
+  'OK:A'
+  'OK:B'
+  RuntimeError('Lỗi tại C')
+```
+
+> **Chú ý:** `B` xong trước `A` vì ngủ ít hơn, nhưng `results` vẫn giữ đúng thứ tự `[A, B, C]` theo lời gọi `gather(...)`!
+
+## 4. Kiểm soát tải (`asyncio.Semaphore`) & Giới hạn thời gian (`asyncio.wait_for`)
+- **`asyncio.Semaphore(k)`:** Giới hạn tối đa `k` coroutine cùng truy cập tài nguyên (ví dụ gọi API không vượt rate-limit HTTP 429):
+```python
+sem = asyncio.Semaphore(2)
+async def guarded_job(coro):
+    async with sem:
+        return await coro
+```
+- **`asyncio.wait_for(coro, timeout=...)`:** Tự hủy coroutine và ném `asyncio.TimeoutError` (`TimeoutError` trên Python 3.11+) nếu chạy quá thời hạn.
+
+## 5. Lỗi thường gặp (Pitfalls) & Mẹo tối ưu (Best Practices)
 - **Gọi `time.sleep()` hoặc `requests.get()` bên trong `async def`:** Làm **đóng băng toàn bộ Event Loop**! Trong code async phải dùng `await asyncio.sleep()` và `httpx.AsyncClient` / `aiohttp`.
 - **Quên `await` trước coroutine:** `res = call_llm_api(1, 0.1)` chỉ trả về `<coroutine object>` chứ chưa hề chạy!
+- **Dùng `await` tuần tự trong vòng lặp `for` khi lẽ ra có thể chạy song song:** `for x in items: await fetch(x)` vẫn chạy chậm như code đồng bộ; hãy gom task bằng `asyncio.gather(*(fetch(x) for x in items))`.
 
-## 4. Ứng dụng thực tế (Backend / Data / AI)
+## 6. Ứng dụng thực tế (Backend / Data / AI)
 - **Backend (FastAPI):** Chính SmartLearn sử dụng FastAPI chạy trên ASGI/asyncio để phục vụ hàng nghìn request đồng thời.
 - **AI Engineer:** Gọi song song hàng chục prompt đánh giá mô hình (LLM Eval), truy vấn đồng thời Vector DB + SQL trong kiến trúc RAG.
 """,
@@ -1492,8 +1756,8 @@ Tất cả kết quả: ['Response#1', 'Response#2', 'Response#3']
                     "options_json": [
                         {"key": "A", "text": "`multiprocessing` / `ProcessPoolExecutor`", "distractor_error_type": None},
                         {"key": "B", "text": "`threading` / `ThreadPoolExecutor`", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "`asyncio` đơn luồng", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Vòng lặp `for` thông thường", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "`asyncio` kết hợp `asyncio.gather()`", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "`queue.Queue` dùng chung 1 tiến trình", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Mỗi process có trình thông dịch Python và GIL riêng nên chạy song song thực sự trên nhiều nhân CPU.",
@@ -1507,9 +1771,9 @@ Tất cả kết quả: ['Response#1', 'Response#2', 'Response#3']
                     "code_snippet": None,
                     "options_json": [
                         {"key": "A", "text": "Chạy đồng thời nhưng trả về `list` theo đúng thứ tự truyền vào `(coro1, coro2, coro3)`", "distractor_error_type": None},
-                        {"key": "B", "text": "Theo thứ tự tác vụ nào xong trước thì đứng trước", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Chạy tuần tự từng coroutine một", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Chỉ trả về kết quả của coroutine nhanh nhất", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Chạy đồng thời và sắp xếp kết quả trong `list` theo thứ tự coroutine nào hoàn thành trước sẽ đứng trước", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Chạy tuần tự từng coroutine theo thứ tự từ trái sang phải rồi gom toàn bộ kết quả trả về thành một `tuple`", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Chỉ trả về kết quả của coroutine xong đầu tiên rồi tự hủy các tác vụ còn lại", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "`asyncio.gather` chạy song hành trên Event Loop nhưng đảm bảo danh sách kết quả khớp đúng vị trí đối số đầu vào.",
@@ -1539,9 +1803,9 @@ Tất cả kết quả: ['Response#1', 'Response#2', 'Response#3']
                     "code_snippet": "import asyncio, time\nasync def job():\n    time.sleep(2)\n    return 'OK'\nasync def fetch_all():\n    return await asyncio.gather(job(), job(), job())",
                     "options_json": [
                         {"key": "A", "text": "Dùng `time.sleep(2)` đồng bộ làm block cứng Event Loop; phải đổi thành `await asyncio.sleep(2)`", "distractor_error_type": None},
-                        {"key": "B", "text": "`asyncio.gather` chỉ nhận tối đa 2 coroutine", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Thiếu `async` trước `return`", "distractor_error_type": "syntax"},
-                        {"key": "D", "text": "Phải dùng `ThreadPoolExecutor` bọc quanh `asyncio.gather`", "distractor_error_type": "application"},
+                        {"key": "B", "text": "`asyncio.gather` chỉ chạy song song tối đa 2 coroutine, tác vụ thứ 3 luôn phải xếp hàng chờ tuần tự", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Thiếu từ khóa `await` trước từng lời gọi `job()` bên trong `asyncio.gather(await job(), ...)`", "distractor_error_type": "syntax"},
+                        {"key": "D", "text": "Phải bọc `asyncio.gather` bên trong `ThreadPoolExecutor` để các hàm `async` chạy song song thật sự", "distractor_error_type": "application"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "`time.sleep()` khóa cả luồng Event Loop nên các coroutine khác không thể chạy xen kẽ. Luôn dùng `await asyncio.sleep()` trong hàm `async`.",
@@ -1555,9 +1819,9 @@ Tất cả kết quả: ['Response#1', 'Response#2', 'Response#3']
                     "code_snippet": "async def compute():\n    return 42\nasync def main():\n    res = compute()\n    print(res)",
                     "options_json": [
                         {"key": "A", "text": "Quên từ khóa `await` trước lời gọi `compute()` (`res = await compute()`)", "distractor_error_type": None},
-                        {"key": "B", "text": "Hàm `compute` không được phép có lệnh `return`", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Phải gọi `compute.run()` thay vì `compute()`", "distractor_error_type": "syntax"},
-                        {"key": "D", "text": "Thiếu `import threading`", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Hàm `async def` chỉ dùng `yield`, không hỗ trợ lệnh `return`", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Phải gọi `asyncio.run(compute())` bên trong hàm `main()` thay vì gọi trực tiếp `compute()`", "distractor_error_type": "syntax"},
+                        {"key": "D", "text": "Thiếu `import asyncio` ở đầu file nên Python không biết cách thực thi hàm `compute()`", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Gọi hàm `async def` chỉ tạo ra đối tượng coroutine; phải `await` nó để thực thi và lấy giá trị trả về.",
@@ -1582,9 +1846,9 @@ Tất cả kết quả: ['Response#1', 'Response#2', 'Response#3']
                     "code_snippet": None,
                     "options_json": [
                         {"key": "A", "text": "Khóa đảm bảo tại mỗi thời điểm chỉ có 1 luồng (thread) thực thi Python bytecode trong cùng 1 tiến trình (process)", "distractor_error_type": None},
-                        {"key": "B", "text": "Khóa ngăn không cho máy tính mở quá 1 tiến trình Python cùng lúc", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Cơ chế tự động song song hóa vòng lặp `for` lên GPU", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Thư viện dùng để khóa file khi đọc/ghi JSON", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Khóa toàn cục của hệ điều hành ngăn không cho mở nhiều hơn 1 tiến trình Python (`multiprocessing`) trên cùng máy chủ", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Cơ chế tự động khóa các biến dùng chung để lập trình viên không bao giờ gặp race condition khi dùng `threading`", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Trình quản lý bộ nhớ ngăn việc gọi song song các tác vụ I/O mạng như đọc ghi file hay gửi yêu cầu HTTP đồng thời", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "GIL bảo vệ quản lý bộ nhớ nội bộ của CPython trong 1 process, nên Multithreading hiệu quả cho I/O-bound (nhả GIL khi chờ I/O) còn CPU-bound Python thuần cần Multiprocessing.",
@@ -1598,9 +1862,9 @@ Tất cả kết quả: ['Response#1', 'Response#2', 'Response#3']
                     "code_snippet": None,
                     "options_json": [
                         {"key": "A", "text": "Để giới hạn tối đa 10 coroutine thực thi đồng thời, tránh quá tải server hoặc bị chặn rate-limit (HTTP 429)", "distractor_error_type": None},
-                        {"key": "B", "text": "Để chạy trên 10 nhân CPU song song vượt qua GIL", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Để tự động lưu kết quả API xuống SQLite", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Vì `asyncio.gather` không nhận quá 10 tác vụ", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Để tạo ra 10 luồng hệ điều hành riêng biệt nhằm chạy song song tác vụ CPU-bound vượt qua giới hạn GIL", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Để chia 500 tác vụ thành từng lô cố định 10 yêu cầu và chờ cả lô hoàn tất hoàn toàn rồi mới khởi chạy lô kế tiếp", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Vì `asyncio.gather` mặc định bị giới hạn chỉ nhận tối đa 10 coroutine mỗi lần gọi nên cần chia bằng `Semaphore`", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "`asyncio.Semaphore(k)` đóng vai trò van điều tiết (concurrency limiter), cho phép tối đa `k` coroutine vào vùng `async with sem:` cùng lúc.",
@@ -1646,9 +1910,9 @@ Tất cả kết quả: ['Response#1', 'Response#2', 'Response#3']
                     "code_snippet": "import asyncio\n\ndef load_data():\n    await asyncio.sleep(0.1)\n    return 'done'",
                     "options_json": [
                         {"key": "A", "text": "Đổi khai báo `def load_data():` thành `async def load_data():`", "distractor_error_type": None},
-                        {"key": "B", "text": "Thêm `async` ngay trước lệnh `return 'done'`", "distractor_error_type": "syntax"},
-                        {"key": "C", "text": "Xóa `import asyncio`", "distractor_error_type": "syntax"},
-                        {"key": "D", "text": "Đổi `await` thành `yield`", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Thêm `async` trước `return 'done'` để bật chế độ coroutine", "distractor_error_type": "syntax"},
+                        {"key": "C", "text": "Bỏ `import asyncio` vì `await` đã là từ khóa có sẵn", "distractor_error_type": "syntax"},
+                        {"key": "D", "text": "Đổi `await` thành `yield` để hàm chờ bất đồng bộ", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Từ khóa `await` chỉ hợp lệ bên trong hàm coroutine được khai báo bằng `async def`.",
@@ -1711,46 +1975,70 @@ def run_batch_async(pairs: list[tuple[int, int]]) -> list[tuple[int, int]]:
                     ],
                 },
                 {
-                    "title": "Bài tập 4.8 (Dự án G4): Pipeline kiểm thử tự động & Đánh giá kết quả nhiều Test",
+                    "title": "Bài tập 4.8c: Chạy tác vụ bất đồng bộ có giới hạn Timeout (asyncio.wait_for)",
                     "problem_md": """### Đề bài
-Xây dựng bộ chạy kiểm thử thu nhỏ (Mini Test Runner) bằng hàm `run_test_suite(func, cases: list[tuple]) -> dict`:
-- Mỗi phần tử trong `cases` là một tuple `(args_tuple, expected_value)`.
-- Gọi `func(*args_tuple)` trong `try / except Exception as exc:` để không làm sập toàn bộ suite khi 1 case lỗi.
-- Trả về dictionary gồm 3 khóa:
-  - `"passed"`: số case trả đúng `expected_value`
-  - `"failed"`: số case sai kết quả hoặc văng exception
-  - `"errors"`: danh sách tên loại ngoại lệ (`type(exc).__name__`) của những case bị văng lỗi.""",
-                    "starter_code": """def run_test_suite(func, cases: list[tuple]) -> dict:
-    # Chạy từng case, bắt ngoại lệ và tổng hợp passed, failed, errors
+Trong hệ thống Backend/AI thực tế, khi gọi đồng thời nhiều dịch vụ bên ngoài, một tác vụ bị treo không được phép làm kẹt toàn bộ batch.
+
+Hãy viết 2 hàm sử dụng `asyncio`:
+1. `async def execute_with_timeout(name: str, delay: float, value: int, timeout: float) -> dict`:
+   - Bọc coroutine giả lập `async def _work()` (`await asyncio.sleep(delay); return value * 2`) bằng **`asyncio.wait_for(..., timeout=timeout)`**.
+   - Nếu `delay` không hợp lệ (`delay < 0`) → trả về `{"name": name, "status": "error", "error": "negative_delay"}` mà không cần chờ.
+   - Nếu hoàn thành trong giới hạn `timeout` → trả về `{"name": name, "status": "ok", "result": value * 2}`.
+   - Nếu vượt quá `timeout` (bắt `asyncio.TimeoutError`) → trả về `{"name": name, "status": "timeout"}`.
+2. `run_jobs_with_timeout(jobs: list[tuple[str, float, int]], timeout: float) -> list[dict]`:
+   - Chạy đồng thời toàn bộ `jobs` (mỗi phần tử là `(name, delay, value)`) bằng `asyncio.gather` và `asyncio.run(...)`.
+   - Trả về danh sách kết quả giữ nguyên thứ tự đầu vào.
+
+### Ràng buộc dữ liệu
+- `timeout > 0`; dùng giá trị `delay` nhỏ (ví dụ `0.0` đến `0.1` giây) trong các test case.
+- Nếu `jobs` rỗng → trả về `[]`.
+
+### Ví dụ
+- `run_jobs_with_timeout([("fast", 0.0, 5), ("slow", 0.2, 3)], timeout=0.05)`
+  → `[{'name': 'fast', 'status': 'ok', 'result': 10}, {'name': 'slow', 'status': 'timeout'}]`""",
+                    "starter_code": """import asyncio
+
+async def execute_with_timeout(name: str, delay: float, value: int, timeout: float) -> dict:
+    # Dùng asyncio.wait_for để bắt timeout và xử lý delay < 0
+    pass
+
+def run_jobs_with_timeout(jobs: list[tuple[str, float, int]], timeout: float) -> list[dict]:
+    # Chạy đồng thời danh sách jobs bằng asyncio.gather và asyncio.run
     pass
 """,
-                    "solution_code": """def run_test_suite(func, cases: list[tuple]) -> dict:
-    passed = 0
-    failed = 0
-    errors: list[str] = []
-    for args, expected in cases:
-        try:
-            actual = func(*args)
-        except Exception as exc:
-            failed += 1
-            errors.append(type(exc).__name__)
-        else:
-            if actual == expected:
-                passed += 1
-            else:
-                failed += 1
-    return {"passed": passed, "failed": failed, "errors": errors}
+                    "solution_code": """import asyncio
+
+async def execute_with_timeout(name: str, delay: float, value: int, timeout: float) -> dict:
+    if delay < 0:
+        return {"name": name, "status": "error", "error": "negative_delay"}
+
+    async def _work() -> int:
+        await asyncio.sleep(delay)
+        return value * 2
+
+    try:
+        res = await asyncio.wait_for(_work(), timeout=timeout)
+    except asyncio.TimeoutError:
+        return {"name": name, "status": "timeout"}
+    return {"name": name, "status": "ok", "result": res}
+
+async def _run_all(jobs: list[tuple[str, float, int]], timeout: float) -> list[dict]:
+    coros = [execute_with_timeout(name, delay, val, timeout) for name, delay, val in jobs]
+    return list(await asyncio.gather(*coros))
+
+def run_jobs_with_timeout(jobs: list[tuple[str, float, int]], timeout: float) -> list[dict]:
+    return asyncio.run(_run_all(jobs, timeout))
 """,
                     "difficulty_weight": 3,
-                    "hint_level_1": "Giải nén đối số khi gọi hàm bằng `func(*args)` bên trong `try:`.",
-                    "hint_level_2": "Nếu có ngoại lệ, tăng `failed += 1` và thêm `type(exc).__name__` vào `errors`.",
+                    "hint_level_1": "Kiểm tra `if delay < 0:` trước tiên. Bên trong `try:`, gọi `res = await asyncio.wait_for(_work(), timeout=timeout)` và bắt `except asyncio.TimeoutError:`.",
+                    "hint_level_2": "Viết coroutine điều phối `_run_all` dùng `await asyncio.gather(*coros)` rồi gọi `asyncio.run(_run_all(jobs, timeout))`.",
                     "primary_error_type": "application",
                     "time_limit_sec": 3,
                     "test_cases": [
-                        {"input_data": "div=lambda a,b: a/b\nprint(run_test_suite(div, [((10,2),5.0), ((9,3),4.0), ((5,0),0)]))", "expected_output": "{'passed': 1, 'failed': 2, 'errors': ['ZeroDivisionError']}", "is_hidden": False, "order_index": 1, "description": "Mẫu 1: 1 pass, 1 sai logic, 1 exception"},
-                        {"input_data": "add=lambda a,b: a+b\nprint(run_test_suite(add, [((1,2),3), ((5,5),10)]))", "expected_output": "{'passed': 2, 'failed': 0, 'errors': []}", "is_hidden": False, "order_index": 2, "description": "Mẫu 2: pass 100%"},
-                        {"input_data": "print(run_test_suite(int, [(('12',),12), (('abc',),0)]))", "expected_output": "{'passed': 1, 'failed': 1, 'errors': ['ValueError']}", "is_hidden": True, "order_index": 3, "description": "Ẩn 1: hàm 1 tham số và ValueError"},
-                        {"input_data": "print(run_test_suite(len, [(([1,2],),2), ((None,),0)]))", "expected_output": "{'passed': 1, 'failed': 1, 'errors': ['TypeError']}", "is_hidden": True, "order_index": 4, "description": "Ẩn 2: bắt TypeError khi gọi len(None)"},
+                        {"input_data": "print(run_jobs_with_timeout([('fast', 0.0, 5), ('slow', 0.3, 3)], timeout=0.05))", "expected_output": "[{'name': 'fast', 'status': 'ok', 'result': 10}, {'name': 'slow', 'status': 'timeout'}]", "is_hidden": False, "order_index": 1, "description": "Mẫu 1: 1 tác vụ hoàn thành và 1 tác vụ timeout"},
+                        {"input_data": "print(run_jobs_with_timeout([], timeout=0.05))", "expected_output": "[]", "is_hidden": False, "order_index": 2, "description": "Mẫu 2: danh sách tác vụ rỗng"},
+                        {"input_data": "print(run_jobs_with_timeout([('bad', -0.1, 4), ('ok', 0.0, 7)], timeout=0.05))", "expected_output": "[{'name': 'bad', 'status': 'error', 'error': 'negative_delay'}, {'name': 'ok', 'status': 'ok', 'result': 14}]", "is_hidden": True, "order_index": 3, "description": "Ẩn 1: xử lý delay âm không ảnh hưởng tác vụ khác"},
+                        {"input_data": "print(run_jobs_with_timeout([('t1', 0.3, 1), ('t2', 0.3, 2)], timeout=0.03))", "expected_output": "[{'name': 't1', 'status': 'timeout'}, {'name': 't2', 'status': 'timeout'}]", "is_hidden": True, "order_index": 4, "description": "Ẩn 2: tất cả tác vụ đều quá hạn timeout"},
                     ],
                 },
                 {
@@ -2062,10 +2350,10 @@ Học viên đạt trung bình >= 8.0: [('Chi', 1, 9.5), ('An', 2, 8.75)]
                     "prompt_md": "Mã trạng thái HTTP **`429 Too Many Requests`** biểu thị điều gì và client nên xử lý thế nào?",
                     "code_snippet": None,
                     "options_json": [
-                        {"key": "A", "text": "Server đã xóa vĩnh viễn endpoint đó", "distractor_error_type": "concept"},
-                        {"key": "B", "text": "Client đã gửi quá giới hạn tần suất (rate limit); nên tạm dừng theo `Retry-After` hoặc áp dụng retry với exponential backoff", "distractor_error_type": None},
-                        {"key": "C", "text": "API key bị sai hoàn toàn", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Yêu cầu thành công nhưng dữ liệu trả về quá 429 byte", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "Server tạm thời quá tải hoặc đang bảo trì nên đã hủy kết nối; client cần gửi lại ngay lập tức liên tục", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Vượt giới hạn tần suất (rate limit); nên chờ theo `Retry-After` hoặc retry với exponential backoff", "distractor_error_type": None},
+                        {"key": "C", "text": "API key không hợp lệ hoặc đã hết hạn xác thực; client cần cấp lại token mới rồi gọi lại endpoint ngay", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Gói tin gửi lên vượt quá kích thước 429 MB cho phép; client cần chia nhỏ payload JSON thành nhiều request", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "B",
                     "explanation_md": "HTTP 429 báo hiệu vượt ngưỡng rate limit; không nên gửi dồn dập ngay lập tức mà cần chờ theo header `Retry-After` hoặc tăng dần thời gian nghỉ (exponential backoff).",
@@ -2094,10 +2382,10 @@ Học viên đạt trung bình >= 8.0: [('Chi', 1, 9.5), ('An', 2, 8.75)]
                     "prompt_md": "Sự khác biệt cốt lõi giữa mệnh đề **`WHERE`** và **`HAVING`** trong SQL là gì?",
                     "code_snippet": None,
                     "options_json": [
-                        {"key": "A", "text": "`WHERE` lọc từng dòng dữ liệu **trước** khi `GROUP BY`; `HAVING` lọc các nhóm **sau** khi `GROUP BY` (thường dùng với `COUNT`, `SUM`, `AVG`)", "distractor_error_type": None},
-                        {"key": "B", "text": "`HAVING` luôn chạy trước `WHERE`", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "`WHERE` chỉ dùng cho chuỗi còn `HAVING` chỉ dùng cho số", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Hai mệnh đề hoàn toàn thay thế nhau trong mọi câu truy vấn", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "`WHERE` lọc từng dòng **trước** `GROUP BY`; `HAVING` lọc nhóm **sau** `GROUP BY` (với `COUNT`, `SUM`, `AVG`)", "distractor_error_type": None},
+                        {"key": "B", "text": "`HAVING` lọc từng dòng **trước** khi gom nhóm, còn `WHERE` chỉ áp dụng cho kết quả sau khi chạy `GROUP BY`", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "`WHERE` lọc trên cột gốc có sẵn, còn `HAVING` bắt buộc dùng khi câu truy vấn có `JOIN`", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "`WHERE` và `HAVING` có cùng thứ tự thực thi và thay thế được cho nhau trong hầu hết câu truy vấn", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "SQL lọc dòng thô bằng `WHERE`, sau đó gom nhóm bằng `GROUP BY`, tính hàm tổng hợp rồi mới lọc nhóm bằng `HAVING`.",
@@ -2110,10 +2398,10 @@ Học viên đạt trung bình >= 8.0: [('Chi', 1, 9.5), ('An', 2, 8.75)]
                     "prompt_md": "Khi nối bảng `customers` (trái) với `orders` (phải), khác biệt giữa **`INNER JOIN`** và **`LEFT JOIN`** là gì?",
                     "code_snippet": None,
                     "options_json": [
-                        {"key": "A", "text": "`INNER JOIN` giữ cả khách chưa từng đặt hàng, còn `LEFT JOIN` bỏ qua họ", "distractor_error_type": "concept"},
-                        {"key": "B", "text": "`INNER JOIN` chỉ giữ khách có đơn hàng khớp ở cả 2 bảng; `LEFT JOIN` giữ toàn bộ khách trong `customers` (cột từ `orders` sẽ là `NULL` nếu chưa có đơn)", "distractor_error_type": None},
-                        {"key": "C", "text": "`LEFT JOIN` tự động sắp xếp kết quả tăng dần", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "`INNER JOIN` chỉ dùng được trong SQLite, không có trong MySQL", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "`INNER JOIN` giữ mọi khách ở `customers` kèm `NULL` nếu chưa có đơn; `LEFT JOIN` chỉ giữ khách có đơn khớp", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "`INNER JOIN` chỉ giữ khách có đơn khớp; `LEFT JOIN` giữ mọi khách ở `customers` (cột `orders` là `NULL` nếu chưa có đơn)", "distractor_error_type": None},
+                        {"key": "C", "text": "`INNER JOIN` chỉ giữ khách có đơn khớp ở cả 2 bảng; `LEFT JOIN` giữ mọi dòng không khớp của cả `customers` lẫn `orders` (như `FULL OUTER JOIN`)", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "`LEFT JOIN` bảo toàn toàn bộ bảng bên phải (`orders`), còn `INNER JOIN` chỉ trả về dòng khớp từ `customers`", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "B",
                     "explanation_md": "`LEFT JOIN` bảo toàn toàn bộ bản ghi của bảng bên trái bất kể bảng bên phải có bản ghi khớp hay không.",
@@ -2126,10 +2414,10 @@ Học viên đạt trung bình >= 8.0: [('Chi', 1, 9.5), ('An', 2, 8.75)]
                     "prompt_md": "Vì sao **Parameterized Query** (`cur.execute('SELECT * FROM users WHERE email = ?', (email,))`) ngăn chặn được tấn công **SQL Injection**?",
                     "code_snippet": None,
                     "options_json": [
-                        {"key": "A", "text": "Vì SQLite tự động mã hóa cột `email` bằng SHA-256", "distractor_error_type": "concept"},
-                        {"key": "B", "text": "Vì trình điều khiển CSDL tách riêng cú pháp lệnh SQL với dữ liệu tham số, khiến đầu vào người dùng không bao giờ được diễn giải thành mã lệnh SQL", "distractor_error_type": None},
-                        {"key": "C", "text": "Vì dấu `?` tự động xóa toàn bộ ký tự dấu cách trong `email`", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Vì truy vấn có dấu `?` chỉ chạy được ở chế độ chỉ đọc", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "Vì dấu `?` yêu cầu SQLite tự động mã hóa một chiều cột `email` bằng hàm băm SHA-256 trước khi so sánh với bảng `users`", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Vì driver CSDL tách riêng cấu trúc lệnh SQL khỏi dữ liệu tham số, nên đầu vào không bị diễn giải thành mã SQL", "distractor_error_type": None},
+                        {"key": "C", "text": "Vì driver tự động lọc bỏ mọi ký tự đặc biệt như dấu nháy đơn `'` và dấu `--` trước khi nối chuỗi `email` vào câu SQL", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Vì mọi câu truy vấn sử dụng placeholder `?` đều tự động chạy trong giao dịch chỉ đọc (`READ ONLY`) nên không thể sửa xóa dữ liệu", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "B",
                     "explanation_md": "Với Parameterized Query, câu lệnh SQL được biên dịch cố định cấu trúc trước, còn giá trị truyền vào `?` chỉ được gắn như dữ liệu thuần túy.",
@@ -2174,10 +2462,10 @@ Học viên đạt trung bình >= 8.0: [('Chi', 1, 9.5), ('An', 2, 8.75)]
                     "prompt_md": "Hàm gọi API bằng `requests` dưới đây thường làm treo worker khi mạng chậm hoặc văng `JSONDecodeError` khó hiểu khi server trả lỗi 502 HTML. Cần cải thiện gì?",
                     "code_snippet": "import requests\n\ndef get_profile(url: str) -> dict:\n    resp = requests.get(url)\n    return resp.json()",
                     "options_json": [
-                        {"key": "A", "text": "Truyền tham số `timeout=...` vào `requests.get(...)` và gọi `resp.raise_for_status()` trước `resp.json()`", "distractor_error_type": None},
-                        {"key": "B", "text": "Đổi `requests.get` thành `requests.post`", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Bỏ `return` và dùng `print(resp.text)`", "distractor_error_type": "logic"},
-                        {"key": "D", "text": "Thêm `resp.close()` trước `resp.json()`", "distractor_error_type": "application"},
+                        {"key": "A", "text": "Thêm `timeout=...` vào `requests.get(...)` và gọi `resp.raise_for_status()` trước `resp.json()`", "distractor_error_type": None},
+                        {"key": "B", "text": "Đổi `requests.get` sang `requests.post` để nhận JSON ổn định hơn", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Kiểm tra `if resp is not None:` trước khi gọi `resp.json()`", "distractor_error_type": "logic"},
+                        {"key": "D", "text": "Gọi `resp.close()` ngay trước `resp.json()` để giải phóng socket cũ rồi mới giải mã nội dung trả về", "distractor_error_type": "application"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Đặt `timeout` ngăn chương trình treo vô hạn, còn `resp.raise_for_status()` phát hiện ngay mã lỗi 4xx/5xx trước khi cố parse JSON.",
@@ -2190,10 +2478,10 @@ Học viên đạt trung bình >= 8.0: [('Chi', 1, 9.5), ('An', 2, 8.75)]
                     "prompt_md": "Đoạn truy vấn `sqlite3` dưới đây tồn tại lỗ hổng bảo mật nghiêm trọng nào và cách khắc phục chuẩn là gì?",
                     "code_snippet": "def find_user(cur, username: str):\n    sql = f\"SELECT id, role FROM users WHERE username = '{username}'\"\n    return cur.execute(sql).fetchone()",
                     "options_json": [
-                        {"key": "A", "text": "Lỗ hổng SQL Injection do ghép f-string; sửa thành `cur.execute('SELECT id, role FROM users WHERE username = ?', (username,))`", "distractor_error_type": None},
-                        {"key": "B", "text": "Thiếu dấu chấm phẩy `;` cuối câu SQL", "distractor_error_type": "syntax"},
-                        {"key": "C", "text": "Không được gọi `.fetchone()` ngay sau `cur.execute()`", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Chỉ cần đổi `f\"...\"` thành `\"...\".format(username)` là an toàn", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "Lỗi SQL Injection do f-string; sửa thành `cur.execute('SELECT id, role FROM users WHERE username = ?', (username,))`", "distractor_error_type": None},
+                        {"key": "B", "text": "Câu SQL thiếu dấu chấm phẩy `;` ở cuối chuỗi nên `sqlite3` có thể đọc nhầm phần tham số kế tiếp", "distractor_error_type": "syntax"},
+                        {"key": "C", "text": "Gọi `.fetchone()` nối tiếp ngay sau `cur.execute(sql)` khiến SQLite chưa kịp thoát ký tự đặc biệt", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "SQL Injection chỉ xảy ra với f-string; đổi sang `\"...\".format(username)` hoặc dấu `+` là an toàn", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Cả f-string, `+` lẫn `.format()` đều nối chuỗi trực tiếp và dính SQL Injection. Phải dùng placeholder `?` kèm tuple `(username,)`.",
@@ -2207,9 +2495,9 @@ Học viên đạt trung bình >= 8.0: [('Chi', 1, 9.5), ('An', 2, 8.75)]
                     "code_snippet": "cur.execute('SELECT title FROM courses WHERE code = ?', (code))",
                     "options_json": [
                         {"key": "A", "text": "`(code)` không phải tuple 1 phần tử mà là chuỗi 5 ký tự; phải thêm dấu phẩy thành `(code,)`", "distractor_error_type": None},
-                        {"key": "B", "text": "SQLite không hỗ trợ dấu `?`, phải đổi sang `%s`", "distractor_error_type": "syntax"},
-                        {"key": "C", "text": "Cột `code` không thể nằm trong mệnh đề `WHERE`", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Thiếu `ORDER BY` ở cuối câu SQL", "distractor_error_type": "syntax"},
+                        {"key": "B", "text": "Trình điều khiển `sqlite3` không hỗ trợ placeholder `?`, phải đổi thành `%s` theo chuẩn DB-API của Python", "distractor_error_type": "syntax"},
+                        {"key": "C", "text": "Biến `code` chứa dấu gạch ngang `'-'` nên bị SQLite tách đôi thành 2 tham số riêng biệt khi bind vào `WHERE`", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Phải bọc tên cột `code` trong cặp dấu nháy kép và thêm `LIMIT 1` ở cuối câu lệnh để khớp đúng 1 tham số", "distractor_error_type": "syntax"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Trong Python, `('PY-G4')` chỉ là `str` có độ dài 5, nên `sqlite3` hiểu nhầm có 5 tham số! Phải viết `('PY-G4',)` (có dấu phẩy) hoặc `['PY-G4']`.",

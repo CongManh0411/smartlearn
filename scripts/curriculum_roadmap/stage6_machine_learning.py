@@ -237,9 +237,9 @@ Giá dự đoán Test: [2.7, 5.2]
                     "prompt_md": "Khi sử dụng `MinMaxScaler(feature_range=(0, 1))` fit trên `X_train` có miền `[10, 50]`, nếu tập `X_test` chứa một mẫu có giá trị `60`, giá trị sau `scaler.transform(X_test)` sẽ là bao nhiêu?",
                     "code_snippet": None,
                     "options_json": [
-                        {"key": "A", "text": "Tự động bị cắt về `1.0` mặc định", "distractor_error_type": "concept"},
-                        {"key": "B", "text": "Văng lỗi `ValueError` vì vượt ngoài miền Train", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "`0.0` vì `MinMaxScaler` bỏ qua giá trị ngoài biên", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "Tự động bị cắt về biên trên `1.0` của `feature_range` khi vượt ngưỡng `max`", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Báo lỗi `ValueError` vì dữ liệu kiểm thử vượt ngoài miền `[10, 50]` khi `fit`", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "`0.0` vì `MinMaxScaler` coi mẫu ngoài biên là nhiễu và tự gán về mức tối thiểu", "distractor_error_type": "concept"},
                         {"key": "D", "text": "`1.25` (vượt quá `1.0` vì scaler dùng `min=10, max=50` học từ `X_train`)", "distractor_error_type": None},
                     ],
                     "correct_answer": "D",
@@ -318,10 +318,10 @@ Giá dự đoán Test: [2.7, 5.2]
                     "prompt_md": "Đoạn tiền xử lý dưới đây mắc lỗi nghiêm trọng trên tập Test. Cần sửa dòng nào?",
                     "code_snippet": "scaler = StandardScaler()\nX_train_s = scaler.fit_transform(X_train)\nX_test_s = scaler.fit_transform(X_test)",
                     "options_json": [
-                        {"key": "A", "text": "Đổi dòng 3 thành `X_test_s = scaler.transform(X_test)` để dùng đúng mean/std học từ `X_train`", "distractor_error_type": None},
-                        {"key": "B", "text": "Đổi dòng 2 thành `X_train_s = scaler.transform(X_train)`", "distractor_error_type": "logic"},
-                        {"key": "C", "text": "Gộp `X_train` và `X_test` lại rồi gọi `fit_transform` một lần", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Đổi dòng 3 thành `X_test_s = scaler.fit(X_test)`", "distractor_error_type": "application"},
+                        {"key": "A", "text": "Đổi dòng 3 thành `X_test_s = scaler.transform(X_test)` để giữ mean/std của `X_train`", "distractor_error_type": None},
+                        {"key": "B", "text": "Đổi dòng 2 thành `X_train_s = scaler.transform(X_train)` để tránh khớp quá sát phân phối tập huấn luyện", "distractor_error_type": "logic"},
+                        {"key": "C", "text": "Gộp `X_train` và `X_test` trước rồi gọi `fit_transform` một lần để hai tập dùng chung bộ mean/std", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Đổi dòng 3 thành `X_test_s = scaler.fit(X_test)` để gán lại đối tượng đã khớp", "distractor_error_type": "application"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Không bao giờ gọi `fit_transform` trên `X_test`. Phải dùng `scaler.transform(X_test)` để áp dụng thống kê đã fit trên `X_train`.",
@@ -334,10 +334,10 @@ Giá dự đoán Test: [2.7, 5.2]
                     "prompt_md": "Đoạn code dưới đây văng `ValueError: Expected 2D array, got 1D array instead` khi gọi `scaler.fit(X)`. Cách sửa chuẩn là gì?",
                     "code_snippet": "import numpy as np\nfrom sklearn.preprocessing import StandardScaler\n\nX = np.array([10.0, 20.0, 30.0, 40.0])\nscaler = StandardScaler().fit(X)",
                     "options_json": [
-                        {"key": "A", "text": "Chuyển `X` sang Python `list` trước khi truyền vào `fit`", "distractor_error_type": "application"},
+                        {"key": "A", "text": "Chuyển `X` sang Python `list` trước khi truyền vào `fit` vì `fit` tự suy luận thành mảng 2D", "distractor_error_type": "application"},
                         {"key": "B", "text": "Reshape `X` thành mảng 2D dạng cột: `X = X.reshape(-1, 1)`", "distractor_error_type": None},
-                        {"key": "C", "text": "Reshape `X` thành mảng 1 hàng: `X = X.reshape(1, -1)`", "distractor_error_type": "logic"},
-                        {"key": "D", "text": "Đổi `StandardScaler` sang `MinMaxScaler` vì `MinMaxScaler` nhận mảng 1D", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Reshape `X` thành mảng 2D dạng hàng: `X = X.reshape(1, -1)` để giữ 4 giá trị trên một mẫu", "distractor_error_type": "logic"},
+                        {"key": "D", "text": "Đổi `StandardScaler` sang `MinMaxScaler` vì chuẩn hóa Min-Max chỉ cần vector 1D để tìm min/max", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "B",
                     "explanation_md": "4 mẫu với 1 đặc trưng phải có shape `(4, 1)`, tức `X.reshape(-1, 1)`. Nếu dùng `(1, -1)` máy sẽ hiểu nhầm là 1 mẫu có 4 đặc trưng!",
@@ -409,7 +409,7 @@ def split_dataset_summary(X, y, test_size=0.25, random_state=42) -> dict:
                     "hint_level_1": "Truyền đầy đủ `test_size=test_size`, `random_state=random_state`, và `stratify=y_arr` vào `train_test_split`.",
                     "hint_level_2": "Tỷ lệ nhãn `1` có thể tính bằng `float(np.mean(y_train == 1))` rồi gọi `round(..., 4)`.",
                     "primary_error_type": "application",
-                    "time_limit_sec": 10,
+                    "time_limit_sec": 20,
                     "test_cases": [
                         {
                             "input_data": "X = [[i, i * 2] for i in range(16)]\ny = [0]*8 + [1]*8\nprint(split_dataset_summary(X, y, 0.25, 42))",
@@ -475,7 +475,7 @@ def leak_free_standard_scale(X_train, X_test) -> dict:
                     "hint_level_1": "Khởi tạo `scaler = StandardScaler()`, gọi `scaler.fit_transform(X_train)` rồi `scaler.transform(X_test)`.",
                     "hint_level_2": "Dùng `[[round(float(v), 4) for v in row] for row in arr]` để chuyển mảng NumPy về `list[list[float]]` chuẩn.",
                     "primary_error_type": "logic",
-                    "time_limit_sec": 10,
+                    "time_limit_sec": 20,
                     "test_cases": [
                         {
                             "input_data": "print(leak_free_standard_scale([[10, 100], [20, 200], [30, 300]], [[20, 250]]))",
@@ -545,7 +545,7 @@ def minmax_scale_and_clip(X_train, X_test) -> dict:
                     "hint_level_1": "Gọi `scaler.fit(X_train)` rồi `X_te_scaled = scaler.transform(X_test)`.",
                     "hint_level_2": "Dùng `int(np.sum((X_te_scaled < 0.0) | (X_te_scaled > 1.0)))` và `np.clip(X_te_scaled, 0.0, 1.0)`.",
                     "primary_error_type": "application",
-                    "time_limit_sec": 10,
+                    "time_limit_sec": 20,
                     "test_cases": [
                         {
                             "input_data": "print(minmax_scale_and_clip([[0, 10], [10, 20]], [[5, 15], [12, 5]]))",
@@ -613,7 +613,7 @@ def build_preprocess_predict_pipeline(X_train, y_train, X_test) -> list[float]:
                     "hint_level_1": "Khởi tạo `pipe = Pipeline([('scaler', StandardScaler()), ('model', LinearRegression())])`.",
                     "hint_level_2": "Gọi `pipe.fit(X_train, y_train)` rồi `preds = pipe.predict(X_test)` và trả về `[round(float(v), 4) for v in preds]`.",
                     "primary_error_type": "application",
-                    "time_limit_sec": 10,
+                    "time_limit_sec": 20,
                     "test_cases": [
                         {
                             "input_data": "print(build_preprocess_predict_pipeline([[1, 10], [2, 20], [3, 30], [4, 40]], [3, 5, 7, 9], [[5, 50], [6, 60]]))",
@@ -813,9 +813,9 @@ Ridge(alpha=0.5) | MAE=0.2351 | RMSE=0.2351 | R2=0.9447 | ||w||2=1.9002
                     "code_snippet": None,
                     "options_json": [
                         {"key": "A", "text": "`coef_` là độ dốc `3.5` (mức tăng của `y` khi `x` tăng 1 đơn vị); `intercept_` là hệ số chặn `10`", "distractor_error_type": None},
-                        {"key": "B", "text": "`coef_` là sai số trung bình `3.5`; `intercept_` là điểm $R^2$ bằng `10`", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "`coef_` là hệ số chặn `10`; `intercept_` là độ dốc `3.5`", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "`coef_` là số lượng mẫu huấn luyện; `intercept_` là tốc độ học", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "`coef_` là sai số dư trung bình `3.5` giữa `y` và `y_hat`; `intercept_` là giá trị $R^2$ bằng `10`", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "`coef_` là hệ số chặn `10` (giá trị `y` khi `x = 0`); `intercept_` là độ dốc `3.5` khi `x` tăng 1 đơn vị", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "`coef_` là tốc độ học (learning rate) `3.5`; `intercept_` là số vòng lặp tối ưu hóa `10`", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "`coef_` lưu vector trọng số (độ dốc ứng với từng đặc trưng), còn `intercept_` lưu hệ số chặn `b` khi mọi đặc trưng bằng `0`.",
@@ -828,10 +828,10 @@ Ridge(alpha=0.5) | MAE=0.2351 | RMSE=0.2351 | R2=0.9447 | ||w||2=1.9002
                     "prompt_md": "Nếu một mô hình hồi quy có điểm **`r2_score = 0.0`** trên tập kiểm thử, điều đó có nghĩa là gì?",
                     "code_snippet": None,
                     "options_json": [
-                        {"key": "A", "text": "Mô hình dự đoán chính xác tuyệt đối 100% không có sai số", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "Mô hình dự đoán chính xác tuyệt đối 100% vì tổng sai số dư trên tập kiểm thử đã về mức 0", "distractor_error_type": "concept"},
                         {"key": "B", "text": "Mô hình chỉ dự đoán ngang bằng với việc luôn trả về giá trị trung bình của `y_true`", "distractor_error_type": None},
-                        {"key": "C", "text": "Mô hình bị lỗi chia cho 0 trong quá trình huấn luyện", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Tất cả các dự đoán của mô hình đều bằng số `0`", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Mô hình không tìm thấy tương quan tuyến tính nên mọi hệ số góc đều tự động triệt tiêu", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Tất cả giá trị dự đoán trên tập kiểm thử đều bị ép về hằng số `0` sau khi chuẩn hóa", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "B",
                     "explanation_md": "Theo công thức $R^2 = 1 - SS_{res}/SS_{tot}$, khi `y_pred` luôn bằng trung bình $\\bar{y}$ thì $SS_{res} = SS_{tot}$ nên $R^2 = 0.0$.",
@@ -844,10 +844,10 @@ Ridge(alpha=0.5) | MAE=0.2351 | RMSE=0.2351 | R2=0.9447 | ||w||2=1.9002
                     "prompt_md": "So với **MAE**, thước đo **RMSE** có đặc điểm nổi bật nào sau đây?",
                     "code_snippet": None,
                     "options_json": [
-                        {"key": "A", "text": "RMSE luôn nhỏ hơn MAE với mọi tập dữ liệu", "distractor_error_type": "concept"},
-                        {"key": "B", "text": "RMSE không có cùng đơn vị với biến mục tiêu `y`", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "RMSE phạt nặng hơn các sai số lớn (outlier) do bình phương sai số trước khi lấy trung bình và căn bậc hai", "distractor_error_type": None},
-                        {"key": "D", "text": "RMSE chỉ dùng được cho bài toán phân loại nhị phân", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "RMSE luôn nhỏ hơn hoặc bằng MAE trên mọi tập dữ liệu do bước lấy căn bậc hai cuối cùng làm thu nhỏ sai số", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "RMSE không cùng đơn vị với biến mục tiêu `y` vì phép bình phương khiến đơn vị bị nhân lên giống với MSE", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "RMSE phạt nặng sai số lớn (outlier) vì bình phương sai số trước khi lấy trung bình và căn bậc hai", "distractor_error_type": None},
+                        {"key": "D", "text": "RMSE ít nhạy cảm với ngoại lai (outlier) hơn MAE vì phép trung bình giúp làm mượt các sai số quá lớn", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "C",
                     "explanation_md": "RMSE luôn `>= MAE` và cùng đơn vị với `y`; vì bình phương sai số nên các lỗi lớn bị khuếch đại mạnh hơn nhiều so với MAE.",
@@ -876,10 +876,10 @@ Ridge(alpha=0.5) | MAE=0.2351 | RMSE=0.2351 | R2=0.9447 | ||w||2=1.9002
                     "prompt_md": "Cho `y_true = [10, 20, 30]` và `y_pred = [12, 20, 28]`. Giá trị `MAE` và `MSE` tương ứng là bao nhiêu?",
                     "code_snippet": "y_true = [10, 20, 30]\ny_pred = [12, 20, 28]",
                     "options_json": [
-                        {"key": "A", "text": "`MAE = 0.0`, `MSE = 0.0`", "distractor_error_type": "logic"},
-                        {"key": "B", "text": "`MAE = 4.0`, `MSE = 8.0`", "distractor_error_type": "code_tracing"},
+                        {"key": "A", "text": "`MAE = 0.0000`, `MSE = 0.0000`", "distractor_error_type": "logic"},
+                        {"key": "B", "text": "`MAE = 4.0000`, `MSE = 8.0000`", "distractor_error_type": "code_tracing"},
                         {"key": "C", "text": "`MAE = 1.3333`, `MSE = 2.6667`", "distractor_error_type": None},
-                        {"key": "D", "text": "`MAE = 2.0`, `MSE = 4.0`", "distractor_error_type": "code_tracing"},
+                        {"key": "D", "text": "`MAE = 2.0000`, `MSE = 4.0000`", "distractor_error_type": "code_tracing"},
                     ],
                     "correct_answer": "C",
                     "explanation_md": "Các sai số tuyệt đối là `[2, 0, 2]` -> `MAE = (2+0+2)/3 = 1.3333`. Các bình phương sai số là `[4, 0, 4]` -> `MSE = (4+0+4)/3 = 2.6667`.",
@@ -893,9 +893,9 @@ Ridge(alpha=0.5) | MAE=0.2351 | RMSE=0.2351 | R2=0.9447 | ||w||2=1.9002
                     "code_snippet": "from sklearn.metrics import r2_score\nprint(r2_score([1, 2, 3, 4], [4, 3, 2, 1]))",
                     "options_json": [
                         {"key": "A", "text": "Vì `y_pred` dự đoán ngược chiều hoàn toàn, tổng bình phương sai số (`20`) lớn gấp 4 lần phương sai gốc quanh trung bình (`5`)", "distractor_error_type": None},
-                        {"key": "B", "text": "Vì `r2_score` tính hệ số tương quan Pearson nên có thể nằm trong `[-1, 1]`", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Vì danh sách có độ dài chẵn nên công thức bị đổi dấu", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Vì `r2_score` luôn trả về số âm khi không dùng `LinearRegression`", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Vì `r2_score` tính độ tương quan giữa `y_true` và `y_pred` rồi nhân thêm hệ số số mẫu nên dễ ra số âm khi hai mảng nghịch biến", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Vì tổng hiệu có dấu `(y_true - y_pred)` bị âm ở các phần tử cuối nên biểu thức tính điểm $R^2$ không lấy bình phương sai số", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Vì `r2_score` chỉ đảm bảo nằm trong `[0, 1]` trên tập huấn luyện `LinearRegression`, còn mọi tập dữ liệu khác đều có thể bị âm", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Trung bình `y_true` là `2.5` -> `SS_tot = 2.25 + 0.25 + 0.25 + 2.25 = 5.0`. `SS_res = 9 + 1 + 1 + 9 = 20.0`. Suy ra `R^2 = 1 - 20/5 = -3.0`.",
@@ -957,10 +957,10 @@ Ridge(alpha=0.5) | MAE=0.2351 | RMSE=0.2351 | R2=0.9447 | ||w||2=1.9002
                     "prompt_md": "Đoạn code đánh giá mô hình Ridge sau bị sai logic tính $R^2$ và thiếu chuẩn hóa trước Ridge. Lỗi trực tiếp làm điểm $R^2$ sai lệch ở dòng 4 là gì?",
                     "code_snippet": "model = Ridge(alpha=1.0)\nmodel.fit(X_train, y_train)\ny_pred = model.predict(X_test)\nscore = r2_score(y_pred, y_test)",
                     "options_json": [
-                        {"key": "A", "text": "Đảo ngược thứ tự tham số trong `r2_score`: phải truyền `r2_score(y_test, y_pred)` (`y_true` trước, `y_pred` sau)", "distractor_error_type": None},
-                        {"key": "B", "text": "Phải truyền `X_test` thay cho `y_test` vào `r2_score`", "distractor_error_type": "application"},
-                        {"key": "C", "text": "`Ridge` không có phương thức `.predict()`, phải gọi `.transform()`", "distractor_error_type": "syntax"},
-                        {"key": "D", "text": "`alpha=1.0` không hợp lệ vì `alpha` phải là số nguyên", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "Truyền ngược thứ tự tham số: phải gọi `r2_score(y_test, y_pred)` thay vì `(y_pred, y_test)`", "distractor_error_type": None},
+                        {"key": "B", "text": "Phải truyền `X_test` thay cho `y_test` vào `r2_score(X_test, y_pred)` giống cú pháp `model.score()`", "distractor_error_type": "application"},
+                        {"key": "C", "text": "`Ridge` không có phương thức `.predict()`, phải gọi `.transform(X_test)` để thu được dự đoán", "distractor_error_type": "syntax"},
+                        {"key": "D", "text": "`alpha=1.0` không hợp lệ vì hệ số phạt L2 bắt buộc là số nguyên dương", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "`r2_score(y_true, y_pred)` không đối xứng! Truyền ngược `(y_pred, y_test)` sẽ chia cho phương sai của `y_pred` thay vì `y_test`, cho ra kết quả sai.",
@@ -1024,7 +1024,7 @@ def fit_linear_regression(X, y, X_new) -> dict:
                     "hint_level_1": "Gọi `model = LinearRegression()`, `model.fit(X, y)` rồi `model.predict(X_new)`.",
                     "hint_level_2": "Nhớ chuyển `model.coef_`, `model.intercept_` và kết quả `predict` qua `round(float(...), 4)`.",
                     "primary_error_type": "application",
-                    "time_limit_sec": 10,
+                    "time_limit_sec": 20,
                     "test_cases": [
                         {
                             "input_data": "print(fit_linear_regression([[1], [2], [3], [4]], [5, 8, 11, 14], [[5], [10]]))",
@@ -1093,7 +1093,7 @@ def evaluate_regression_metrics(y_true, y_pred) -> dict:
                     "hint_level_1": "Luôn truyền `y_true` là đối số đầu tiên và `y_pred` là đối số thứ hai cho các hàm trong `sklearn.metrics`.",
                     "hint_level_2": "Tính `rmse = float(np.sqrt(mse))` trực tiếp từ `mse` chưa làm tròn, sau đó mới làm tròn từng giá trị 4 chữ số.",
                     "primary_error_type": "logic",
-                    "time_limit_sec": 10,
+                    "time_limit_sec": 20,
                     "test_cases": [
                         {
                             "input_data": "print(evaluate_regression_metrics([3.0, -0.5, 2.0, 7.0], [2.5, 0.0, 2.0, 8.0]))",
@@ -1168,7 +1168,7 @@ def compare_linear_vs_ridge(X_train, y_train, X_test, y_test, alpha=1.0) -> dict
                     "hint_level_1": "Chuẩn L2 của vector trọng số được tính gọn bằng `float(np.linalg.norm(model.coef_))`.",
                     "hint_level_2": "Tính RMSE bằng `float(np.sqrt(mean_squared_error(y_te, model.predict(X_te))))`.",
                     "primary_error_type": "application",
-                    "time_limit_sec": 10,
+                    "time_limit_sec": 20,
                     "test_cases": [
                         {
                             "input_data": "Xtr = [[1.0, 1.01], [2.0, 1.99], [3.0, 3.02], [4.0, 3.98], [5.0, 5.01]]\nytr = [2.1, 3.9, 6.2, 7.8, 10.1]\nprint(compare_linear_vs_ridge(Xtr, ytr, [[6.0, 6.0], [7.0, 7.0]], [12.0, 14.0], 1.0))",
@@ -1257,7 +1257,7 @@ def select_best_ridge_alpha(X_train, y_train, X_val, y_val, alphas) -> dict:
                     "hint_level_1": "Khởi tạo lại `Pipeline` mới trong mỗi vòng lặp `for a in alphas` với `Ridge(alpha=float(a))`.",
                     "hint_level_2": "Lưu `rmse_map[str(float(a))] = round(rmse, 4)` và so sánh giá trị `rmse` chưa làm tròn để chọn `best_alpha`.",
                     "primary_error_type": "application",
-                    "time_limit_sec": 10,
+                    "time_limit_sec": 20,
                     "test_cases": [
                         {
                             "input_data": "Xtr = [[1.0, 1.02], [2.0, 1.98], [3.0, 3.03], [4.0, 3.97], [5.0, 5.02]]\nytr = [2.6, 3.4, 6.7, 7.3, 10.6]\nprint(select_best_ridge_alpha(Xtr, ytr, [[6.0, 5.95], [7.0, 7.05]], [12.0, 14.0], [0.001, 0.5, 50.0]))",
@@ -1385,8 +1385,17 @@ Tree(d=2)  | preds=[0, 1] | P(y=1)=[0.0, 1.0]
 - **Random Forest (`RandomForestClassifier`):** Kết hợp hàng chục đến hàng trăm cây quyết định (Bagging + chọn ngẫu nhiên tập con đặc trưng) rồi lấy đa số phiếu — giảm mạnh Overfitting so với 1 cây đơn lẻ và là mô hình chuẩn rất mạnh cho dữ liệu dạng bảng (Tabular Data).
 
 ```python
+import numpy as np
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.tree import DecisionTreeClassifier, export_text
+
+# Dữ liệu mẫu (cùng tập với mục 2 để đoạn mã chạy độc lập được)
+X_train = np.array([
+    [30, 0.80], [35, 0.75], [40, 0.85], [45, 0.70],
+    [80, 0.15], [85, 0.20], [90, 0.10], [95, 0.25],
+])
+y_train = np.array([0, 0, 0, 0, 1, 1, 1, 1])
+X_new = np.array([[38, 0.78], [88, 0.18]])
 
 tree = DecisionTreeClassifier(max_depth=2, random_state=42).fit(X_train, y_train)
 print(export_text(tree, feature_names=["income_k", "debt_ratio"]))
@@ -1501,9 +1510,9 @@ clf_rf = RandomForestClassifier(n_estimators=50, max_depth=4, class_weight="bala
                     "code_snippet": None,
                     "options_json": [
                         {"key": "A", "text": "`KNeighborsClassifier` (KNN) vì dự đoán dựa trực tiếp trên khoảng cách hình học giữa các điểm", "distractor_error_type": None},
-                        {"key": "B", "text": "`DecisionTreeClassifier` vì cây quyết định tính khoảng cách Euclid", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Cả 3 mô hình đều hoàn toàn không cần chuẩn hóa dữ liệu", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Chỉ có `DecisionTreeClassifier` cần chuẩn hóa vì dùng độ đo Gini", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "`DecisionTreeClassifier` vì mỗi nút chia phải tính khoảng cách Euclid giữa các điểm dữ liệu", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Cả 3 mô hình đều tự động chuẩn hóa thang đo nên không cần `StandardScaler`", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "`DecisionTreeClassifier` nhạy cảm nhất vì độ đo Gini phụ thuộc trực tiếp vào độ lớn đơn vị đặc trưng", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "KNN tính khoảng cách (Euclid/Manhattan) trực tiếp trên tọa độ đặc trưng, nên cột có biên độ lớn sẽ chi phối hoàn toàn láng giềng gần nhất nếu không chuẩn hóa.",
@@ -1516,10 +1525,10 @@ clf_rf = RandomForestClassifier(n_estimators=50, max_depth=4, class_weight="bala
                     "prompt_md": "Trong bài toán sàng lọc bệnh hiểm nghèo (lớp `1` = mắc bệnh, lớp `0` = khỏe mạnh), việc **bỏ sót người bệnh (FN)** cực kỳ nguy hiểm. Ta cần ưu tiên tối ưu thước đo nào hàng đầu?",
                     "code_snippet": None,
                     "options_json": [
-                        {"key": "A", "text": "Accuracy", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "Accuracy (Độ chính xác: `(TP + TN) / N`)", "distractor_error_type": "concept"},
                         {"key": "B", "text": "Recall (Độ nhạy: `TP / (TP + FN)`)", "distractor_error_type": None},
-                        {"key": "C", "text": "Mean Squared Error (MSE)", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Hệ số xác định $R^2$", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "MSE (Sai số bình phương trung bình)", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Hệ số xác định $R^2$ (mức khớp hồi quy)", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "B",
                     "explanation_md": "Recall đo tỷ lệ ca bệnh thật mà mô hình phát hiện được (`TP / (TP + FN)`). Giảm FN đồng nghĩa với tối đa hóa Recall.",
@@ -1532,10 +1541,10 @@ clf_rf = RandomForestClassifier(n_estimators=50, max_depth=4, class_weight="bala
                     "prompt_md": "Trong `LogisticRegression`, nếu ta **tăng ngưỡng quyết định (threshold)** từ `0.5` lên `0.85` để chỉ dự đoán lớp `1` khi cực kỳ chắc chắn, điều gì thường xảy ra?",
                     "code_snippet": None,
                     "options_json": [
-                        {"key": "A", "text": "Số ca dự đoán lớp `1` tăng mạnh, làm Recall tăng lên 100%", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "Số mẫu được gán nhãn `1` tăng mạnh vì ngưỡng cao hơn giúp mô hình ưu tiên phát hiện ca dương và đẩy **Recall lên cao**", "distractor_error_type": "concept"},
                         {"key": "B", "text": "Giảm báo động giả (FP) nên **Precision thường tăng**, nhưng dễ bỏ sót ca dương (FN) nên **Recall thường giảm**", "distractor_error_type": None},
-                        {"key": "C", "text": "Cả Precision và Recall chắc chắn cùng tăng lên 1.0", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Xác suất trả về từ `predict_proba` bị thay đổi theo ngưỡng", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Cả **Precision lẫn Recall đều tăng đồng thời** vì mô hình loại bỏ bớt các mẫu mơ hồ giữa `0.5` và `0.85`", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Xác suất dự đoán trả về từ `predict_proba` sẽ tự động bị đẩy lệch xuống thấp hơn để khớp với ngưỡng quyết định mới", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "B",
                     "explanation_md": "Tăng ngưỡng làm mô hình khắt khe hơn khi gán nhãn `1`: ít FP hơn (Precision tăng) nhưng nhiều FN hơn (Recall giảm).",
@@ -1548,10 +1557,10 @@ clf_rf = RandomForestClassifier(n_estimators=50, max_depth=4, class_weight="bala
                     "prompt_md": "Tại sao **F1-score** dùng trung bình điều hòa $2PR / (P+R)$ thay vì trung bình cộng $(P+R)/2$?",
                     "code_snippet": None,
                     "options_json": [
-                        {"key": "A", "text": "Vì trung bình điều hòa chạy nhanh hơn trên CPU so với phép cộng chia 2", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "Vì trung bình điều hòa giúp giảm chi phí tính toán trên tập dữ liệu lớn khi phải đánh giá mô hình liên tục qua nhiều vòng", "distractor_error_type": "concept"},
                         {"key": "B", "text": "Vì trung bình điều hòa phạt rất nặng khi một trong hai chỉ số Precision hoặc Recall rất thấp, buộc cả hai phải cân bằng cao", "distractor_error_type": None},
-                        {"key": "C", "text": "Vì trung bình điều hòa có thể lớn hơn `1.0` khi mô hình xuất sắc", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Vì trung bình điều hòa luôn bằng đúng giá trị Accuracy", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Vì trung bình điều hòa cho phép điểm F1 vượt lên trên `1.0` để phân biệt rõ hơn giữa các mô hình đạt độ chính xác rất cao", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Vì trung bình điều hòa luôn hội tụ về đúng giá trị Accuracy ngay cả khi tập dữ liệu kiểm thử bị mất cân bằng lớp nghiêm trọng", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "B",
                     "explanation_md": "Ví dụ khi `P = 1.0, R = 0.01`, trung bình cộng vẫn tới `0.505` nhưng F1 chỉ là `0.0198`, phản ánh chính xác điểm yếu chí tử của mô hình.",
@@ -1629,10 +1638,10 @@ clf_rf = RandomForestClassifier(n_estimators=50, max_depth=4, class_weight="bala
                     "prompt_md": "Đoạn code muốn dự đoán nhãn lớp `1` khi xác suất lớp dương `>= 0.7`, nhưng kết quả lại hoàn toàn đảo ngược! Sai ở đâu?",
                     "code_snippet": "probs = clf.predict_proba(X_test)\npreds = (probs[:, 0] >= 0.7).astype(int)",
                     "options_json": [
-                        {"key": "A", "text": "Đang lấy nhầm cột `probs[:, 0]` (xác suất lớp `0`) thay vì `probs[:, 1]` (xác suất lớp `1`)", "distractor_error_type": None},
-                        {"key": "B", "text": "Phải đổi `>=` thành `==` để so sánh xác suất", "distractor_error_type": "logic"},
-                        {"key": "C", "text": "`predict_proba` trả về mảng 1D nên không thể cắt `[:, 0]`", "distractor_error_type": "application"},
-                        {"key": "D", "text": "Phải dùng `clf.predict(X_test)` rồi mới so sánh với `0.7`", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "Lấy nhầm cột `probs[:, 0]` (lớp `0`) thay vì `probs[:, 1]` (lớp `1`)", "distractor_error_type": None},
+                        {"key": "B", "text": "Phải đổi `>=` thành `<=` để giữ các mẫu có xác suất lớp `0` không vượt quá `0.7`", "distractor_error_type": "logic"},
+                        {"key": "C", "text": "`predict_proba` trả về mảng 1D xác suất lớp dương nên phải viết `(probs >= 0.7).astype(int)`", "distractor_error_type": "application"},
+                        {"key": "D", "text": "Phải dùng `clf.predict(X_test)` trước rồi mới so sánh với ngưỡng `0.7`", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Với nhãn `[0, 1]`, cột `0` là `P(y=0)` và cột `1` là `P(y=1)`. Muốn áp ngưỡng cho lớp `1` phải lấy `probs[:, 1]`.",
@@ -1646,9 +1655,9 @@ clf_rf = RandomForestClassifier(n_estimators=50, max_depth=4, class_weight="bala
                     "code_snippet": "tn, fp, fn, tp = confusion_matrix(y_true, y_pred).ravel()",
                     "options_json": [
                         {"key": "A", "text": "Truyền thêm `labels=[0, 1]`: `confusion_matrix(y_true, y_pred, labels=[0, 1]).ravel()`", "distractor_error_type": None},
-                        {"key": "B", "text": "Bỏ `.ravel()` và unpack trực tiếp 4 biến", "distractor_error_type": "syntax"},
-                        {"key": "C", "text": "Đổi thứ tự thành `tp, fn, fp, tn`", "distractor_error_type": "logic"},
-                        {"key": "D", "text": "Truyền thêm `zero_division=0` vào `confusion_matrix`", "distractor_error_type": "application"},
+                        {"key": "B", "text": "Bỏ `.ravel()` và unpack trực tiếp `tn, fp, fn, tp = confusion_matrix(y_true, y_pred)`", "distractor_error_type": "syntax"},
+                        {"key": "C", "text": "Đổi thứ tự unpack thành `tp, fn, fp, tn` vì khi thiếu lớp `1` thứ tự phần tử bị đảo ngược", "distractor_error_type": "logic"},
+                        {"key": "D", "text": "Truyền `zero_division=0` vào `confusion_matrix` để tránh lỗi khi thiếu lớp", "distractor_error_type": "application"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Khi dữ liệu chỉ chứa 1 lớp duy nhất, `confusion_matrix` mặc định trả về ma trận `(1, 1)`. Truyền `labels=[0, 1]` ép ma trận luôn có kích thước `(2, 2)` gồm 4 phần tử.",
@@ -1727,7 +1736,7 @@ def binary_classification_report(y_true, y_pred) -> dict:
                     "hint_level_1": "Luôn truyền `labels=[0, 1]` vào `confusion_matrix` để `.ravel()` luôn trả về đúng 4 phần tử `tn, fp, fn, tp`.",
                     "hint_level_2": "Truyền `zero_division=0` vào `precision_score`, `recall_score`, `f1_score` để xử lý trường hợp mô hình không đoán lớp 1 nào.",
                     "primary_error_type": "application",
-                    "time_limit_sec": 10,
+                    "time_limit_sec": 20,
                     "test_cases": [
                         {
                             "input_data": "print(binary_classification_report([1, 1, 0, 0, 1, 0], [1, 0, 0, 1, 1, 0]))",
@@ -1800,7 +1809,7 @@ def logistic_threshold_predict(X_train, y_train, X_test, threshold=0.5) -> dict:
                     "hint_level_1": "Sử dụng `pipe.predict_proba(X_test)[:, 1]` để lấy vector xác suất của lớp `1`.",
                     "hint_level_2": "Dùng `[int(p >= threshold) for p in probs]` để sinh danh sách `int` thuần Python.",
                     "primary_error_type": "logic",
-                    "time_limit_sec": 10,
+                    "time_limit_sec": 20,
                     "test_cases": [
                         {
                             "input_data": "Xtr = [[-4,-4],[-3,-2],[-2,-3],[-1,-1],[1,1],[2,3],[3,2],[4,4]]\nytr = [0,0,0,0,1,1,1,1]\nXte = [[-3,-3],[-0.5,-0.5],[0.5,0.5],[3,3]]\nprint(logistic_threshold_predict(Xtr, ytr, Xte, 0.5))",
@@ -1882,7 +1891,7 @@ def knn_scaling_impact(X_train, y_train, X_test, y_test, n_neighbors=3) -> dict:
                     "hint_level_1": "Đo `accuracy_score(y_te, model.predict(X_te))` cho cả 2 mô hình: KNN thô và Pipeline(StandardScaler -> KNN).",
                     "hint_level_2": "Nhớ ép kiểu `bool(scaled_acc > raw_acc)` để tránh trả về `np.bool_`.",
                     "primary_error_type": "application",
-                    "time_limit_sec": 10,
+                    "time_limit_sec": 20,
                     "test_cases": [
                         {
                             "input_data": "Xtr = [[1000,0.0],[1100,0.1],[1200,1.0],[2000,0.0],[2100,0.05],[2200,0.95],[3000,1.0],[3100,0.9],[3200,0.0],[4000,1.0],[4100,0.95],[4200,0.1]]\nytr = [0,0,1,0,0,1,1,1,0,1,1,0]\nXte = [[1050,0.95],[2050,0.98],[3050,0.02],[4050,0.05]]\nprint(knn_scaling_impact(Xtr, ytr, Xte, [1,1,0,0], 3))",
@@ -1978,7 +1987,7 @@ def compare_tree_and_forest(X_train, y_train, X_val, y_val, depths, random_state
                     "hint_level_1": "Giữ lại đối tượng `best_tree` tương ứng với `best_depth` (khi hòa độ chính xác thì ưu tiên độ sâu nhỏ hơn để tránh Overfitting).",
                     "hint_level_2": "Đọc `best_tree.feature_importances_` và dùng `int(np.argmax(...))` để lấy đặc trưng quan trọng nhất, sau đó fit `RandomForestClassifier(n_estimators=40, max_depth=best_depth, random_state=random_state)`.",
                     "primary_error_type": "application",
-                    "time_limit_sec": 10,
+                    "time_limit_sec": 20,
                     "test_cases": [
                         {
                             "input_data": "Xtr = [[1, 10], [2, 20], [3, 15], [4, 5], [8, 12], [9, 8], [10, 18], [11, 6]]\nytr = [0, 0, 0, 0, 1, 1, 1, 1]\nXva = [[2.5, 9], [9.5, 11]]\nprint(compare_tree_and_forest(Xtr, ytr, Xva, [0, 1], [1, 2, 3], 42))",
@@ -2197,15 +2206,28 @@ Một dự án Machine Learning thực tế **chưa hoàn chỉnh** nếu chỉ 
 ```python
 import io
 import joblib
+import numpy as np
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+
+# Ví dụ tối giản chạy độc lập (trong dự án thật, thay model bằng grid.best_estimator_)
+X_sample = np.array([[10, 0.8], [15, 0.7], [80, 0.2], [85, 0.15]])
+y_sample = np.array([0, 0, 1, 1])
+X_new = np.array([[12, 0.75], [82, 0.18]])
+best_model = Pipeline([
+    ("scaler", StandardScaler()),
+    ("knn", KNeighborsClassifier(n_neighbors=1)),
+]).fit(X_sample, y_sample)
 
 # Lưu toàn bộ Pipeline đã huấn luyện (dùng tên file 'churn_model.joblib' hoặc io.BytesIO)
 buffer = io.BytesIO()
-joblib.dump(grid.best_estimator_, buffer)
+joblib.dump(best_model, buffer)
 
 # Ở dịch vụ dự đoán (Inference API): tải lại Pipeline và dự đoán khách hàng mới
 buffer.seek(0)
 loaded_model = joblib.load(buffer)
-new_preds = loaded_model.predict(X_test[:2])
+new_preds = loaded_model.predict(X_new)
 print("Dự đoán sau khi load joblib:", new_preds.tolist())
 ```
 """,
@@ -2220,10 +2242,10 @@ print("Dự đoán sau khi load joblib:", new_preds.tolist())
                     "prompt_md": "Một mô hình đạt **`Train Accuracy = 0.99`** nhưng **`Validation Accuracy = 0.62`**. Mô hình đang gặp tình trạng nào?",
                     "code_snippet": None,
                     "options_json": [
-                        {"key": "A", "text": "**Underfitting** (High Bias)", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "**Underfitting** (High Bias — mô hình quá đơn giản so với dữ liệu)", "distractor_error_type": "concept"},
                         {"key": "B", "text": "**Overfitting** (High Variance — học vẹt dữ liệu huấn luyện)", "distractor_error_type": None},
-                        {"key": "C", "text": "**Good Fit** vì điểm Train gần tuyệt đối", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Mô hình thiếu số vòng lặp huấn luyện", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "**Good Fit** vì điểm trên tập Train đạt mức gần như tuyệt đối", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Thiếu số vòng lặp huấn luyện nên mô hình chưa kịp hội tụ ổn định", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "B",
                     "explanation_md": "Train rất cao nhưng Validation/Test tụt sâu (khoảng cách lớn) là dấu hiệu kinh điển của Overfitting (High Variance).",
@@ -2237,9 +2259,9 @@ print("Dự đoán sau khi load joblib:", new_preds.tolist())
                     "code_snippet": None,
                     "options_json": [
                         {"key": "A", "text": "Cả điểm trên tập Train lẫn điểm trên tập Validation/Test đều thấp", "distractor_error_type": None},
-                        {"key": "B", "text": "Điểm Train là `1.00`, điểm Test là `0.55`", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Điểm Train là `0.92`, điểm Test là `0.91`", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Thời gian huấn luyện trên tập Train mất quá lâu", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Điểm Train đạt `1.00`, còn điểm Test tụt xuống `0.55`", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Điểm Train đạt `0.92` và điểm Test giữ mức cao `0.91`", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Thời gian huấn luyện trên tập Train kéo dài quá lâu", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Underfitting xảy ra khi mô hình quá đơn giản không đủ sức biểu diễn quy luật dữ liệu, khiến sai số cao ngay cả trên tập Train lẫn Test.",
@@ -2252,10 +2274,10 @@ print("Dự đoán sau khi load joblib:", new_preds.tolist())
                     "prompt_md": "Tại sao trong scikit-learn, tham số `scoring` của `cross_val_score` cho sai số hồi quy lại có tên là **`'neg_mean_squared_error'`** (giá trị âm)?",
                     "code_snippet": None,
                     "options_json": [
-                        {"key": "A", "text": "Vì bình phương sai số luôn là một số âm", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "Vì bình phương sai số trên tập kiểm thử có thể mang dấu âm khi mô hình dự đoán kém hơn giá trị trung bình", "distractor_error_type": "concept"},
                         {"key": "B", "text": "Để thống nhất quy ước 'điểm càng cao càng tốt' trên toàn bộ công cụ tối ưu hóa như `GridSearchCV`", "distractor_error_type": None},
-                        {"key": "C", "text": "Để tránh lỗi tràn số nguyên khi dữ liệu lớn", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Vì `cross_val_score` không hỗ trợ hàm lỗi dương trong Python", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Để tránh lỗi tràn số thực (overflow) khi tính bình phương sai số trên dữ liệu lớn", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Vì hàm `cross_val_score` trong scikit-learn chỉ hỗ trợ tối thiểu hóa hàm lỗi dương bằng cách tự nhân `-1`", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "B",
                     "explanation_md": "scikit-learn thống nhất mọi hàm `scoring` theo quy ước higher-is-better, nên các hàm mất mát (nhỏ hơn = tốt hơn) được đảo dấu thành số âm.",
@@ -2269,9 +2291,9 @@ print("Dự đoán sau khi load joblib:", new_preds.tolist())
                     "code_snippet": None,
                     "options_json": [
                         {"key": "A", "text": "Để mỗi fold chỉ fit `StandardScaler` trên `K-1` fold huấn luyện, ngăn rò rỉ thống kê từ fold validation", "distractor_error_type": None},
-                        {"key": "B", "text": "Vì `cross_val_score` không chấp nhận mảng NumPy đã chuẩn hóa", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Để mô hình học nhanh hơn 10 lần nhờ bỏ qua bước `transform`", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Vì `StandardScaler` chỉ hoạt động bên trong `Pipeline`", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Vì `cross_val_score` chỉ nhận dữ liệu thô ban đầu và báo lỗi nếu đầu vào là mảng NumPy đã qua bước chuẩn hóa", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Để bỏ qua bước `transform` lặp lại ở từng vòng kiểm thử, giúp giảm thời gian chạy", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Vì lớp `StandardScaler` bắt buộc phải nằm trong `Pipeline` thì mới lưu được `mean_` và `scale_` để dự đoán", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Nếu chuẩn hóa `X_train` trước CV, fold validation ở mỗi vòng đã góp phần tính `mean/std` của phần train (Data Leakage trong CV). Dùng `Pipeline` loại bỏ hoàn toàn lỗi này.",
@@ -2350,8 +2372,8 @@ print("Dự đoán sau khi load joblib:", new_preds.tolist())
                     "code_snippet": "pipe = Pipeline([('scaler', StandardScaler()), ('ridge', Ridge())])\ngrid = GridSearchCV(pipe, param_grid={'alpha': [0.1, 1.0, 10.0]}, cv=5)\ngrid.fit(X_train, y_train)",
                     "options_json": [
                         {"key": "A", "text": "Đổi khóa thành `'ridge__alpha'` (tên bước + hai dấu gạch dưới + tên tham số)", "distractor_error_type": None},
-                        {"key": "B", "text": "Đổi khóa thành `'ridge.alpha'` (dùng dấu chấm)", "distractor_error_type": "syntax"},
-                        {"key": "C", "text": "Đổi khóa thành `'scaler__alpha'`", "distractor_error_type": "logic"},
+                        {"key": "B", "text": "Đổi khóa thành `'ridge.alpha'` (dùng dấu chấm như truy cập thuộc tính)", "distractor_error_type": "syntax"},
+                        {"key": "C", "text": "Đổi khóa thành `'scaler__alpha'` để áp điều chuẩn ngay ở bước tiền xử lý", "distractor_error_type": "logic"},
                         {"key": "D", "text": "Bỏ `Pipeline` và truyền thẳng danh sách các bước vào `GridSearchCV`", "distractor_error_type": "application"},
                     ],
                     "correct_answer": "A",
@@ -2365,10 +2387,10 @@ print("Dự đoán sau khi load joblib:", new_preds.tolist())
                     "prompt_md": "Đoạn code dưới đây chạy CV để chọn `k` tốt nhất cho KNN nhưng đang phạm lỗi nghiêm trọng về phương pháp luận đánh giá. Lỗi ở đâu?",
                     "code_snippet": "for k in [1, 3, 5, 7]:\n    pipe = Pipeline([('scaler', StandardScaler()), ('knn', KNeighborsClassifier(n_neighbors=k))])\n    pipe.fit(X_train, y_train)\n    acc = accuracy_score(y_test, pipe.predict(X_test))\n    # chọn k có acc cao nhất trên X_test",
                     "options_json": [
-                        {"key": "A", "text": "Đang dùng trực tiếp tập `X_test, y_test` để chọn siêu tham số `k` (rò rỉ tập kiểm thử); phải dùng Cross-Validation trên `X_train, y_train` để chọn `k`, rồi chỉ đánh giá 1 lần cuối trên `X_test`", "distractor_error_type": None},
-                        {"key": "B", "text": "Thiếu `PolynomialFeatures` trước `KNeighborsClassifier`", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "`n_neighbors` chỉ được nhận số chẵn", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Phải gọi `pipe.fit(X_test, y_test)` trước khi đo `accuracy_score`", "distractor_error_type": "logic"},
+                        {"key": "A", "text": "Dùng `X_test, y_test` để chọn `k` gây rò rỉ tập kiểm thử; nên dùng CV trên `X_train` rồi đánh giá cuối trên `X_test`", "distractor_error_type": None},
+                        {"key": "B", "text": "Thiếu `PolynomialFeatures` trước `KNeighborsClassifier` nên mô hình không tạo được ranh giới quyết định phi tuyến khi đổi `k`", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Giá trị `n_neighbors` chỉ nên là số chẵn để giảm phương sai và tránh khớp nhiễu ở biên quyết định", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Chưa gọi `pipe.fit(X_test, y_test)` trước khi đo `accuracy_score` nên điểm trên tập kiểm thử chưa được cập nhật", "distractor_error_type": "logic"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Tập Test phải được giữ nguyên chưa từng chạm tới trong quá trình chọn siêu tham số; hãy dùng `cross_val_score` hoặc tập Validation tách từ `X_train` để chọn `k`.",
@@ -2455,7 +2477,7 @@ def evaluate_polynomial_degree(X_train, y_train, X_test, y_test, degree) -> dict
                     "hint_level_1": "Kết hợp `PolynomialFeatures(degree=int(degree))` và `LinearRegression()` trong một `Pipeline`.",
                     "hint_level_2": "Kiểm tra điều kiện `underfitting` trước (`tr_r2 < 0.70 and te_r2 < 0.70`), rồi mới kiểm tra `overfitting` (`tr_r2 - te_r2 > 0.15`).",
                     "primary_error_type": "logic",
-                    "time_limit_sec": 10,
+                    "time_limit_sec": 20,
                     "test_cases": [
                         {
                             "input_data": "Xtr = [[-3.0],[-2.0],[-1.0],[0.0],[1.0],[2.0],[3.0]]\nytr = [9.2,3.8,1.3,-0.2,1.1,4.3,8.8]\nXte = [[-2.5],[-0.5],[0.5],[2.5]]\nyte = [6.25,0.25,0.25,6.25]\nprint(evaluate_polynomial_degree(Xtr, ytr, Xte, yte, 1))",
@@ -2535,7 +2557,7 @@ def kfold_cv_regression(X, y, alpha=1.0, n_splits=5) -> dict:
                     "hint_level_1": "Đặt `scoring='neg_mean_squared_error'` trong `cross_val_score`, rồi đổi dấu `-neg_mse` trước khi lấy `np.sqrt(...)`.",
                     "hint_level_2": "Nhớ dùng `KFold(n_splits=int(n_splits), shuffle=True, random_state=42)` để kết quả tái lập chính xác.",
                     "primary_error_type": "application",
-                    "time_limit_sec": 10,
+                    "time_limit_sec": 20,
                     "test_cases": [
                         {
                             "input_data": "X = [[i, (i % 3) + 1.0] for i in range(1, 11)]\ny = [2.0 * x[0] + 1.5 * x[1] + 3.0 for x in X]\nprint(kfold_cv_regression(X, y, 0.0, 5))",
@@ -2621,7 +2643,7 @@ def tune_knn_with_cv(X, y, k_values, n_splits=5) -> dict:
                     "hint_level_1": "Đặt `StandardScaler()` và `KNeighborsClassifier(n_neighbors=int(k))` trong cùng một `Pipeline` trước khi truyền vào `cross_val_score`.",
                     "hint_level_2": "Khi hòa điểm `cv_acc == best_acc`, nhớ chọn `int(k) < best_k`.",
                     "primary_error_type": "application",
-                    "time_limit_sec": 10,
+                    "time_limit_sec": 20,
                     "test_cases": [
                         {
                             "input_data": "X = [[-5,-5],[-4,-4.5],[-4.5,-4],[-3,-3.5],[-3.5,-3],[-2,-2],[-2.5,-2.5],[-1.5,-2],[-2,-1.5],[-3,-2],[5,5],[4,4.5],[4.5,4],[3,3.5],[3.5,3],[2,2],[2.5,2.5],[1.5,2],[2,1.5],[3,2]]\ny = [0,0,0,0,1,0,0,0,0,0,1,1,1,1,0,1,1,1,1,1]\nprint(tune_knn_with_cv(X, y, [1, 3, 5], 5))",
@@ -2673,7 +2695,7 @@ Thực hiện đủ **5 bước chuẩn kỹ sư ML**:
 4. **Refit & Lưu/Tải mô hình (`joblib`):** Huấn luyện lại `best_pipe` trên toàn bộ `(X_train, y_train)`, lưu ra `buf = io.BytesIO()` bằng **`joblib.dump(best_pipe, buf)`**, đặt `buf.seek(0)` và tải lại bằng **`loaded_pipe = joblib.load(buf)`**.
 5. **Đánh giá Test & Dự đoán khách hàng mới:** Dùng `loaded_pipe` chấm `test_f1`, `test_recall` (với `zero_division=0`) trên `(X_test, y_test)` và dự đoán nhãn `new_preds` (`list[int]`) cho `new_customers`.
 
-**Output:** Dictionary gồm 6 khóa: `{"best_model", "best_cv_f1", "test_f1", "test_recall", "new_preds", "persisted_bytes"}` (trong đó `persisted_bytes` = `int(buf.getbuffer().nbytes > 0)`, các điểm làm tròn 4 chữ số).""",
+**Output:** Dictionary gồm 6 khóa: `{"best_model", "best_cv_f1", "test_f1", "test_recall", "new_preds", "persisted_bytes"}` (trong đó `persisted_bytes` = `int(buf.getbuffer().nbytes > 0)` — cờ nhị phân `1` xác nhận mô hình đã lưu thành công > 0 byte, tránh lệch kích thước pickle giữa các phiên bản scikit-learn/Python; các điểm số làm tròn 4 chữ số).""",
                     "starter_code": """import io
 import joblib
 import numpy as np
@@ -2770,7 +2792,7 @@ def run_customer_churn_pipeline(records: list[dict], new_customers: list[dict], 
                     "hint_level_1": "Viết hàm phụ `_build_features(items)` dùng chung cho cả `records` lẫn `new_customers` để đảm bảo 6 cột đặc trưng khớp thứ tự 100%.",
                     "hint_level_2": "Sau khi chọn `best_pipe` bằng `StratifiedKFold(n_splits=3, shuffle=True, random_state=random_state)`, gọi `best_pipe.fit(X_train, y_train)`, `joblib.dump(best_pipe, buf)`, `buf.seek(0)` và `loaded_pipe = joblib.load(buf)`.",
                     "primary_error_type": "application",
-                    "time_limit_sec": 12,
+                    "time_limit_sec": 25,
                     "test_cases": [
                         {
                             "input_data": "recs = [{'tenure_months': 24 + (i % 6), 'monthly_fee': 45 + (i % 5), 'support_tickets': i % 2, 'is_monthly_contract': 0, 'churn': 0} for i in range(24)] + [{'tenure_months': 1 + (i % 3), 'monthly_fee': 90 + (i % 6), 'support_tickets': 5 + (i % 2), 'is_monthly_contract': 1, 'churn': 1} for i in range(8)]\nnew_c = [{'tenure_months': 28, 'monthly_fee': 46, 'support_tickets': 0, 'is_monthly_contract': 0}, {'tenure_months': 2, 'monthly_fee': 96, 'support_tickets': 6, 'is_monthly_contract': 1}]\nprint(run_customer_churn_pipeline(recs, new_c, 42))",

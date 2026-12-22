@@ -43,7 +43,7 @@ import io
 import json
 
 # 1. Đọc CSV bằng DictReader (minh họa qua io.StringIO tương tự file thật)
-csv_raw = "sku,name,price,qty\nSP01,Chuột không dây,350000,12\nSP02,Bàn phím cơ,1200000,5\n"
+csv_raw = "sku,name,price,qty\\nSP01,Chuột không dây,350000,12\\nSP02,Bàn phím cơ,1200000,5\\n"
 reader = csv.DictReader(io.StringIO(csv_raw))
 products = [
     {"sku": row["sku"], "name": row["name"], "price": int(row["price"]), "qty": int(row["qty"])}
@@ -171,9 +171,9 @@ with timer("Tính tổng 100k số"):
                     "code_snippet": "with open('data.txt', 'r', encoding='utf-8') as f:\n    content = f.read()",
                     "options_json": [
                         {"key": "A", "text": "Tự động đóng file ngay khi thoát khối `with`, kể cả khi có ngoại lệ xảy ra", "distractor_error_type": None},
-                        {"key": "B", "text": "Tăng tốc độ đọc đĩa lên gấp 10 lần", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Tự động tạo file mới ngay cả ở chế độ `'r'`", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Tự động chuyển đổi file TXT sang JSON", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Tự động tạo bộ đệm song song trong RAM để đọc và ghi file lớn nhanh hơn nhiều lần", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Tự động khởi tạo file trống mới nếu đường dẫn chưa tồn tại, kể cả khi mở ở chế độ `'r'`", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Giữ khóa độc quyền trên hệ điều hành để ngăn tiến trình khác đọc file khi đang mở", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Context Manager gọi `__exit__` để đóng file tự động bất kể thân `with` hoàn tất bình thường hay văng lỗi.",
@@ -187,9 +187,9 @@ with timer("Tính tổng 100k số"):
                     "code_snippet": None,
                     "options_json": [
                         {"key": "A", "text": "`json.dumps()` trả về chuỗi JSON (`str`); `json.dump()` ghi trực tiếp vào đối tượng file", "distractor_error_type": None},
-                        {"key": "B", "text": "`json.dumps()` ghi nhiều file cùng lúc; `json.dump()` chỉ ghi 1 file", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "`json.dumps()` dùng để đọc JSON; `json.dump()` dùng để ghi JSON", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Hai hàm hoàn toàn giống nhau", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "`json.dumps()` ghi tuần tự nhiều đối tượng JSON vào file; `json.dump()` chỉ ghi được một đối tượng", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "`json.dumps()` dùng để giải mã chuỗi JSON sang `dict`; `json.dump()` dùng để mã hóa `dict` sang file", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "`json.dumps()` chỉ nhận `dict`, còn `json.dump()` nhận thêm cả `list` và `tuple`", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Chữ `s` cuối trong `dumps` / `loads` là viết tắt của **string** (`dump string` / `load string`).",
@@ -219,9 +219,9 @@ with timer("Tính tổng 100k số"):
                     "code_snippet": "for row in csv.DictReader(f):\n    tax = row['price'] * 0.1",
                     "options_json": [
                         {"key": "A", "text": "`csv.DictReader` đọc mọi ô thành kiểu `str`, cần ép kiểu `float(row['price'])` trước khi nhân", "distractor_error_type": None},
-                        {"key": "B", "text": "Khóa `'price'` phải viết hoa thành `'PRICE'`", "distractor_error_type": "syntax"},
-                        {"key": "C", "text": "`csv.DictReader` trả về `list` chứ không phải `dict`", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Không thể nhân với số `0.1` trong Python", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Truy cập cột của `csv.DictReader` phải dùng cú pháp thuộc tính `row.price` thay vì chỉ số `row['price']`", "distractor_error_type": "syntax"},
+                        {"key": "C", "text": "`csv.DictReader` đọc cả dòng tiêu đề làm giá trị `row['price']` đầu tiên", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "`csv.DictReader` trả về `list` các cột chứ không phải `dict`", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "CSV là định dạng văn bản thuần nên mọi giá trị đọc ra đều là `str`. Phải ép `int()` hoặc `float()` trước khi tính toán.",
@@ -235,9 +235,9 @@ with timer("Tính tổng 100k số"):
                     "code_snippet": "with open('app.log', 'w', encoding='utf-8') as f:\n    f.write('New event\\n')",
                     "options_json": [
                         {"key": "A", "text": "Chế độ `'w'` ghi đè (truncate) toàn bộ file cũ; muốn ghi nối tiếp phải dùng chế độ `'a'` (append)", "distractor_error_type": None},
-                        {"key": "B", "text": "Phải dùng `f.writelines()` thay cho `f.write()`", "distractor_error_type": "application"},
-                        {"key": "C", "text": "Thiếu `f.close()` ở cuối khối `with`", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Mã hóa `utf-8` tự động xóa file cũ", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Phương thức `f.write()` luôn xóa dữ liệu cũ rồi ghi mới; phải gọi `f.writelines()` để nối thêm dòng", "distractor_error_type": "application"},
+                        {"key": "C", "text": "Không gọi `f.seek(0, 2)` sau khi mở file khiến con trỏ ghi đặt tại byte 0 và ghi đè lên nội dung cũ", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Tùy chọn `encoding='utf-8'` làm Python tạo lại file mới", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Mode `'w'` luôn xóa trắng file nếu đã tồn tại; dùng `'a'` để mở file ghi nối thêm vào cuối.",
@@ -261,10 +261,10 @@ with timer("Tính tổng 100k số"):
                     "prompt_md": "Tại sao khi mở file văn bản chứa tiếng Việt bằng `open()` trên Windows, ta nên luôn chỉ định `encoding='utf-8'`?",
                     "code_snippet": "with open('notes.txt', 'r', encoding='utf-8') as f:\n    text = f.read()",
                     "options_json": [
-                        {"key": "A", "text": "Để nén dung lượng file xuống một nửa", "distractor_error_type": "concept"},
-                        {"key": "B", "text": "Vì Windows mặc định dùng bảng mã cục bộ (như `cp1252`), dễ gây lỗi `UnicodeDecodeError` hoặc lỗi dấu tiếng Việt", "distractor_error_type": None},
-                        {"key": "C", "text": "Vì Python 3 không hỗ trợ đọc file nếu thiếu tham số `encoding`", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Để file tự động chuyển sang định dạng CSV", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "Vì `encoding='utf-8'` giúp tự động chuẩn hóa kiểu xuống dòng `\\r\\n` của Windows thành `\\n` khi đọc file", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Vì Windows mặc định dùng bảng mã cục bộ (như `cp1252`), dễ gây lỗi dấu hoặc `UnicodeDecodeError`", "distractor_error_type": None},
+                        {"key": "C", "text": "Vì Python 3 bắt buộc truyền `encoding` khi mở văn bản, nếu bỏ trống sẽ báo lỗi `TypeError`", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Vì mặc định `open()` trên Windows đọc dữ liệu dạng nhị phân `bytes`, không trả về chuỗi `str`", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "B",
                     "explanation_md": "Chỉ định tường minh `encoding='utf-8'` bảo đảm đọc/ghi nhất quán tiếng Việt trên Windows, macOS và Linux.",
@@ -278,9 +278,9 @@ with timer("Tính tổng 100k số"):
                     "code_snippet": None,
                     "options_json": [
                         {"key": "A", "text": "Ngoại lệ bị chặn lại (suppressed) và chương trình tiếp tục chạy bình thường sau khối `with`", "distractor_error_type": None},
-                        {"key": "B", "text": "Ngoại lệ được nhân đôi và ném ra hai lần", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Python tự động chạy lại khối `with` thêm một lần nữa", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Chương trình lập tức dừng cưỡng bức bằng `SystemExit`", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Ngoại lệ được giữ nguyên và tiếp tục lan truyền ra ngoài khối `with` để nhánh `except` phía trên xử lý", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Python tự động hoàn tác các biến cục bộ và chạy lại toàn bộ thân khối `with` từ đầu thêm một lần", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Python bỏ qua mọi khối `finally` bên ngoài và dừng chương trình ngay bằng mã thoát `SystemExit`", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Giá trị trả về truthy từ `__exit__` báo cho Python biết ngoại lệ đã được xử lý và không truyền tiếp ra ngoài; thông thường nên trả `False`.",
@@ -336,10 +336,10 @@ with timer("Tính tổng 100k số"):
                     "prompt_md": "Đoạn mã muốn chuyển chuỗi JSON `raw` thành `dict` nhưng bị văng `AttributeError: 'str' object has no attribute 'read'`. Lỗi ở đâu?",
                     "code_snippet": "import json\nraw = '{\"sku\": \"SP01\", \"qty\": 5}'\nitem = json.load(raw)",
                     "options_json": [
-                        {"key": "A", "text": "Chuỗi JSON phải dùng dấu nháy đơn cho tên khóa", "distractor_error_type": "syntax"},
+                        {"key": "A", "text": "Chuỗi JSON phải dùng nháy đơn cho tên khóa thay vì nháy kép", "distractor_error_type": "syntax"},
                         {"key": "B", "text": "`json.load()` chỉ nhận đối tượng file (có `.read()`); để phân tích chuỗi `str` phải dùng `json.loads(raw)`", "distractor_error_type": None},
-                        {"key": "C", "text": "Thiếu tham số `encoding='utf-8'` trong `json.load()`", "distractor_error_type": "application"},
-                        {"key": "D", "text": "Phải đổi `raw` sang `bytes` trước khi gọi `json.load()`", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Phải gọi `open(raw, 'r', encoding='utf-8')` để tạo đối tượng file rồi mới truyền vào `json.load()`", "distractor_error_type": "application"},
+                        {"key": "D", "text": "Hàm `json.load()` chỉ đọc được `bytes`, nên phải gọi `raw.encode('utf-8')` trước khi truyền vào", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "B",
                     "explanation_md": "`json.load(file_obj)` đọc từ file, còn `json.loads(string)` (load string) phân tích chuỗi JSON trong bộ nhớ.",
@@ -692,9 +692,9 @@ pip install -r requirements.txt
                     "code_snippet": "if __name__ == '__main__':\n    run_demo()",
                     "options_json": [
                         {"key": "A", "text": "Chỉ chạy `run_demo()` khi thực thi trực tiếp file đó, không chạy khi file bị `import` từ nơi khác", "distractor_error_type": None},
-                        {"key": "B", "text": "Bắt buộc phải có thì Python mới chạy được hàm `def` trong file", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Khai báo môi trường ảo `venv` cho dự án", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Tăng tốc biên dịch file `.py`", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Bắt buộc khai báo để Python nhận diện điểm bắt đầu chương trình giống như hàm `main()`", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Giới hạn phạm vi để các module ngoài không thể gọi `run_demo()` sau khi đã `import` file", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Ngăn Python biên dịch lại file thành bytecode `.pyc` trong thư mục `__pycache__` khi chạy", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Khi chạy trực tiếp, `__name__ == '__main__'`. Khi được import như module, `__name__` mang tên module đó.",
@@ -724,9 +724,9 @@ pip install -r requirements.txt
                     "code_snippet": "try:\n    _ = 1 / 0\nexcept Exception:\n    print('OTHER')\nexcept ZeroDivisionError:\n    print('DIV0')",
                     "options_json": [
                         {"key": "A", "text": "`except Exception:` quá rộng bị đặt lên trước `ZeroDivisionError`, nên đã bắt mất ngoại lệ trước", "distractor_error_type": None},
-                        {"key": "B", "text": "`ZeroDivisionError` không kế thừa từ `Exception`", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Python không cho phép viết 2 nhánh `except` cho 1 khối `try`", "distractor_error_type": "syntax"},
-                        {"key": "D", "text": "Thiếu khối `finally:` ở cuối", "distractor_error_type": "syntax"},
+                        {"key": "B", "text": "`ZeroDivisionError` không kế thừa từ `Exception` mà nằm cùng cấp với `BaseException`, nên luôn bị bỏ qua", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Trong Python, một khối `try` chỉ được phép có duy nhất một nhánh `except`", "distractor_error_type": "syntax"},
+                        {"key": "D", "text": "Mỗi nhánh `except` bắt buộc có `as err` để Python phân biệt loại lỗi", "distractor_error_type": "syntax"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Luôn đặt lớp ngoại lệ **cụ thể (`ZeroDivisionError`) lên trên** lớp cha tổng quát (`Exception`).",
@@ -740,9 +740,9 @@ pip install -r requirements.txt
                     "code_snippet": "# File: json.py\nimport json\nprint(json.loads('{}'))",
                     "options_json": [
                         {"key": "A", "text": "Tên file `json.py` trùng với thư viện chuẩn nên Python import nhầm chính nó (module shadowing)", "distractor_error_type": None},
-                        {"key": "B", "text": "Thư viện `json` cần cài thêm bằng `pip install json`", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Hàm đúng phải là `json.parse('{}')`", "distractor_error_type": "syntax"},
-                        {"key": "D", "text": "Thiếu `if __name__ == '__main__':`", "distractor_error_type": "application"},
+                        {"key": "B", "text": "Thư viện `json` cần cài đặt thêm bằng lệnh `pip install json`", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Tên hàm đúng để đọc chuỗi JSON là `json.parse('{}')` chứ không phải `json.loads('{}')`", "distractor_error_type": "syntax"},
+                        {"key": "D", "text": "Thiếu khối bảo vệ `if __name__ == '__main__':` khiến file tự chạy lại mã nguồn và báo lỗi vòng lặp import", "distractor_error_type": "application"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Python tìm module trong thư mục hiện tại trước thư viện chuẩn. Không bao giờ đặt tên file trùng module chuẩn như `json.py`, `random.py`, `csv.py`.",
@@ -766,10 +766,10 @@ pip install -r requirements.txt
                     "prompt_md": "Khi chia sẻ mã nguồn Python lên Git, cách làm chuẩn để đồng đội cài đúng thư viện của dự án là gì?",
                     "code_snippet": None,
                     "options_json": [
-                        {"key": "A", "text": "Nén và commit toàn bộ thư mục `.venv/` lên GitHub", "distractor_error_type": "concept"},
-                        {"key": "B", "text": "Bỏ qua `.venv/` trong `.gitignore` và lưu danh sách gói vào `requirements.txt` để cài lại bằng `pip install -r requirements.txt`", "distractor_error_type": None},
-                        {"key": "C", "text": "Gửi toàn bộ thư mục cài đặt Python hệ thống qua email", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Viết lệnh `pip install` trực tiếp bên trong đầu mỗi file `.py`", "distractor_error_type": "application"},
+                        {"key": "A", "text": "Nén và commit toàn bộ thư mục `.venv/` lên GitHub để đồng đội dùng ngay không cần cài gói", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Loại `.venv/` khỏi Git và lưu danh sách gói vào `requirements.txt` để cài qua `pip install -r requirements.txt`", "distractor_error_type": None},
+                        {"key": "C", "text": "Xuất danh sách gói từ môi trường Python toàn cục của máy rồi commit cùng mã nguồn trong thư mục `src/`", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Gọi `subprocess.run(['pip', 'install', ...])` ở đầu `main.py` để tự cài gói mỗi lần khởi chạy", "distractor_error_type": "application"},
                     ],
                     "correct_answer": "B",
                     "explanation_md": "Thư mục `.venv/` rất nặng và phụ thuộc hệ điều hành; chỉ cần chia sẻ `requirements.txt` để mỗi máy tự tái tạo môi trường ảo sạch.",
@@ -782,10 +782,10 @@ pip install -r requirements.txt
                     "prompt_md": "Vì sao viết khối `except: pass` (bare except) bị coi là thói quen xấu nghiêm trọng trong phần mềm thực tế?",
                     "code_snippet": "try:\n    process_order(order)\nexcept:\n    pass",
                     "options_json": [
-                        {"key": "A", "text": "Vì Python không cho phép dùng từ khóa `pass` trong nhánh `except`", "distractor_error_type": "syntax"},
-                        {"key": "B", "text": "Vì nó làm chương trình chạy chậm hơn 100 lần", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Vì nó nuốt cả những lỗi lập trình không mong muốn (`NameError`, `TypeError`) lẫn tín hiệu hệ thống (`KeyboardInterrupt`), khiến lỗi bị che giấu hoàn toàn", "distractor_error_type": None},
-                        {"key": "D", "text": "Vì nó chỉ bắt được lỗi `ValueError`", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "Vì cú pháp Python 3 cấm dùng `pass` đứng riêng trong nhánh `except`, bắt buộc phải có lệnh ghi log hoặc dùng `raise` lại", "distractor_error_type": "syntax"},
+                        {"key": "B", "text": "Vì bare `except:` ép Python quét ngược toàn bộ ngăn xếp ở mọi lượt lặp, ngay cả khi không hề phát sinh ngoại lệ nào", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Vì nó nuốt cả lỗi lập trình (`NameError`, `TypeError`) và tín hiệu hệ thống (`KeyboardInterrupt`), làm mất dấu vết lỗi", "distractor_error_type": None},
+                        {"key": "D", "text": "Vì bare `except:` chỉ bắt được lỗi kế thừa từ `ValueError` và bỏ qua lỗi hệ thống hay lỗi đọc/ghi file", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "C",
                     "explanation_md": "Bare `except:` bắt mọi `BaseException` (gồm cả `Ctrl+C` và lỗi chính tả tên biến). Luôn bắt đúng loại ngoại lệ cụ thể và ghi log rõ ràng.",
@@ -841,10 +841,10 @@ pip install -r requirements.txt
                     "prompt_md": "Đoạn mã bắt 2 ngoại lệ trong Python 3 dưới đây bị lỗi `SyntaxError` ngay khi phân tích cú pháp. Lỗi ở đâu?",
                     "code_snippet": "try:\n    x = int(data['qty'])\nexcept ValueError, KeyError:\n    x = 0",
                     "options_json": [
-                        {"key": "A", "text": "Thiếu từ khóa `as e` ở cuối dòng `except`", "distractor_error_type": "syntax"},
+                        {"key": "A", "text": "Trong Python 3, khi liệt kê nhiều ngoại lệ cùng lúc bắt buộc phải khai báo biến nhận lỗi `as e` ở cuối dòng `except`", "distractor_error_type": "syntax"},
                         {"key": "B", "text": "Thiếu dấu ngoặc tròn bao quanh nhiều ngoại lệ; phải viết `except (ValueError, KeyError):`", "distractor_error_type": None},
-                        {"key": "C", "text": "Không thể bắt `ValueError` và `KeyError` cùng nhau", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Biến `x = 0` không được phép gán trong khối `except`", "distractor_error_type": "logic"},
+                        {"key": "C", "text": "`ValueError` và `KeyError` khác nhánh kế thừa nên không thể xử lý chung trong cùng một khối `except`", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Không được phép gán lại biến `x = 0` trong nhánh `except`", "distractor_error_type": "logic"},
                     ],
                     "correct_answer": "B",
                     "explanation_md": "Python 3 yêu cầu gói nhiều lớp ngoại lệ thành `tuple` trong ngoặc tròn: `except (ValueError, KeyError):`.",
@@ -853,7 +853,7 @@ pip install -r requirements.txt
             ],
             "coding_exercises": [
                 {
-                    "title": "Bài tập 3.3: Chuyển đổi dữ liệu an toàn với Exception Handling & Logging lỗi",
+                    "title": "Bài tập 3.3: Chuyển đổi & phân loại dữ liệu giá an toàn với try/except/else",
                     "problem_md": """### Đề bài
 Viết hàm `parse_positive_prices(raw_items: list[str]) -> tuple[list[float], list[str]]` xử lý danh sách giá sản phẩm nhập thô từ nhiều nguồn:
 - Duyệt từng chuỗi `s` trong `raw_items`:
@@ -895,12 +895,19 @@ Viết hàm `parse_positive_prices(raw_items: list[str]) -> tuple[list[float], l
                     ],
                 },
                 {
-                    "title": "Bài tập 3.4: Phép chia an toàn với Custom Exception",
+                    "title": "Bài tập 3.4: Áp dụng giảm giá an toàn với Custom Exception (InvalidDiscountError)",
                     "problem_md": """### Đề bài
 1. Tạo ngoại lệ tùy chỉnh `InvalidDiscountError(Exception)`.
 2. Viết hàm `apply_discount(price: float, percent: float) -> float`:
    - Nếu `price < 0` hoặc không thỏa `0 <= percent <= 100`, ném ra `InvalidDiscountError`.
-   - Ngược lại trả về giá sau giảm làm tròn 2 chữ số thập phân.""",
+   - Ngược lại trả về giá sau giảm làm tròn 2 chữ số thập phân.
+
+### Ràng buộc dữ liệu
+- `price >= 0` và `0 <= percent <= 100` là các giá trị hợp lệ.
+
+### Ví dụ
+- `apply_discount(200, 15)` → `170.0`
+- `apply_discount(100, 120)` → ném `InvalidDiscountError`""",
                     "starter_code": """class InvalidDiscountError(Exception):
     pass
 
@@ -1074,10 +1081,61 @@ print(p1.summary())
 [PY01] Sách Python AI - 180,000 VNĐ (Tồn: 15)
 ```
 
-## 3. Lỗi thường gặp (Pitfalls) & Mẹo tối ưu (Best Practices)
+## 3. Ví dụ chạy từng bước: Theo dõi trạng thái nhiều Object độc lập
+
+```python
+class BankWallet:
+    def __init__(self, owner: str, balance: int = 0) -> None:
+        self.owner = owner
+        self.balance = balance
+        self.history: list[str] = []  # Khởi tạo trong __init__ để mỗi ví có list riêng!
+
+    def deposit(self, amount: int) -> None:
+        if amount <= 0:
+            raise ValueError("Số tiền nạp phải > 0")
+        self.balance += amount
+        self.history.append(f"+{amount}")
+
+    def withdraw(self, amount: int) -> bool:
+        if amount <= 0 or amount > self.balance:
+            self.history.append(f"FAILED:{amount}")
+            return False
+        self.balance -= amount
+        self.history.append(f"-{amount}")
+        return True
+
+w1 = BankWallet("An", 100)
+w2 = BankWallet("Bình", 50)
+w1.deposit(40)
+ok_w1 = w1.withdraw(90)
+ok_w2 = w2.withdraw(80)
+
+print(w1.owner, w1.balance, ok_w1, w1.history)
+print(w2.owner, w2.balance, ok_w2, w2.history)
+```
+
+**Output dự kiến:**
+```text
+An 50 True ['+40', '-90']
+Bình 50 False ['FAILED:80']
+```
+
+**Bảng Trace từng bước (tách biệt bộ nhớ `self`):**
+
+| Bước lệnh | `w1.balance` / `w1.history` | `w2.balance` / `w2.history` | Giải thích |
+|---|---|---|---|
+| `w1 = BankWallet("An", 100)` | `100` / `[]` | *(chưa tạo)* | Python tự truyền `w1` vào `self` |
+| `w2 = BankWallet("Bình", 50)` | `100` / `[]` | `50` / `[]` | `w2` có vùng nhớ & `history` riêng biệt |
+| `w1.deposit(40)` | `140` / `['+40']` | `50` / `[]` | Chỉ `w1` thay đổi; `w2` không ảnh hưởng |
+| `w1.withdraw(90)` | `50` / `['+40', '-90']` | `50` / `[]` | Đủ số dư → trừ tiền, trả về `True` |
+| `w2.withdraw(80)` | `50` / `['+40', '-90']` | `50` / `['FAILED:80']` | Vượt số dư → giữ nguyên `50`, trả `False` |
+
+## 4. Lỗi thường gặp (Pitfalls) & Mẹo tối ưu (Best Practices)
 - **Quên tham số `self`** ở đầu phương thức instance → `TypeError: takes 0 positional arguments but 1 was given`.
 - **Viết nhầm `_init_` (1 gạch dưới)** thay vì `__init__` (2 gạch dưới mỗi bên) → hàm khởi tạo không hề chạy!
-- **Khai báo `items = []` ở mức Class Attribute:** Mọi object sẽ dùng CHUNG một danh sách! Luôn khởi tạo `self.items = []` bên trong `__init__`.
+- **Khai báo `items = []` hoặc `history = []` ở mức Class Attribute:** Mọi object sẽ dùng CHUNG một danh sách! Luôn khởi tạo danh sách/từ điển bên trong `__init__` bằng `self.history = []`.
+- **Gán `self.currency = "USD"` tưởng rằng đổi cho mọi object:** Thực tế lệnh đó chỉ tạo một *instance attribute* mới che khuất class attribute trên riêng object đó; muốn đổi chung phải ghi `Product.currency = "USD"`.
+- **Best Practice:** Khi chỉ cần lớp chứa dữ liệu thuần không nhiều logic phức tạp, ở Lớp 4 bạn sẽ dùng `@dataclass` để khỏi viết lặp `__init__` và `__repr__`.
 """,
                 },
                 {
@@ -1149,9 +1207,9 @@ BankTransfer: tiền=1000.0, phí=5.0
                     "code_snippet": "class Dog(Animal):\n    def __init__(self, name, breed):\n        super().__init__(name)\n        self.breed = breed",
                     "options_json": [
                         {"key": "A", "text": "Gọi hàm khởi tạo của lớp cha (`Animal`) để tái sử dụng logic khởi tạo thuộc tính", "distractor_error_type": None},
-                        {"key": "B", "text": "Tạo một bản sao độc lập của lớp con", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Xóa bỏ thuộc tính của lớp cha", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Biến phương thức thành phương thức tĩnh `@staticmethod`", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Tạo một bản sao độc lập của đối tượng lớp con để không làm thay đổi trạng thái lớp cha", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Ngăn không cho lớp con kế thừa các thuộc tính mặc định đã khai báo sẵn trong lớp cha", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Chuyển đổi hàm `__init__` của lớp cha thành `@staticmethod` để gọi trực tiếp không cần `self`", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "`super()` trả về đối tượng ủy quyền tới lớp cha theo MRO, giúp gọi `Animal.__init__` sạch sẽ không lặp code.",
@@ -1181,9 +1239,9 @@ BankTransfer: tiền=1000.0, phí=5.0
                     "code_snippet": None,
                     "options_json": [
                         {"key": "A", "text": "Đóng gói (Encapsulation) — kiểm soát và kiểm tra hợp lệ khi đọc/ghi thuộc tính", "distractor_error_type": None},
-                        {"key": "B", "text": "Đa kế thừa (Multiple Inheritance)", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Đệ quy (Recursion)", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Lập trình bất đồng bộ (Async)", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Kế thừa (Inheritance) — tự động chia sẻ toàn bộ thuộc tính từ lớp cha xuống các lớp con", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Đa hình (Polymorphism) — cho phép nhiều lớp khác nhau định nghĩa cùng một tên phương thức", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Trừu tượng hóa (Abstraction) — ép lớp con phải cài đặt phương thức chưa có phần thân", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "`@property` cho phép giữ cú pháp truy cập tự nhiên `obj.price = 100` trong khi vẫn ẩn và kiểm tra bất biến qua setter.",
@@ -1197,9 +1255,9 @@ BankTransfer: tiền=1000.0, phí=5.0
                     "code_snippet": "class Account:\n    def __init__(self, owner):\n        self.owner = owner\n    def info():\n        return self.owner",
                     "options_json": [
                         {"key": "A", "text": "Phương thức `info()` thiếu tham số `self` ở đầu (`def info(self):`)", "distractor_error_type": None},
-                        {"key": "B", "text": "Hàm `__init__` thiếu `return self`", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Phải gọi `acc.info(acc)`", "distractor_error_type": "application"},
-                        {"key": "D", "text": "Tên phương thức `info` trùng từ khóa", "distractor_error_type": "syntax"},
+                        {"key": "B", "text": "Hàm `__init__` phải kết thúc bằng `return self` để đối tượng giữ được tham chiếu khi gọi `info()`", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Thiếu decorator `@staticmethod` phía trên `def info():` nên Python vẫn truyền đối tượng `acc` vào hàm", "distractor_error_type": "application"},
+                        {"key": "D", "text": "Tên phương thức `info` trùng với hàm tích hợp", "distractor_error_type": "syntax"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Khi gọi `acc.info()`, Python tự truyền `acc` làm đối số thứ nhất (`self`). Định nghĩa `def info():` không nhận đối số nào nên văng `TypeError`.",
@@ -1212,10 +1270,10 @@ BankTransfer: tiền=1000.0, phí=5.0
                     "prompt_md": "Setter dưới đây bị lỗi `RecursionError` ngay khi gán `p.price = 50`. Vì sao?",
                     "code_snippet": "class Product:\n    @property\n    def price(self):\n        return self._price\n    @price.setter\n    def price(self, val):\n        self.price = val",
                     "options_json": [
-                        {"key": "A", "text": "Gán `self.price = val` bên trong setter tự gọi đệ quy vô hạn chính nó; phải gán vào biến nội bộ `self._price = val`", "distractor_error_type": None},
-                        {"key": "B", "text": "Thiếu lệnh `return val` trong setter", "distractor_error_type": "logic"},
-                        {"key": "C", "text": "Không được dùng cùng tên `price` cho `@property` và `@price.setter`", "distractor_error_type": "syntax"},
-                        {"key": "D", "text": "Thiếu hàm `__init__`", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "Gán `self.price = val` trong setter gọi đệ quy chính nó; phải lưu vào `self._price = val`", "distractor_error_type": None},
+                        {"key": "B", "text": "Hàm setter thiếu lệnh `return val` ở cuối nên Python không biết điểm dừng và tiếp tục gọi lại hàm cũ", "distractor_error_type": "logic"},
+                        {"key": "C", "text": "Không được đặt trùng tên `price` cho `@property` và `@price.setter`; cần đổi tên thành `set_price`", "distractor_error_type": "syntax"},
+                        {"key": "D", "text": "Thiếu hàm `__init__` để khởi tạo sẵn thuộc tính `_price` cho lớp", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Trong `@price.setter`, gán `self.price = val` sẽ lại kích hoạt chính setter `price` lặp vô tận. Phải lưu vào thuộc tính nội bộ `self._price = val`.",
@@ -1240,9 +1298,9 @@ BankTransfer: tiền=1000.0, phí=5.0
                     "code_snippet": None,
                     "options_json": [
                         {"key": "A", "text": "Class Attribute dùng chung cho mọi đối tượng thuộc lớp; Instance Attribute (gán qua `self.x`) thuộc riêng từng đối tượng", "distractor_error_type": None},
-                        {"key": "B", "text": "Class Attribute không thể đọc từ đối tượng `obj.attr`", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Instance Attribute chỉ lưu được số nguyên, còn Class Attribute chỉ lưu được chuỗi", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Hai khái niệm hoàn toàn giống nhau trong Python", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Class Attribute chỉ truy cập được thông qua tên lớp (`Cls.x`), không đọc được qua đối tượng cụ thể (`obj.x`)", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Class Attribute luôn bị khóa ở chế độ chỉ đọc (immutable), còn Instance Attribute có thể gán lại giá trị mới", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Instance Attribute được cấp phát khi khai báo lớp và lưu trên lớp, còn Class Attribute sinh ra khi gọi `__init__`", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Class Attribute khai báo trực tiếp trong thân `class` và chia sẻ chung; Instance Attribute gắn vào từng `self` trong `__init__`.",
@@ -1255,10 +1313,10 @@ BankTransfer: tiền=1000.0, phí=5.0
                     "prompt_md": "Tính **Đa hình (Polymorphism)** giúp mã nguồn dễ bảo trì hơn như thế nào khi bổ sung loại đối tượng mới (ví dụ thêm `EWalletPayment(PaymentMethod)`)?",
                     "code_snippet": None,
                     "options_json": [
-                        {"key": "A", "text": "Tự động xóa các lớp con cũ không còn dùng", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "Tự động thay thế và vô hiệu hóa mọi lớp con cũ cùng kế thừa `PaymentMethod` để tránh trùng lặp trong mã nguồn", "distractor_error_type": "concept"},
                         {"key": "B", "text": "Hàm xử lý tổng quát chỉ cần gọi chung `p.fee()` mà không phải sửa hay thêm nhánh `if isinstance(...)` mới", "distractor_error_type": None},
-                        {"key": "C", "text": "Không cần viết thân hàm `__init__` cho bất kỳ lớp nào", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Ép mọi thuộc tính của lớp con đều trở thành `private`", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Cho phép lớp con bỏ qua hàm `__init__` và tự sao chép toàn bộ trạng thái nội bộ từ các lớp anh em khác", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Tự động chuyển đổi mọi thuộc tính công khai của lớp con thành riêng tư để tránh xung đột khi gọi phương thức", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "B",
                     "explanation_md": "Nhờ Đa hình, code gọi chỉ phụ thuộc vào giao diện chung (`fee()`), tuân thủ nguyên lý Mở-Đóng (Open/Closed Principle).",
@@ -1304,9 +1362,9 @@ BankTransfer: tiền=1000.0, phí=5.0
                     "code_snippet": "class Student:\n    def _init_(self, name):\n        self.name = name",
                     "options_json": [
                         {"key": "A", "text": "Tên hàm khởi tạo viết thiếu dấu gạch dưới (`_init_`), phải là `__init__` (2 dấu gạch dưới mỗi bên)", "distractor_error_type": None},
-                        {"key": "B", "text": "Thiếu kiểu trả về `-> None` sau `def _init_`", "distractor_error_type": "syntax"},
-                        {"key": "C", "text": "Tham số `name` phải đặt trước `self`", "distractor_error_type": "syntax"},
-                        {"key": "D", "text": "Cần khai báo `name = ''` trước lớp `Student`", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Thiếu chú thích kiểu trả về `-> None` ngay sau khai báo `def _init_(self, name)`", "distractor_error_type": "syntax"},
+                        {"key": "C", "text": "Thứ tự tham số bị ngược; dữ liệu `name` phải đặt trước `self` vì Python truyền đối số người dùng từ trái sang", "distractor_error_type": "syntax"},
+                        {"key": "D", "text": "Cần khai báo sẵn thuộc tính lớp `name = ''` trước `__init__` thì hàm khởi tạo mới nhận được đối số `name`", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Python chỉ tự gọi phương thức dunder đúng tên `__init__` khi tạo đối tượng; `_init_` chỉ bị xem là một phương thức thường.",
@@ -1774,9 +1832,9 @@ Tổng các đơn hàng >= 1000: 4200
                     "code_snippet": None,
                     "options_json": [
                         {"key": "A", "text": "Đọc và cấp từng mini-batch theo nhu cầu (Lazy), tránh nạp toàn bộ tập dữ liệu hàng trăm GB làm tràn RAM", "distractor_error_type": None},
-                        {"key": "B", "text": "Generator cho phép truy cập ngẫu nhiên `gen[i]` nhanh hơn `list`", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Generator tự động nén dữ liệu thành file ZIP", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Python không cho phép dùng `list` với dữ liệu số thực", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Generator hỗ trợ đánh chỉ số ngẫu nhiên `gen[i]` nhanh hơn `list`, giúp xáo trộn (shuffle) dữ liệu tức thì", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Generator tự động giải nén và chuyển đổi dữ liệu trực tiếp trên GPU mà không cần qua bộ nhớ CPU", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Generator cho phép duyệt lặp lại toàn bộ dữ liệu qua nhiều epoch mà không cần tạo lại vòng lặp", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Lazy evaluation giúp bộ nhớ RAM chỉ cần chứa đúng 1 mini-batch tại một thời điểm.",
@@ -1790,9 +1848,9 @@ Tổng các đơn hàng >= 1000: 4200
                     "code_snippet": "g = (x * 2 for x in range(5))\ntotal = sum(g)\navg = total / len(list(g))",
                     "options_json": [
                         {"key": "A", "text": "`sum(g)` đã tiêu thụ cạn generator `g`, nên `list(g)` sau đó rỗng `[]` (độ dài `0`) -> chia cho 0", "distractor_error_type": None},
-                        {"key": "B", "text": "Cú pháp `(x * 2 for x in range(5))` tạo ra `tuple` rỗng", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "`sum()` không chạy được với Generator", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Phải dùng `//` thay vì `/`", "distractor_error_type": "logic"},
+                        {"key": "B", "text": "Cú pháp `(x * 2 for x in range(5))` tạo ra một `tuple` rỗng do thiếu từ khóa `yield` bên trong biểu thức", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Hàm `sum()` chỉ nhận `list` hoặc `tuple`, không chạy được với generator", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Phép chia trung bình phải dùng toán tử chia nguyên `//` thay vì `/`", "distractor_error_type": "logic"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Generator chỉ duyệt được **một lần duy nhất**. Sau `sum(g)`, `g` đã cạn hoàn toàn nên `len(list(g)) == 0`.",
@@ -1806,9 +1864,9 @@ Tổng các đơn hàng >= 1000: 4200
                     "code_snippet": "def even_gen(n):\n    for i in range(0, n + 1, 2):\n        return i",
                     "options_json": [
                         {"key": "A", "text": "Dùng `return i` làm hàm kết thúc ngay vòng lặp đầu; phải thay bằng `yield i`", "distractor_error_type": None},
-                        {"key": "B", "text": "`range(0, n + 1, 2)` sai bước nhảy", "distractor_error_type": "logic"},
-                        {"key": "C", "text": "Thiếu `break` sau `return i`", "distractor_error_type": "syntax"},
-                        {"key": "D", "text": "Phải đổi vòng `for` sang `while`", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Tham số bước nhảy `2` trong `range(0, n + 1, 2)` đặt sai vị trí nên vòng lặp thoát sau `0`", "distractor_error_type": "logic"},
+                        {"key": "C", "text": "Thiếu từ khóa `continue` ngay sau `return i` để Python quay lại tiếp tục vòng lặp", "distractor_error_type": "syntax"},
+                        {"key": "D", "text": "Generator chỉ dùng được với vòng lặp `while` chứ không hoạt động bên trong vòng `for`", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "`return` thoát hẳn hàm ngay lượt đầu tiên (`i = 0`), còn `yield` tạm dừng và tiếp tục sinh các số tiếp theo.",
@@ -1897,9 +1955,9 @@ Tổng các đơn hàng >= 1000: 4200
                     "code_snippet": "squares = (x * x for x in range(1, 6))\nprint(len(squares), squares[0])",
                     "options_json": [
                         {"key": "A", "text": "Generator sinh phần tử lười theo luồng, không lưu sẵn mảng nên không hỗ trợ `len()` hay chỉ số `[0]`", "distractor_error_type": None},
-                        {"key": "B", "text": "Cú pháp `range(1, 6)` không dùng được trong Generator", "distractor_error_type": "syntax"},
-                        {"key": "C", "text": "Cần dùng `squares(0)` thay cho `squares[0]`", "distractor_error_type": "syntax"},
-                        {"key": "D", "text": "Phải đổi `x * x` thành `x ** 2`", "distractor_error_type": "logic"},
+                        {"key": "B", "text": "Không thể gọi `range(1, 6)` trực tiếp bên trong Generator Expression; phải gán thành `list` trước", "distractor_error_type": "syntax"},
+                        {"key": "C", "text": "Chỉ số phần tử trong Generator dùng ngoặc tròn `squares(0)` thay cho ngoặc vuông `squares[0]`", "distractor_error_type": "syntax"},
+                        {"key": "D", "text": "Biểu thức `x * x` gây lỗi kiểu; phải đổi thành `x ** 2`", "distractor_error_type": "logic"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Generator không có chiều dài cố định hay truy cập ngẫu nhiên; dùng `next(squares)` để lấy phần tử đầu hoặc chuyển sang `list` khi dữ liệu nhỏ.",
@@ -2311,10 +2369,10 @@ Phát hiện 1 khối xung đột: [{'start_line': 2, 'end_line': 6, 'ours': 'HE
                     "prompt_md": "Trong mô hình 3 vùng của Git (Working Tree, Staging Area, Repository), vai trò chính của **Staging Area (Index)** là gì?",
                     "code_snippet": None,
                     "options_json": [
-                        {"key": "A", "text": "Nơi lưu trữ bản sao dự phòng trên máy chủ GitHub", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "Vùng đệm tự động đồng bộ mã nguồn lên nhánh tương ứng trên máy chủ GitHub ngay sau khi lưu file", "distractor_error_type": "concept"},
                         {"key": "B", "text": "Khu vực trung gian để chọn lọc chính xác các thay đổi sẽ được đóng gói vào lần `git commit` kế tiếp", "distractor_error_type": None},
-                        {"key": "C", "text": "Thư mục chứa các file đã bị xóa vĩnh viễn khỏi ổ đĩa", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Nơi Python lưu môi trường ảo `.venv`", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Nơi lưu tạm toàn bộ các thay đổi vừa hoàn tác bằng `git restore` để có thể khôi phục lại bất cứ lúc nào", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Kho chứa lịch sử các commit đã hoàn tất trước khi đẩy lên remote bằng `git push`", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "B",
                     "explanation_md": "Staging Area cho phép bạn chọn lọc từng file/thay đổi bằng `git add` để tạo ra các commit sạch sẽ, đúng chủ đề.",
@@ -2328,9 +2386,9 @@ Phát hiện 1 khối xung đột: [{'start_line': 2, 'end_line': 6, 'ours': 'HE
                     "code_snippet": "# .gitignore\n.venv/\n__pycache__/\n.env",
                     "options_json": [
                         {"key": "A", "text": "Khai báo danh sách file/thư mục nhạy cảm hoặc sinh tự động mà Git không nên theo dõi (track)", "distractor_error_type": None},
-                        {"key": "B", "text": "Tự động xóa các file lỗi cú pháp Python trên ổ đĩa", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Danh sách thư viện cần cài bằng `pip install`", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Chặn người khác xem kho mã nguồn công khai trên GitHub", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Tự động xóa khỏi lịch sử mọi commit cũ trước đó nếu lỡ chứa các file nhạy cảm như `.env`", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Liệt kê các gói thư viện không cần thiết để `pip install` bỏ qua khi dựng môi trường ảo", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Ẩn các thư mục nhạy cảm khỏi giao diện kho mã nguồn GitHub nhưng vẫn sao lưu đầy đủ trong Git", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "`.gitignore` giúp tránh đẩy nhầm mật khẩu (`.env`), môi trường ảo (`.venv/`) và file rác (`__pycache__/`) vào kho Git.",
@@ -2343,10 +2401,10 @@ Phát hiện 1 khối xung đột: [{'start_line': 2, 'end_line': 6, 'ours': 'HE
                     "prompt_md": "Sự khác biệt cốt lõi giữa `git fetch` và `git pull` là gì?",
                     "code_snippet": None,
                     "options_json": [
-                        {"key": "A", "text": "`git fetch` tải dữ liệu mới từ remote về kho cục bộ nhưng **không** tự trộn vào nhánh hiện tại; `git pull` tải về và tự động tích hợp (merge/rebase) ngay", "distractor_error_type": None},
-                        {"key": "B", "text": "`git fetch` dùng để đẩy code lên GitHub, còn `git pull` dùng để tải code về", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "`git fetch` xóa toàn bộ nhánh cục bộ trước khi tải, còn `git pull` giữ nguyên", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Hai lệnh hoàn toàn giống hệt nhau về hành vi", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "`git fetch` tải commit mới về kho cục bộ nhưng **không** trộn vào nhánh hiện tại; `git pull` tải về rồi tự tích hợp ngay", "distractor_error_type": None},
+                        {"key": "B", "text": "`git fetch` chỉ tải thông điệp commit về để xem trước, còn `git pull` mới tải nội dung thay đổi của từng tệp", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "`git fetch` ghi đè file ở Working Tree theo remote, còn `git pull` yêu cầu tạo nhánh mới trước khi trộn", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "`git fetch` đẩy các thay đổi từ máy lên GitHub, còn `git pull` kéo mã nguồn mới nhất từ GitHub về", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "`git pull` về bản chất tương đương `git fetch` cộng thêm bước tích hợp (`git merge` hoặc `rebase`) vào nhánh hiện tại.",
@@ -2359,10 +2417,10 @@ Phát hiện 1 khối xung đột: [{'start_line': 2, 'end_line': 6, 'ours': 'HE
                     "prompt_md": "Theo quy chuẩn **Conventional Commits**, thông điệp commit nào dưới đây mô tả đúng chuẩn việc **thêm một tính năng mới** cho module xuất báo cáo?",
                     "code_snippet": None,
                     "options_json": [
-                        {"key": "A", "text": "`update report.py`", "distractor_error_type": "concept"},
-                        {"key": "B", "text": "`fix(report): thêm chức năng xuất file CSV mới`", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "`chore(report): thêm chức năng xuất doanh thu ra file CSV`", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "`fix(report): bổ sung chức năng xuất file CSV doanh thu mới`", "distractor_error_type": "concept"},
                         {"key": "C", "text": "`feat(report): thêm chức năng xuất doanh thu ra CSV`", "distractor_error_type": None},
-                        {"key": "D", "text": "`docs: thêm nút xuất báo cáo doanh thu`", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "`docs(report): thêm nút xuất báo cáo doanh thu`", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "C",
                     "explanation_md": "Tiền tố `feat` (feature) dành cho tính năng mới, `fix` cho sửa lỗi, và `docs` cho cập nhật tài liệu.",
@@ -2376,9 +2434,9 @@ Phát hiện 1 khối xung đột: [{'start_line': 2, 'end_line': 6, 'ours': 'HE
                     "code_snippet": "<<<<<<< HEAD\nrate = 0.08\n=======\nrate = 0.10\n>>>>>>> feat/x",
                     "options_json": [
                         {"key": "A", "text": "Giữa `<<<` và `===` là code của nhánh hiện tại (`ours`); giữa `===` và `>>>` là code của nhánh đang trộn vào (`theirs`)", "distractor_error_type": None},
-                        {"key": "B", "text": "Giữa `<<<` và `===` là code sẽ bị Git tự động xóa sau 5 phút", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Đó là cú pháp comment đặc biệt của Python 3.12", "distractor_error_type": "syntax"},
-                        {"key": "D", "text": "Giữa `<<<` và `===` là nhánh `feat/x`; giữa `===` và `>>>` là nhánh `HEAD`", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Giữa `<<<` và `===` là phần code được Git tự động giữ lại; giữa `===` và `>>>` là phần code cũ sắp bị loại bỏ", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Đây là cú pháp đánh dấu đặc biệt để trình thông dịch Python tạm bỏ qua xung đột và chạy tiếp phần còn lại", "distractor_error_type": "syntax"},
+                        {"key": "D", "text": "Giữa `<<<` và `===` là phần code của nhánh đang trộn vào (`feat/x`); giữa `===` và `>>>` là phần code của nhánh hiện tại (`HEAD`)", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Khối phía trên `=======` luôn thuộc về `HEAD` (nhánh đang đứng - ours), khối phía dưới thuộc về nhánh đang merge vào (theirs).",
@@ -2461,10 +2519,10 @@ Phát hiện 1 khối xung đột: [{'start_line': 2, 'end_line': 6, 'ours': 'HE
                     "prompt_md": "Hàm Python dưới đây muốn phát hiện file có chứa dấu hiệu Merge Conflict hay không, nhưng lại trả về `False` với dòng `<<<<<<< HEAD`. Lỗi ở đâu?",
                     "code_snippet": "def has_conflict(text: str) -> bool:\n    return any(line.strip() == '<<<<<<<' for line in text.splitlines())",
                     "options_json": [
-                        {"key": "A", "text": "Dòng đánh dấu conflict thường có tên nhánh phía sau (ví dụ `<<<<<<< HEAD`), nên phải dùng `line.startswith('<<<<<<<')` thay vì `==`", "distractor_error_type": None},
-                        {"key": "B", "text": "Hàm `any()` không hoạt động với generator expression", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Git dùng 5 dấu `<` chứ không phải 7 dấu `<`", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Phải dùng `text.split(',')` thay cho `text.splitlines()`", "distractor_error_type": "logic"},
+                        {"key": "A", "text": "Dòng conflict có kèm tên nhánh (như `<<<<<<< HEAD`), nên phải dùng `line.startswith('<<<<<<<')`", "distractor_error_type": None},
+                        {"key": "B", "text": "Hàm `any()` chỉ nhận đối tượng `list` hoàn chỉnh chứ không chạy trực tiếp được với generator expression", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Chuẩn Merge Conflict của Git dùng 5 dấu `<` ở đầu dòng chứ không phải 7 dấu `<`, nên `==` không khớp", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Phải dùng `text.split('\\n')` thay cho `splitlines()`, vì `splitlines()` cắt bỏ các dấu `<` ở đầu dòng", "distractor_error_type": "logic"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Git ghi kèm nhãn nhánh sau 7 dấu `<` (như `<<<<<<< HEAD`), nên so sánh bằng tuyệt đối `== '<<<<<<<'` sẽ luôn sai.",
@@ -2478,9 +2536,9 @@ Phát hiện 1 khối xung đột: [{'start_line': 2, 'end_line': 6, 'ours': 'HE
                     "code_snippet": "msg = 'docs: xem hướng dẫn tại https://docs.python.org'\nprefix, desc = msg.split(':')",
                     "options_json": [
                         {"key": "A", "text": "Dùng `msg.split(':', 1)` để chỉ tách tại dấu `:` đầu tiên", "distractor_error_type": None},
-                        {"key": "B", "text": "Xóa bỏ URL khỏi tất cả thông điệp commit", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Đổi thành `msg.rsplit(':')`", "distractor_error_type": "logic"},
-                        {"key": "D", "text": "Thay `:` bằng khoảng trắng trong `split()`", "distractor_error_type": "logic"},
+                        {"key": "B", "text": "Không được chứa URL có dấu `:` trong tiêu đề commit", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Đổi thành `msg.rsplit(':')` để tách từ phải sang", "distractor_error_type": "logic"},
+                        {"key": "D", "text": "Thay dấu `:` bằng khoảng trắng trong `split(' ')`", "distractor_error_type": "logic"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "`msg.split(':')` tách thành 3 phần vì `https:` cũng có dấu `:`. Tham số `maxsplit=1` (`msg.split(':', 1)`) đảm bảo luôn tách đúng 2 phần.",

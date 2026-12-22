@@ -53,7 +53,7 @@ print("Điểm TB từng học viên (axis=1):", scores.mean(axis=1))
 
 # Vectorization: chuẩn hóa Z-score toàn bộ ma trận KHÔNG cần 1 vòng for nào!
 z_scores = (scores - scores.mean(axis=0)) / scores.std(axis=0)
-print("Z-score làm tròn 2 chữ số:\n", np.round(z_scores, 2))
+print("Z-score làm tròn 2 chữ số:\\n", np.round(z_scores, 2))
 
 # Boolean Masking: lọc nhanh mọi điểm >= 8.5
 print("Các điểm >= 8.5:", scores[scores >= 8.5])
@@ -142,9 +142,9 @@ Logits shape: (2, 2)
                     "code_snippet": None,
                     "options_json": [
                         {"key": "A", "text": "`(5,)` — trung bình của từng cột đặc trưng", "distractor_error_type": None},
-                        {"key": "B", "text": "`(100,)` — trung bình của từng hàng mẫu", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "`(100, 5)` — giữ nguyên kích thước", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Một số vô hướng duy nhất", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "`(100,)` — trung bình trên từng hàng của 100 mẫu dữ liệu", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "`(100, 5)` — giữ nguyên kích thước gốc như `cumsum`", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Một số vô hướng duy nhất (mảng `0D`)", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "`axis=0` gộp theo trục hàng (100 hàng gộp lại) nên còn lại 5 giá trị tương ứng với 5 cột.",
@@ -157,10 +157,10 @@ Logits shape: (2, 2)
                     "prompt_md": "Lý do cốt lõi giúp tính toán vector hóa trên `numpy.ndarray` nhanh hơn vòng lặp `for` trên `list` Python từ **50× đến 100×** là gì?",
                     "code_snippet": None,
                     "options_json": [
-                        {"key": "A", "text": "NumPy tự động chạy toàn bộ phép toán trên GPU mà không cần cấu hình", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "NumPy tự động biên dịch và đẩy toàn bộ phép tính lên GPU chạy song song mà không cần cài CUDA", "distractor_error_type": "concept"},
                         {"key": "B", "text": "`ndarray` lưu dữ liệu đồng nhất kiểu liền kề trong RAM và đẩy vòng lặp xuống tầng C/SIMD", "distractor_error_type": None},
-                        {"key": "C", "text": "NumPy nén số thực `float64` thành chuỗi ký tự ngắn hơn", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "`ndarray` bỏ qua bước kiểm tra tràn bộ nhớ nên không tốn thời gian", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "NumPy nén mặc định các số thực `float64` thành `float16` rồi giải nén khi gọi lệnh `print()`", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "`ndarray` tự động dùng đa luồng GIL-free cho mọi phép cộng trừ cơ bản trên trình thông dịch Python", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "B",
                     "explanation_md": "Python `list` lưu con trỏ tới từng object rời rạc, còn `ndarray` lưu vùng nhớ C-contiguous đồng nhất kiểu và thực thi bằng vòng lặp C/SIMD cực nhanh.",
@@ -205,10 +205,10 @@ Logits shape: (2, 2)
                     "prompt_md": "Với hai ma trận NumPy 2D `A` và `B` cùng có `shape = (2, 2)`, sự khác biệt giữa `A * B` và `A @ B` là gì?",
                     "code_snippet": None,
                     "options_json": [
-                        {"key": "A", "text": "Cả hai đều thực hiện nhân ma trận đại số tuyến tính giống hệt nhau", "distractor_error_type": "concept"},
-                        {"key": "B", "text": "`A * B` là nhân ma trận, còn `A @ B` là nhân từng phần tử", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "`A * B` là nhân từng phần tử tương ứng (element-wise/Hadamard), còn `A @ B` là nhân ma trận chuẩn (`np.matmul`)", "distractor_error_type": None},
-                        {"key": "D", "text": "`A @ B` chỉ dùng cho vector 1 chiều, không dùng được cho ma trận 2D", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "Cả hai đều nhân ma trận đại số tuyến tính; `@` chỉ là cú pháp thay thế của `*` từ Python 3.10", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "`A * B` là nhân ma trận hàng nhân cột, còn `A @ B` là nhân từng phần tử tương ứng", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "`A * B` nhân từng phần tử (element-wise), còn `A @ B` là nhân ma trận chuẩn (`np.matmul`)", "distractor_error_type": None},
+                        {"key": "D", "text": "`A @ B` chỉ dùng tính tích vô hướng của vector 1D, không hỗ trợ mảng 2D", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "C",
                     "explanation_md": "Trong NumPy, toán tử `*` luôn là element-wise (có Broadcasting), còn `@` là phép nhân ma trận tiêu chuẩn của đại số tuyến tính.",
@@ -222,9 +222,9 @@ Logits shape: (2, 2)
                     "code_snippet": "arr = np.array([10, 20, 30, 40])\nsub = arr[:2]\nsub[0] = 999\nprint(arr[0])",
                     "options_json": [
                         {"key": "A", "text": "`999` (vì slicing trong NumPy trả về View dùng chung bộ nhớ)", "distractor_error_type": None},
-                        {"key": "B", "text": "`10` (vì slicing luôn tạo bản copy như Python list)", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Báo lỗi `TypeError` vì `sub` bất biến", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "`20`", "distractor_error_type": "code_tracing"},
+                        {"key": "B", "text": "`10` (vì slicing trong NumPy luôn tạo bản sao copy độc lập như Python list)", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Báo lỗi `TypeError` vì mảng lát cắt `sub` ở chế độ chỉ đọc và không được gán", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "`20` (vì `sub = arr[:2]` bắt đầu từ phần tử chỉ mục `1` thay vì chỉ mục `0`)", "distractor_error_type": "code_tracing"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Khác với `list` Python, NumPy slicing trả về một **View** trỏ thẳng vào bộ đệm gốc. Muốn độc lập phải gọi `.copy()`.",
@@ -260,9 +260,9 @@ Logits shape: (2, 2)
                     "code_snippet": "mask = (arr >= 5) and (arr <= 10)",
                     "options_json": [
                         {"key": "A", "text": "Thay `and` bằng toán tử bitwise `&`: `(arr >= 5) & (arr <= 10)`", "distractor_error_type": None},
-                        {"key": "B", "text": "Bỏ các dấu ngoặc đơn quanh phép so sánh", "distractor_error_type": "syntax"},
-                        {"key": "C", "text": "Thay `and` bằng `&&`", "distractor_error_type": "syntax"},
-                        {"key": "D", "text": "Viết `5 <= arr <= 10`", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Bỏ ngoặc đơn và viết `arr >= 5 & arr <= 10` vì `&` luôn có độ ưu tiên thấp hơn phép so sánh", "distractor_error_type": "syntax"},
+                        {"key": "C", "text": "Thay `and` bằng `&&`: `(arr >= 5) && (arr <= 10)`", "distractor_error_type": "syntax"},
+                        {"key": "D", "text": "Dùng chuỗi so sánh `5 <= arr <= 10` để NumPy tự gộp hai điều kiện mảng", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Trên mảng NumPy/Pandas, phải dùng `&` (AND), `|` (OR), `~` (NOT) kèm dấu ngoặc đơn quanh từng điều kiện.",
@@ -292,9 +292,9 @@ Logits shape: (2, 2)
                     "code_snippet": "centered = M - M.mean(axis=1)",
                     "options_json": [
                         {"key": "A", "text": "Thêm `keepdims=True`: `centered = M - M.mean(axis=1, keepdims=True)`", "distractor_error_type": None},
-                        {"key": "B", "text": "Đổi `axis=1` thành `axis=0`", "distractor_error_type": "logic"},
-                        {"key": "C", "text": "Đổi `-` thành `/`", "distractor_error_type": "logic"},
-                        {"key": "D", "text": "Gọi `M.mean(axis=1).copy()`", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Đổi sang `M.mean(axis=0)` vì shape `(4,)` mới khớp Broadcasting với `(3, 4)`", "distractor_error_type": "logic"},
+                        {"key": "C", "text": "Dùng `centered = M.T - M.mean(axis=1)` để hai mảng tự khớp ở trục cuối", "distractor_error_type": "logic"},
+                        {"key": "D", "text": "Gọi `M.mean(axis=1).copy()` để tách khỏi view gốc trước khi trừ", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "`keepdims=True` giữ shape là `(3, 1)` thay vì `(3,)`, giúp Broadcasting `(3, 4) - (3, 1)` hợp lệ.",
@@ -307,9 +307,9 @@ Logits shape: (2, 2)
                     "prompt_md": "Khi chuẩn hóa Z-score theo cột trên ma trận đặc trưng `X`, một cột hằng số `[5.0, 5.0, 5.0]` có `std == 0` khiến kết quả toàn `nan`. Cách sửa vector hóa an toàn với NumPy là gì?",
                     "code_snippet": "std = X.std(axis=0)\nz = (X - X.mean(axis=0)) / std",
                     "options_json": [
-                        {"key": "A", "text": "Thay `X.std(axis=0)` bằng `X.std(axis=1)`", "distractor_error_type": "logic"},
-                        {"key": "B", "text": "Bỏ phép chia cho `std` với toàn bộ các cột", "distractor_error_type": "logic"},
-                        {"key": "C", "text": "Gọi `X.copy()` trước khi tính `std`", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "Đổi sang `X.std(axis=1, keepdims=True)` vì tính độ lệch chuẩn theo hàng sẽ không còn bị lỗi chia cho `0`", "distractor_error_type": "logic"},
+                        {"key": "B", "text": "Viết thẳng `np.where(std == 0, 0.0, (X - mean) / std)` để bỏ qua phép chia tại các cột có `std == 0`", "distractor_error_type": "logic"},
+                        {"key": "C", "text": "Dùng `ddof=1` trong `X.std(axis=0, ddof=1)` để tính độ lệch chuẩn mẫu, giúp tránh mẫu số bằng `0`", "distractor_error_type": "concept"},
                         {"key": "D", "text": "Dùng `safe_std = np.where(std == 0, 1.0, std)` rồi `np.where(std == 0, 0.0, (X - mean) / safe_std)`", "distractor_error_type": None},
                     ],
                     "correct_answer": "D",
@@ -729,10 +729,10 @@ print(summary)
                     "prompt_md": "Sự khác biệt cốt lõi giữa `df.loc` và `df.iloc` trong Pandas là gì?",
                     "code_snippet": None,
                     "options_json": [
-                        {"key": "A", "text": "`.loc` truy cập theo tên nhãn (label), còn `.iloc` truy cập theo vị trí số nguyên (integer position)", "distractor_error_type": None},
-                        {"key": "B", "text": "`.loc` chỉ đọc hàng, `.iloc` chỉ đọc cột", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "`.loc` nhanh hơn `.iloc` 100 lần", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "`.iloc` chỉ dùng được khi cột có kiểu số nguyên", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "`.loc` truy cập theo tên nhãn (label), còn `.iloc` truy cập theo vị trí số nguyên", "distractor_error_type": None},
+                        {"key": "B", "text": "`.loc` chỉ dùng để lọc các hàng (`axis=0`), còn `.iloc` chỉ dùng để chọn các cột (`axis=1`)", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "`.loc` luôn tự động ép chỉ mục về số nguyên từ `0`, còn `.iloc` giữ nguyên nhãn gốc", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "`.iloc` chỉ dùng được khi cột dữ liệu mang kiểu số nguyên", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "`loc` = label-based indexing; `iloc` = integer-location based indexing.",
@@ -745,10 +745,10 @@ print(summary)
                     "prompt_md": "Tại sao không nên dùng vòng lặp `df.iterrows()` để tính cột `total = price * qty` trên DataFrame có 1 triệu dòng?",
                     "code_snippet": None,
                     "options_json": [
-                        {"key": "A", "text": "`df.iterrows()` không hỗ trợ đọc cột kiểu số thực", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "`df.iterrows()` chỉ đọc được các cột kiểu chuỗi/phân loại, không hỗ trợ nhân trực tiếp cột số thực", "distractor_error_type": "concept"},
                         {"key": "B", "text": "`iterrows()` lặp từng hàng ở tầng Python rất chậm; nên dùng phép toán vector hóa `df['price'] * df['qty']`", "distractor_error_type": None},
-                        {"key": "C", "text": "`iterrows()` tự động xóa các dòng có giá trị `0`", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "`iterrows()` chỉ chạy được trên DataFrame dưới 100 dòng", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "`iterrows()` tự động làm tròn phần thập phân và loại bỏ các dòng có giá trị bằng `0` khi duyệt dữ liệu", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "`iterrows()` giới hạn tối đa 10.000 dòng mỗi lần gọi; vượt ngưỡng sẽ dừng và báo `MemoryError`", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "B",
                     "explanation_md": "Mỗi bước lặp `iterrows()` tạo ra một đối tượng `Series` mới ở tầng Python, chậm gấp hàng chục đến hàng trăm lần phép toán vector hóa trên cột.",
@@ -762,9 +762,9 @@ print(summary)
                     "code_snippet": None,
                     "options_json": [
                         {"key": "A", "text": "Trung vị (`median`), vì không bị kéo lệch mạnh bởi giá trị ngoại lai", "distractor_error_type": None},
-                        {"key": "B", "text": "Giá trị lớn nhất (`max`)", "distractor_error_type": "logic"},
-                        {"key": "C", "text": "Luôn điền bằng `0` cho mọi cột số", "distractor_error_type": "logic"},
-                        {"key": "D", "text": "Trung bình cộng (`mean`), vì miễn nhiễm với outlier", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Giá trị lớn nhất (`max`), để không làm giảm tổng giá trị toàn cột số", "distractor_error_type": "logic"},
+                        {"key": "C", "text": "Giá trị `0`, vì luôn an toàn và không ảnh hưởng tới phân phối thu nhập", "distractor_error_type": "logic"},
+                        {"key": "D", "text": "Trung bình cộng (`mean`), vì có khả năng tự triệt tiêu mọi giá trị ngoại lai", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "`mean` rất nhạy cảm với outlier, còn `median` (giá trị ở giữa sau khi sắp xếp) bền vững hơn nhiều trên dữ liệu phân phối lệch.",
@@ -809,9 +809,9 @@ print(summary)
                     "prompt_md": "Truyền `validate='many_to_one'` vào `pd.merge(orders, users, on='user_id', how='left', validate='many_to_one')` giúp phòng ngừa rủi ro dữ liệu nghiêm trọng nào?",
                     "code_snippet": None,
                     "options_json": [
-                        {"key": "A", "text": "Tự động điền giá trị thiếu trong cột `amount` bằng trung vị", "distractor_error_type": "concept"},
-                        {"key": "B", "text": "Sắp xếp kết quả theo thứ tự giảm dần của `user_id`", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Chuyển đổi tự động kiểu `str` sang `int` cho cột khóa", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "Ngăn chặn lỗi `orders` có nhiều dòng trùng `user_id`, vì `many_to_one` bắt buộc khóa bảng bên trái là duy nhất", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Tự động gộp các dòng trùng khóa `user_id` trong bảng `users` bằng cách giữ lại bản ghi xuất hiện cuối cùng", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Tự động loại bỏ mọi `user_id` không khớp giữa `orders` và `users`, bất kể tham số `how='left'` đã truyền vào", "distractor_error_type": "concept"},
                         {"key": "D", "text": "Phát hiện sớm nếu bảng `users` bị trùng khóa `user_id`, tránh nhân bản dòng đơn hàng ngoài ý muốn", "distractor_error_type": None},
                     ],
                     "correct_answer": "D",
@@ -848,9 +848,9 @@ print(summary)
                     "code_snippet": "df.drop_duplicates()\nprint(len(df))",
                     "options_json": [
                         {"key": "A", "text": "`drop_duplicates()` trả về DataFrame mới chứ không sửa `df` gốc; phải gán lại `df = df.drop_duplicates()`", "distractor_error_type": None},
-                        {"key": "B", "text": "Phải gọi `df.unique()` thay cho `drop_duplicates()`", "distractor_error_type": "syntax"},
-                        {"key": "C", "text": "`len(df)` đếm cả các dòng đã xóa", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Cần gọi `df.reset_index()` trước `drop_duplicates()`", "distractor_error_type": "logic"},
+                        {"key": "B", "text": "Phải gọi `df.unique()` vì `drop_duplicates()` chỉ áp dụng cho `Series`, không dùng trên `DataFrame`", "distractor_error_type": "syntax"},
+                        {"key": "C", "text": "`len(df)` vẫn đếm cả các dòng đã bị đánh dấu xóa tạm trong bộ nhớ cho đến khi gọi `df.dropna()`", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Cần gọi `df.reset_index(drop=True)` trước `drop_duplicates()` thì mới xóa đúng các dòng trùng", "distractor_error_type": "logic"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Hầu hết phương thức Pandas trả về đối tượng mới; hãy luôn gán lại `df = df.drop_duplicates()`.",
@@ -880,9 +880,9 @@ print(summary)
                     "code_snippet": "df[df['score'] >= 5]['status'] = 'Pass'",
                     "options_json": [
                         {"key": "A", "text": "Dùng một phép lập chỉ mục `.loc`: `df.loc[df['score'] >= 5, 'status'] = 'Pass'`", "distractor_error_type": None},
-                        {"key": "B", "text": "Đổi `['status']` thành `.status`", "distractor_error_type": "application"},
-                        {"key": "C", "text": "Thêm `inplace=True` vào cuối dòng", "distractor_error_type": "syntax"},
-                        {"key": "D", "text": "Dùng vòng lặp `for i in range(len(df)):` để gán từng ô", "distractor_error_type": "application"},
+                        {"key": "B", "text": "Chuyển `['status']` sang cú pháp thuộc tính `df[df['score'] >= 5].status = 'Pass'` để gán trực tiếp", "distractor_error_type": "application"},
+                        {"key": "C", "text": "Thêm tham số `inplace=True` hoặc gọi `df[df['score'] >= 5]['status'].replace('Fail', 'Pass', inplace=True)`", "distractor_error_type": "syntax"},
+                        {"key": "D", "text": "Tách riêng `sub = df[df['score'] >= 5]` rồi gán `sub['status'] = 'Pass'` để Pandas tự đồng bộ về `df` gốc", "distractor_error_type": "application"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Chained indexing `df[cond][col] = val` gán lên bản copy tạm. Luôn dùng `df.loc[cond, col] = val`.",
@@ -895,10 +895,10 @@ print(summary)
                     "prompt_md": "Khi ghép bảng `orders` và `users` bằng câu lệnh sau, báo cáo doanh thu bị **hụt mất 15%** do các đơn hàng của khách vãng lai chưa có trong bảng `users` bị biến mất. Nguyên nhân và cách sửa?",
                     "code_snippet": "merged = pd.merge(orders, users, on='user_id')",
                     "options_json": [
-                        {"key": "A", "text": "Phải đổi thứ tự `users` lên trước `orders`", "distractor_error_type": "logic"},
-                        {"key": "B", "text": "Phải gọi `orders.drop_duplicates()` trước khi merge", "distractor_error_type": "logic"},
-                        {"key": "C", "text": "Mặc định `how='inner'` loại bỏ các `user_id` không khớp; hãy truyền `how='left'` rồi điền `'Guest'` bằng `.fillna()`", "distractor_error_type": None},
-                        {"key": "D", "text": "Truyền `how='right'` để giữ toàn bộ bảng `orders`", "distractor_error_type": "logic"},
+                        {"key": "A", "text": "Đổi thứ tự bảng thành `pd.merge(users, orders, on='user_id')` vì Pandas luôn ưu tiên giữ toàn bộ bảng đặt bên phải", "distractor_error_type": "logic"},
+                        {"key": "B", "text": "Cần gọi `orders.drop_duplicates(subset='user_id')` trước khi merge để khóa ghép khớp 1-1", "distractor_error_type": "logic"},
+                        {"key": "C", "text": "Mặc định `how='inner'` làm rơi các `user_id` không khớp; dùng `how='left'` rồi điền `'Guest'` bằng `.fillna()`", "distractor_error_type": None},
+                        {"key": "D", "text": "Truyền `how='right'` để giữ lại toàn bộ đơn hàng của `orders` kể cả `user_id` chưa có", "distractor_error_type": "logic"},
                     ],
                     "correct_answer": "C",
                     "explanation_md": "`pd.merge` mặc định `how='inner'` nên âm thầm bỏ mọi đơn hàng có `user_id` vắng mặt trong `users`. Dùng `how='left'` để giữ đủ 100% đơn hàng.",
@@ -1300,7 +1300,17 @@ fig.tight_layout()
 
 ```python
 import matplotlib.pyplot as plt
+import pandas as pd
 import seaborn as sns
+
+# Dữ liệu mẫu tự chạy được (thay bằng pd.read_csv(...) khi làm dự án thật)
+df = pd.DataFrame({
+    "age": [22, 25, 29, 34, 41, 48],
+    "visits": [3, 5, 4, 8, 12, 10],
+    "monthly_spend": [120, 180, 160, 320, 540, 480],
+    "tenure_months": [4, 8, 12, 18, 30, 24],
+    "segment": ["Basic", "Basic", "Standard", "Standard", "VIP", "VIP"],
+})
 
 sns.set_theme(style="whitegrid")
 
@@ -1340,7 +1350,7 @@ fig.tight_layout()
                         {"key": "A", "text": "Boxplot (`sns.boxplot`)", "distractor_error_type": None},
                         {"key": "B", "text": "Pie Chart (`ax.pie`)", "distractor_error_type": "concept"},
                         {"key": "C", "text": "Line Chart (`ax.plot`)", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Word Cloud", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Stacked Bar Chart (`ax.bar`)", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Boxplot hiển thị rõ Q1, Median (Q2), Q3, râu 1.5×IQR và chấm riêng các điểm Outlier của từng nhóm.",
@@ -1354,7 +1364,7 @@ fig.tight_layout()
                     "code_snippet": None,
                     "options_json": [
                         {"key": "A", "text": "Pie Chart (`ax.pie`)", "distractor_error_type": "concept"},
-                        {"key": "B", "text": "Line Chart (`ax.plot` / `sns.lineplot`)", "distractor_error_type": None},
+                        {"key": "B", "text": "Line Chart (`ax.plot`)", "distractor_error_type": None},
                         {"key": "C", "text": "Histogram (`ax.hist`)", "distractor_error_type": "concept"},
                         {"key": "D", "text": "Heatmap (`sns.heatmap`)", "distractor_error_type": "concept"},
                     ],
@@ -1370,9 +1380,9 @@ fig.tight_layout()
                     "code_snippet": None,
                     "options_json": [
                         {"key": "A", "text": "Hiển thị trực tiếp giá trị số tương quan ngay trên từng ô màu của ma trận", "distractor_error_type": None},
-                        {"key": "B", "text": "Tự động sắp xếp các cột theo thứ tự tăng dần", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Ẩn toàn bộ nhãn trục X và Y", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Lưu biểu đồ thành file PNG", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Tự động sắp xếp các cột của ma trận theo thứ tự tương quan giảm dần", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Gắn thanh màu (colorbar) kèm tiêu đề mặc định ở cạnh phải biểu đồ", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Ẩn toàn bộ nhãn trục X và Y để tránh chữ bị chồng lên nhau khi vẽ", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "`annot=True` (annotate) in giá trị số lên từng ô, kết hợp `fmt='.2f'` để đọc tương quan cực nhanh.",
@@ -1385,10 +1395,10 @@ fig.tight_layout()
                     "prompt_md": "Quan sát số liệu đường cong học tập sau: từ `epoch 4` sang `epoch 5`, hiện tượng nào đang xuất hiện rõ rệt?",
                     "code_snippet": "epochs     = [1,    2,    3,    4,    5   ]\ntrain_loss = [0.92, 0.64, 0.45, 0.31, 0.22]\nval_loss   = [0.95, 0.68, 0.50, 0.49, 0.55]",
                     "options_json": [
-                        {"key": "A", "text": "Mô hình chưa học được gì (Underfitting nặng)", "distractor_error_type": "concept"},
-                        {"key": "B", "text": "Dữ liệu bị thiếu nhãn ở tập Train", "distractor_error_type": "logic"},
+                        {"key": "A", "text": "Underfitting nặng: mô hình vẫn chưa học được quy luật và cả hai đường loss đều còn rất cao", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Thiếu nhãn ở tập Train nên `train_loss` giảm giả tạo dù mô hình không cập nhật trọng số", "distractor_error_type": "logic"},
                         {"key": "C", "text": "Overfitting: `train_loss` tiếp tục giảm mạnh nhưng `val_loss` quay đầu tăng lên", "distractor_error_type": None},
-                        {"key": "D", "text": "Mô hình đã đạt độ chính xác 100% ở epoch 5", "distractor_error_type": "code_tracing"},
+                        {"key": "D", "text": "Hội tụ tối ưu: `train_loss` càng nhỏ hơn `val_loss` thì mô hình tổng quát hóa càng chính xác", "distractor_error_type": "code_tracing"},
                     ],
                     "correct_answer": "C",
                     "explanation_md": "Khi `train_loss` giảm (`0.31 -> 0.22`) nhưng `val_loss` tăng (`0.49 -> 0.55`), mô hình đang học thuộc nhiễu tập Train (Overfitting).",
@@ -1402,9 +1412,9 @@ fig.tight_layout()
                     "code_snippet": None,
                     "options_json": [
                         {"key": "A", "text": "`X` và `Y` không có tương quan tuyến tính, nhưng vẫn có thể có mối quan hệ phi tuyến (ví dụ `Y = X²`)", "distractor_error_type": None},
-                        {"key": "B", "text": "`X` và `Y` chắc chắn hoàn toàn độc lập, không có bất kỳ liên hệ nào", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Dữ liệu chắc chắn bị lỗi `NaN`", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "`X` là nguyên nhân gây ra `Y`", "distractor_error_type": "logic"},
+                        {"key": "B", "text": "`X` và `Y` chắc chắn hoàn toàn độc lập thống kê, không tồn tại bất kỳ mối liên hệ tuyến tính hay phi tuyến nào", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Dữ liệu chắc chắn bị lỗi `NaN` hoặc tràn số ở ít nhất một trong hai cột `X` và `Y`", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Biến `X` không ảnh hưởng gì tới `Y` khi tăng giá trị, nên cần xóa ngay khỏi tập đặc trưng", "distractor_error_type": "logic"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Pearson chỉ đo độ mạnh quan hệ **tuyến tính**; luôn vẽ thêm Scatter Plot để phát hiện quan hệ phi tuyến!",
@@ -1417,9 +1427,9 @@ fig.tight_layout()
                     "prompt_md": "Vì sao nguyên tắc trực quan hóa chuyên nghiệp khuyên **tránh dùng Pie Chart (biểu đồ tròn)** khi cần so sánh hơn 5–8 danh mục?",
                     "code_snippet": None,
                     "options_json": [
-                        {"key": "A", "text": "Matplotlib không hỗ trợ vẽ quá 5 lát cắt trên Pie Chart", "distractor_error_type": "concept"},
-                        {"key": "B", "text": "Pie Chart chỉ vẽ được số nguyên dương", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Pie Chart tốn gấp 10 lần dung lượng RAM so với Heatmap", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "Matplotlib mặc định giới hạn Pie Chart tối đa 5 lát cắt và tự động gộp mọi nhóm nhỏ còn lại vào mục `'Other'`", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Pie Chart luôn tự động sắp xếp lát cắt theo chiều giảm dần nên không thể giữ nguyên thứ tự các danh mục thời gian", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Pie Chart tốn gấp 10 lần RAM so với Heatmap khi vẽ nhiều hơn 5 nhóm danh mục", "distractor_error_type": "concept"},
                         {"key": "D", "text": "Mắt người rất kém so sánh độ lớn góc tròn giữa nhiều lát cắt; nên thay bằng Horizontal Bar Chart sắp xếp giảm dần", "distractor_error_type": None},
                     ],
                     "correct_answer": "D",
@@ -1456,9 +1466,9 @@ fig.tight_layout()
                     "code_snippet": "fig, ax = plt.subplots()\nax.plot(epochs, train_loss)\nax.plot(epochs, val_loss)\nax.legend()",
                     "options_json": [
                         {"key": "A", "text": "Thiếu tham số `label='...'` trong từng lệnh `ax.plot(...)`", "distractor_error_type": None},
-                        {"key": "B", "text": "Phải gọi `ax.legend()` trước khi gọi `ax.plot()`", "distractor_error_type": "logic"},
-                        {"key": "C", "text": "Matplotlib không hỗ trợ vẽ 2 đường trên cùng một `ax`", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Thiếu `cmap='coolwarm'` trong `ax.plot()`", "distractor_error_type": "syntax"},
+                        {"key": "B", "text": "Phải gọi `ax.legend()` trước các lệnh `ax.plot(...)`", "distractor_error_type": "logic"},
+                        {"key": "C", "text": "Phải gọi `plt.legend(fig)` thay cho `ax.legend()`", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Thiếu `title='...'` trong `ax.legend()` để hiện tên", "distractor_error_type": "syntax"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "`ax.legend()` chỉ có thể hiển thị tên các đường nếu bạn đã truyền `label='Train Loss'`, `label='Val Loss'` trong `ax.plot()`.",
@@ -1472,9 +1482,9 @@ fig.tight_layout()
                     "code_snippet": "sns.heatmap(corr, annot=True, cmap='coolwarm')",
                     "options_json": [
                         {"key": "A", "text": "Thêm `vmin=-1, vmax=1` (hoặc `center=0`) để cố định thang màu tương quan `[-1, 1]`", "distractor_error_type": None},
-                        {"key": "B", "text": "Đổi `annot=True` thành `annot=False`", "distractor_error_type": "logic"},
-                        {"key": "C", "text": "Dùng `ax.bar()` thay cho `sns.heatmap()`", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Xóa tham số `cmap`", "distractor_error_type": "application"},
+                        {"key": "B", "text": "Đặt `annot=False` và thêm `fmt='.2f'` vì nhãn số trực tiếp làm Seaborn tự lệch biên màu dữ liệu", "distractor_error_type": "logic"},
+                        {"key": "C", "text": "Thêm `robust=True` để Seaborn bỏ qua biên màu min/max và khóa mặc định thang màu đúng `[-1, 1]`", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Đổi `cmap='coolwarm'` sang bảng màu tuần tự `cmap='viridis'` vì bảng màu phân kỳ không nhận số dương", "distractor_error_type": "application"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Mặc định `heatmap` co dãn màu theo min/max dữ liệu hiện có. Cố định `vmin=-1, vmax=1, center=0` giúp màu sắc phản ánh đúng bản chất tương quan âm/dương.",
@@ -1503,10 +1513,10 @@ fig.tight_layout()
                     "prompt_md": "Đoạn mã tạo 3 biểu đồ nằm ngang báo lỗi `AttributeError: 'numpy.ndarray' object has no attribute 'plot'`. Nguyên nhân và cách sửa?",
                     "code_snippet": "fig, axes = plt.subplots(1, 3, figsize=(15, 4))\naxes.plot(epochs, train_loss)",
                     "options_json": [
-                        {"key": "A", "text": "Phải đổi `plt.subplots(1, 3)` thành `plt.subplots(3, 1)`", "distractor_error_type": "logic"},
-                        {"key": "B", "text": "Gọi `fig.plot(...)` thay cho `axes.plot(...)`", "distractor_error_type": "syntax"},
-                        {"key": "C", "text": "Khi có nhiều hơn 1 subplot, `axes` là mảng NumPy các đối tượng `Axes`; phải chỉ định phần tử như `axes[0].plot(...)`", "distractor_error_type": None},
-                        {"key": "D", "text": "Thiếu lệnh `import numpy as np`", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "Đổi `plt.subplots(1, 3)` thành `plt.subplots(3, 1)` để `axes` trở về một đối tượng `Axes` đơn có thể gọi `.plot()`", "distractor_error_type": "logic"},
+                        {"key": "B", "text": "Gọi `fig.plot(epochs, train_loss)` thay vì `axes.plot(...)` để Matplotlib tự chia dữ liệu lên 3 ô", "distractor_error_type": "syntax"},
+                        {"key": "C", "text": "Với nhiều subplot, `axes` là mảng NumPy chứa các `Axes`; cần truy cập phần tử như `axes[0].plot(...)`", "distractor_error_type": None},
+                        {"key": "D", "text": "Thêm `squeeze=False` vào `plt.subplots(1, 3, squeeze=False)` để trả về trực tiếp đối tượng `Axes`", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "C",
                     "explanation_md": "`plt.subplots(1, 3)` trả về mảng 1D gồm 3 `Axes` (`axes[0]`, `axes[1]`, `axes[2]`), cần lập chỉ mục để vẽ lên từng ô biểu đồ.",
@@ -1871,8 +1881,8 @@ print(rev_by_cat.round(2))
 Số dòng thô ban đầu: 6
       category  orders  total_revenue  avg_order_value
 0  Electronics       2         2000.0           1000.0
+1      Fashion       2          735.0            367.5
 2         Home       1          500.0            500.0
-1      Fashion       2          610.0            305.0
 ```
 
 ## 3. Lỗi thường gặp khi làm EDA trên dữ liệu bán hàng thực tế
@@ -1894,8 +1904,31 @@ Sau khi làm sạch dữ liệu ở Phần 1, ta tiếp tục trả lời 3 câu
 3. **Nhóm khách hàng VIP nào đang chi tiêu nhiều nhất và mua lặp lại?** (`groupby("customer_id")` tính số đơn, tổng chi tiêu và AOV)
 
 ```python
+import io
 import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
 import seaborn as sns
+
+# Tái tạo DataFrame df đã làm sạch ở Bài 5.7 để đoạn mã chạy độc lập
+sales_csv = '''order_id,customer_id,order_date,category,quantity,unit_price
+O101,C01,2026-01-05, electronics ,2,500
+O101,C01,2026-01-05,electronics,2,500
+O202,C02,2026-01-12,Fashion,3,120
+O103,C01,2026-02-02,Electronics,,500
+O104,C03,2026-02-15,fashion,1,-50
+O105,C02,2026-02-20,Home,2,250
+'''
+df = pd.read_csv(io.StringIO(sales_csv))
+df["order_id"] = df["order_id"].astype(str).str.strip()
+df = df.drop_duplicates(subset=["order_id"], keep="first").copy()
+df["category"] = df["category"].fillna("Unknown").astype(str).str.strip().str.title()
+df["month"] = df["order_date"].astype(str).str.strip().str.slice(0, 7)
+for col in ("quantity", "unit_price"):
+    s = pd.to_numeric(df[col], errors="coerce")
+    s = s.where(s > 0, np.nan)
+    df[col] = s.fillna(s.median())
+df["revenue"] = df["quantity"] * df["unit_price"]
 
 # 1. Phân tích khách hàng (Customer Summary)
 customer_summary = (
@@ -1907,7 +1940,7 @@ customer_summary = (
     )
     .sort_values(by=["total_spend", "customer_id"], ascending=[False, True])
 )
-print("Top khách hàng:\n", customer_summary.head(5))
+print("Top khách hàng:\\n", customer_summary.head(5))
 
 # 2. Dựng 3 biểu đồ chiến lược trên cùng 1 Dashboard
 sns.set_theme(style="whitegrid")
@@ -1952,9 +1985,9 @@ Khi nộp dự án EDA ngoài thực tế (GitHub / phỏng vấn Data Analyst /
                     "code_snippet": None,
                     "options_json": [
                         {"key": "A", "text": "Đảm bảo tính tái lập (Reproducibility): mọi lần chạy đều sinh cùng một bộ dữ liệu để so sánh công bằng", "distractor_error_type": None},
-                        {"key": "B", "text": "Giúp thuật toán AI đạt độ chính xác cao hơn", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Bắt buộc phải là số `42` thì NumPy mới chạy được", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Giảm dung lượng RAM xuống 42%", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Giúp thuật toán học máy hội tụ nhanh hơn và đạt độ chính xác cao hơn trên tập Test", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "NumPy bắt buộc truyền đúng số nguyên `42` làm hạt giống thì bộ sinh ngẫu nhiên mới chạy", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Giảm dung lượng RAM bằng cách tái sử dụng cùng một vùng nhớ mảng cho mọi lần gọi", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Reproducibility là nguyên tắc khoa học cốt lõi của Data Science & AI: cùng seed + cùng code = cùng kết quả kiểm chứng được.",
@@ -1967,10 +2000,10 @@ Khi nộp dự án EDA ngoài thực tế (GitHub / phỏng vấn Data Analyst /
                     "prompt_md": "Mục tiêu cốt lõi của giai đoạn **EDA (Exploratory Data Analysis)** trước khi huấn luyện mô hình Machine Learning là gì?",
                     "code_snippet": None,
                     "options_json": [
-                        {"key": "A", "text": "Tự động tăng số lượng dòng dữ liệu lên gấp 10 lần", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "Tự động sinh thêm dữ liệu tổng hợp (data augmentation) để tăng gấp nhiều lần số lượng dòng trước khi chia tập", "distractor_error_type": "concept"},
                         {"key": "B", "text": "Hiểu phân phối dữ liệu, phát hiện sớm giá trị thiếu/nhiễu/ngoại lai và kiểm chứng tín hiệu đặc trưng (feature signal)", "distractor_error_type": None},
-                        {"key": "C", "text": "Thay thế hoàn toàn nhu cầu chia tập Train/Validation/Test", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Triển khai API sản phẩm lên máy chủ đám mây", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Đánh giá trực tiếp độ chính xác cuối cùng của mô hình AI để thay thế hoàn toàn bước chia Train/Validation/Test", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Đóng gói mô hình đã huấn luyện thành REST API sản phẩm và triển khai giám sát trên máy chủ đám mây", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "B",
                     "explanation_md": "EDA giúp hiểu bản chất dữ liệu, xử lý lỗi chất lượng dữ liệu trước khi đưa vào mô hình và chọn lọc đặc trưng giàu thông tin.",
@@ -1984,8 +2017,8 @@ Khi nộp dự án EDA ngoài thực tế (GitHub / phỏng vấn Data Analyst /
                     "code_snippet": "pass_rate = (s >= 75).mean() * 100",
                     "options_json": [
                         {"key": "A", "text": "`50.0` (tỷ lệ phần trăm học viên đạt >= 75)", "distractor_error_type": None},
-                        {"key": "B", "text": "`75.0`", "distractor_error_type": "code_tracing"},
-                        {"key": "C", "text": "`2.0`", "distractor_error_type": "code_tracing"},
+                        {"key": "B", "text": "`75.0` (tính trung bình trực tiếp trên điểm số của `Series`)", "distractor_error_type": "code_tracing"},
+                        {"key": "C", "text": "`2.0` (chỉ đếm số phần tử thỏa điều kiện `s >= 75` mà không chia)", "distractor_error_type": "code_tracing"},
                         {"key": "D", "text": "Báo lỗi `TypeError` vì không tính `mean()` trên kiểu `bool` được", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
@@ -1999,10 +2032,10 @@ Khi nộp dự án EDA ngoài thực tế (GitHub / phỏng vấn Data Analyst /
                     "prompt_md": "Khi xử lý ngoại lai (outliers) trong EDA, khi nào nên ưu tiên **cắt biên (Winsorization / IQR capping)** thay vì xóa hẳn cả dòng dữ liệu?",
                     "code_snippet": None,
                     "options_json": [
-                        {"key": "A", "text": "Khi toàn bộ giá trị trong cột đều bằng `0`", "distractor_error_type": "logic"},
-                        {"key": "B", "text": "Khi cột dữ liệu có kiểu chuỗi văn bản", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "Khi tập dữ liệu rất lớn và các dòng ngoại lai chắc chắn là bản ghi lỗi nhập liệu hoàn toàn không dùng được nữa", "distractor_error_type": "logic"},
+                        {"key": "B", "text": "Khi cột chứa dữ liệu danh mục (`category`) có nhiều nhãn hiếm gặp cần gom về `'Other'`", "distractor_error_type": "concept"},
                         {"key": "C", "text": "Khi tập dữ liệu có kích thước vừa/nhỏ và bạn muốn giữ lại thông tin hợp lệ ở các cột khác trên cùng bản ghi", "distractor_error_type": None},
-                        {"key": "D", "text": "Khi muốn làm tăng phương sai của cột dữ liệu lên cực đại", "distractor_error_type": "logic"},
+                        {"key": "D", "text": "Khi muốn làm tăng phương sai và kéo lệch giá trị trung bình của cột về phía các điểm cực đoan hơn nữa", "distractor_error_type": "logic"},
                     ],
                     "correct_answer": "C",
                     "explanation_md": "Cắt biên về ngưỡng `[Q1 - 1.5*IQR, Q3 + 1.5*IQR]` giảm ảnh hưởng cực đoan của outlier mà không làm hao hụt mẫu dữ liệu quý giá.",
@@ -2016,9 +2049,9 @@ Khi nộp dự án EDA ngoài thực tế (GitHub / phỏng vấn Data Analyst /
                     "code_snippet": None,
                     "options_json": [
                         {"key": "A", "text": "Tính `mean`/`median`/`std` trên **toàn bộ dữ liệu (gồm cả tập Test)** rồi mới chia Train/Test", "distractor_error_type": None},
-                        {"key": "B", "text": "Xóa các dòng trùng lặp hoàn toàn trước khi chia tập", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Vẽ biểu đồ Histogram trên tập Train", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Dùng `median` thay vì `mean` trên tập Train", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Loại bỏ các bản ghi trùng lặp hoàn toàn khỏi tập Train sau khi đã tách riêng tập Validation và Test", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Vẽ biểu đồ Histogram và Boxplot chỉ trên tập Train để khảo sát phân phối và chọn ngưỡng cắt ngoại lai", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Dùng `median` thay vì `mean` để điền thiếu trên tập Train rồi áp sang tập Test", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Mọi thống kê điền thiếu/chuẩn hóa (`fit`) phải chỉ học từ **tập Train**, sau đó mới áp (`transform`) lên tập Validation/Test để tránh rò rỉ thông tin tương lai.",
@@ -2070,9 +2103,9 @@ Khi nộp dự án EDA ngoài thực tế (GitHub / phỏng vấn Data Analyst /
                     "code_snippet": "corr = df.corr()",
                     "options_json": [
                         {"key": "A", "text": "Truyền `numeric_only=True` (`df.corr(numeric_only=True)`) hoặc chọn rõ các cột số", "distractor_error_type": None},
-                        {"key": "B", "text": "Gọi `df.dropna().corr()` là hết lỗi", "distractor_error_type": "logic"},
-                        {"key": "C", "text": "Ép toàn bộ DataFrame sang `str`", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Thay `.corr()` bằng `.describe()`", "distractor_error_type": "application"},
+                        {"key": "B", "text": "Gọi `df.dropna().corr()` trước để loại bỏ các ô chứa chuỗi văn bản không chuyển được sang số", "distractor_error_type": "logic"},
+                        {"key": "C", "text": "Đổi phương pháp sang `df.corr(method='spearman')` vì hệ số Spearman tính được trực tiếp trên cột chuỗi", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Ép cột `'track'` sang `astype('category')` rồi gọi `df.corr()` để Pandas tự coi đó là cột số", "distractor_error_type": "application"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Từ Pandas 2.0+, mặc định `numeric_only=False` nên cần truyền `numeric_only=True` hoặc lọc trước các cột số.",
@@ -2086,9 +2119,9 @@ Khi nộp dự án EDA ngoài thực tế (GitHub / phỏng vấn Data Analyst /
                     "code_snippet": None,
                     "options_json": [
                         {"key": "A", "text": "Giá trị trung bình và độ lệch chuẩn bị kéo lệch mạnh, làm sai méo nhận định EDA và mô hình tuyến tính", "distractor_error_type": None},
-                        {"key": "B", "text": "Pandas tự động bỏ qua mọi số lớn hơn 100 khi tính `mean()`", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Không ảnh hưởng gì nếu tập dữ liệu có 200 dòng", "distractor_error_type": "logic"},
-                        {"key": "D", "text": "Hàm `mean()` sẽ báo `OverflowError`", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Pandas tự phát hiện miền `[0, 100]` và bỏ qua giá trị `250.0` khi gọi `df['final_score'].mean()`", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Ảnh hưởng hầu như bằng `0` nếu tập dữ liệu có từ `200` dòng hợp lệ trở lên", "distractor_error_type": "logic"},
+                        {"key": "D", "text": "Hàm `df['final_score'].mean()` phát sinh `OverflowError` khi gặp điểm vượt quá `100`", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Outlier bất hợp lý (vượt miền giá trị nghiệp vụ `[0, 100]`) phải được phát hiện ở bước EDA và xử lý trước khi thống kê hay huấn luyện mô hình.",
@@ -2117,10 +2150,10 @@ Khi nộp dự án EDA ngoài thực tế (GitHub / phỏng vấn Data Analyst /
                     "prompt_md": "Đoạn code muốn thay thế các điểm lỗi `> 100` (như `250.0`) bằng trung vị của các điểm hợp lệ, nhưng sau khi chạy xong giá trị `250.0` **vẫn còn nguyên** và trung vị bị tính sai. Lỗi nằm ở đâu?",
                     "code_snippet": "med = df['final_score'].median()\ndf['final_score'] = df['final_score'].fillna(med)\ndf.loc[df['final_score'] > 100, 'final_score'] = np.nan",
                     "options_json": [
-                        {"key": "A", "text": "Phải dùng `mean()` thay cho `median()` thì mới xóa được `250.0`", "distractor_error_type": "concept"},
-                        {"key": "B", "text": "Thiếu `inplace=True` trong `fillna(med)`", "distractor_error_type": "syntax"},
-                        {"key": "C", "text": "Thứ tự sai: phải đánh dấu các điểm `> 100` thành `np.nan` **TRƯỚC**, sau đó mới tính `median()` và gọi `fillna(med)`", "distractor_error_type": None},
-                        {"key": "D", "text": "Phải đổi `> 100` thành `>= 100`", "distractor_error_type": "logic"},
+                        {"key": "A", "text": "Dùng `mean()` thay cho `median()` vì `mean()` mới tự động loại bỏ ngoại lai `250.0` khi tính trung tâm dữ liệu", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Thiếu `inplace=True` trong `df['final_score'].fillna(med, inplace=True)` nên các ô `NaN` không được cập nhật", "distractor_error_type": "syntax"},
+                        {"key": "C", "text": "Sai thứ tự: phải gán các điểm `> 100` thành `np.nan` **trước** rồi mới tính `median()` và gọi `fillna(med)`", "distractor_error_type": None},
+                        {"key": "D", "text": "Điều kiện `> 100` chưa bao gồm biên `100.0` nên cần đổi thành `>= 100` trước khi tính `median()`", "distractor_error_type": "logic"},
                     ],
                     "correct_answer": "C",
                     "explanation_md": "Nếu tính `median()` và `fillna()` trước rồi mới gán `np.nan` cho điểm `> 100`, trung vị bị ảnh hưởng bởi giá trị lỗi và các ô `> 100` cuối cùng vẫn là `NaN`!",

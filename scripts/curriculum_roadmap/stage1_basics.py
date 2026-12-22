@@ -85,7 +85,7 @@ Tuổi: 21, Điểm cắt nguyên: 8, Tỉ lệ: 0.001, Chuỗi: True
 | `b = bool("False")` | `b` | `bool` | `True` | Chuỗi khác rỗng luôn là `True` |
 
 ## 4. Lỗi thường gặp (Pitfalls) & Mẹo tối ưu (Best Practices)
-- **Bẫy sai số dấu phẩy động (`float`):** `0.1 + 0.2` trong chuẩn IEEE-754 ra `0.30000000000000004`, nên `0.1 + 0.2 == 0.3` là `False`. Hãy dùng `math.isclose(0.1 + 0.2, 0.3)` khi so sánh số thực.
+- **Bẫy sai số dấu phẩy động (`float`):** `0.1 + 0.2` trong chuẩn IEEE-754 ra `0.30000000000000004`, nên `0.1 + 0.2 == 0.3` là `False`. Hãy dùng module chuẩn `math` (`import math`, sau đó gọi `math.isclose(0.1 + 0.2, 0.3)`) khi so sánh số thực.
 - **Bẫy `bool("False")` và `bool("0")`:** Cả hai đều trả về `True` vì chuỗi **khác rỗng**. Chỉ chuỗi rỗng `""` mới cho `False`.
 - **Ghi đè hàm có sẵn (Shadowing):** Không bao giờ đặt tên biến là `str`, `int`, `list`, `type`, `sum` vì sẽ làm hỏng hàm built-in phía sau.
 - **Best Practices:** Dùng `UPPER_SNAKE_CASE` cho hằng số (`MAX_EPOCHS = 50`), hoán đổi biến nhanh bằng `a, b = b, a`.
@@ -183,6 +183,75 @@ XP cuối cùng: 300
 - **Data / AI:** Chuẩn hóa Min-Max `(x - x_min) / (x_max - x_min)`; ghi log định kỳ mỗi 100 bước `if step % 100 == 0:`; tính tổng số mini-batch.
 """,
                 },
+                {
+                    "title": "Bài 1.2b: Làm quen nhanh với Hàm (def, return) & Cách đọc Type Hint",
+                    "order_index": 3,
+                    "estimated_minutes": 15,
+                    "content_md": """# Làm quen nhanh với Hàm (`def`, `return`) & Cách đọc Type Hint
+
+> **Tại sao có bài này ngay ở `G1-T1`?** Các bài tập lập trình từ **Bài tập 1.2** trở đi dùng khung hàm `def ...:` để hệ thống tự chấm nhiều test case tự động. Bài này chỉ trang bị **vừa đủ** để bạn đọc hiểu và điền lời giải vào hàm; phần nâng cao (`*args`, `**kwargs`, phạm vi biến `LEGB`, closure) sẽ học kỹ ở **Lớp 2 (`G2-T3`)** và **Lớp 4 (`G4-T2`)**.
+
+## 1. Giải thích bản chất
+Hãy tưởng tượng **hàm (function)** giống như một **chiếc máy xay sinh tố**:
+- **Tên hàm** là tên máy (ví dụ `format_duration`, `calc_area`).
+- **Tham số (parameters)** là nguyên liệu bạn bỏ vào trong ngoặc `(...)`.
+- **Thân hàm** là các bước xử lý bên trong (thụt lề 4 khoảng trắng).
+- **`return`** là thành phẩm máy **trả về** cho nơi gọi dùng tiếp.
+
+## 2. Phân biệt `return` và `print` (Lỗi người mới gặp nhiều nhất!)
+
+| Tiêu chí | `return gia_tri` | `print(gia_tri)` |
+|---|---|---|
+| Mục đích | **Trả kết quả** ra ngoài hàm để lưu biến hoặc chấm điểm | Chỉ **hiển thị chữ** lên màn hình |
+| Giá trị trả về của hàm | Đúng `gia_tri` bạn chỉ định | Luôn là `None` (nếu hàm không có `return`) |
+| Khi nào dùng ở bài chấm tự động | Khi đề ghi *"Viết hàm ... trả về ..."* | Khi đề ghi *"in ra màn hình"* (hoặc dùng `input()`) |
+
+## 3. Cách đọc Type Hint (ghi chú kiểu dữ liệu)
+Khi gặp chữ ký hàm như:
+```python
+def format_duration(total_seconds: int) -> str:
+    ...
+```
+Hãy đọc tự nhiên bằng tiếng Việt:
+- `total_seconds: int` → tham số đầu vào `total_seconds` có kiểu số nguyên (`int`).
+- `-> str` → hàm **trả về** (`return`) một chuỗi văn bản (`str`).
+- Bạn **không bắt buộc** phải tự viết type hint ở Lớp 1; chỉ cần đọc nó để biết đúng kiểu dữ liệu vào và ra!
+
+## 4. Code mẫu chạy từng bước
+
+```python
+# Ví dụ: hàm quy đổi số phút thành chuỗi "X giờ Y phút"
+def format_minutes(total_minutes: int) -> str:
+    hours = total_minutes // 60
+    minutes = total_minutes % 60
+    return f"{hours} giờ {minutes} phút"   # Dùng return, KHÔNG dùng print ở đây!
+
+# Gọi hàm và nhận kết quả trả về
+result = format_minutes(135)
+print(result)
+
+# Minh họa lỗi kinh điển: dùng print thay vì return
+def broken_double(n: int) -> int:
+    print(n * 2)   # Chỉ in ra màn hình, KHÔNG trả về!
+
+value = broken_double(5)
+print("Giá trị biến value là:", value)   # Sẽ in ra None!
+```
+
+**Output dự kiến:**
+```text
+2 giờ 15 phút
+10
+Giá trị biến value là: None
+```
+
+## 5. Checklist trước khi bấm nộp bài có `def`
+1. **Giữ nguyên tên hàm và tên tham số** trong `starter_code`.
+2. **Viết toàn bộ logic thụt lề 4 dấu cách** bên dưới dòng `def ...:`.
+3. **Không gọi `input()` bên trong hàm** khi tham số đã được truyền sẵn trong ngoặc.
+4. **Dùng `return`** thay vì `print()` khi đề yêu cầu trả về giá trị.
+""",
+                },
             ],
             "questions": [
                 {
@@ -240,10 +309,10 @@ XP cuối cùng: 300
                     "prompt_md": "Đoạn mã dưới đây kiểm tra tổng `0.1 + 0.2` có bằng `0.3` hay không nhưng lại in ra `Sai`. Nguyên nhân gốc rễ là gì?",
                     "code_snippet": "total = 0.1 + 0.2\nif total == 0.3:\n    print('Đúng')\nelse:\n    print('Sai')",
                     "options_json": [
-                        {"key": "A", "text": "Sai số biểu diễn nhị phân của kiểu `float` (`0.1 + 0.2 == 0.30000000000000004`), nên dùng `math.isclose()`", "distractor_error_type": None},
-                        {"key": "B", "text": "Phải viết `total = 0.3` thay cho `total == 0.3`", "distractor_error_type": "syntax"},
-                        {"key": "C", "text": "Python không hỗ trợ cộng hai số `float` trực tiếp", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Thiếu dấu chấm phẩy `;` ở cuối dòng `if`", "distractor_error_type": "syntax"},
+                        {"key": "A", "text": "Sai số nhị phân của `float` (`0.1 + 0.2` lệch khỏi `0.3`), cần dùng `math.isclose()`", "distractor_error_type": None},
+                        {"key": "B", "text": "Phải dùng toán tử `===` để so sánh cả giá trị lẫn kiểu `float`, vì `==` chỉ so sánh địa chỉ bộ nhớ", "distractor_error_type": "syntax"},
+                        {"key": "C", "text": "Python tự động làm tròn `total` thành số nguyên `0` khi gán tổng hai số thực vào cùng một biến", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Biểu thức `0.1 + 0.2` thiếu ngoặc đơn nên `if` chỉ kiểm tra `0.2 == 0.3` do độ ưu tiên toán tử", "distractor_error_type": "syntax"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Số thực dấu phẩy động nhị phân không biểu diễn chính xác `0.1` và `0.2`. Khi so sánh số thực trong Python/AI, luôn dùng `math.isclose(a, b)`.",
@@ -257,9 +326,9 @@ XP cuối cùng: 300
                     "code_snippet": "n = 0\nif (100 / n > 10) and (n != 0):\n    print('OK')",
                     "options_json": [
                         {"key": "A", "text": "Đặt vế chia `100 / n` trước `n != 0` nên cơ chế đoản mạch chưa kịp chặn khi `n == 0`", "distractor_error_type": None},
-                        {"key": "B", "text": "Toán tử `and` luôn thực thi cả hai vế cùng lúc", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Phải đổi `and` thành `or` mới tránh được lỗi chia cho 0", "distractor_error_type": "logic"},
-                        {"key": "D", "text": "Phải dùng `//` thay vì `/` thì chia cho 0 không báo lỗi", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Toán tử `and` trong Python luôn tính đồng thời cả hai vế rồi mới kết hợp kết quả, không có đoản mạch", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Phải đổi toán tử `and` thành `or` để khi `n != 0` sai thì Python bỏ qua biểu thức chia `100 / n > 10`", "distractor_error_type": "logic"},
+                        {"key": "D", "text": "Phải đổi phép chia thực `/` sang chia nguyên `//`, vì `100 // 0` trong Python trả về `0` thay vì báo lỗi", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Python đánh giá `and` từ trái sang phải. Phải đặt `(n != 0)` ở vế trái để khi `n == 0` thì dừng ngay trước khi thực hiện phép chia.",
@@ -332,9 +401,9 @@ XP cuối cùng: 300
                     "code_snippet": "str = 'SmartLearn'\nage = 20\nprint('Tuổi: ' + str(age))",
                     "options_json": [
                         {"key": "A", "text": "Đặt tên biến trùng với hàm built-in `str` (shadowing) nên không còn gọi được `str(age)`", "distractor_error_type": None},
-                        {"key": "B", "text": "Hàm `str()` không chuyển được số nguyên sang chuỗi", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Thiếu dấu phẩy sau `'Tuổi: '`", "distractor_error_type": "syntax"},
-                        {"key": "D", "text": "Phải đổi `age = 20.0` mới ép kiểu sang chuỗi được", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Hàm `str()` chỉ tạo chuỗi rỗng, không chuyển đổi trực tiếp biến số nguyên `age` sang kiểu chuỗi được", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Thiếu dấu phẩy ngăn cách giữa `'Tuổi: '` và `str(age)`, khiến toán tử `+` gọi chuỗi như một hàm", "distractor_error_type": "syntax"},
+                        {"key": "D", "text": "Vì `str` là từ khóa dành riêng giống `if`/`for`, dòng 1 đã tạo lỗi cú pháp ngay khi khai báo", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Gán `str = 'SmartLearn'` đã ghi đè tên hàm `str()` trong phạm vi hiện tại. Cần đổi tên biến thành `brand_name` hoặc tương tự.",
@@ -370,7 +439,7 @@ XP cuối cùng: 300
             ],
             "coding_exercises": [
                 {
-                    "title": "Bài tập 1.1: Chuẩn hóa điểm Min-Max & Quy đổi thời gian",
+                    "title": "Bài tập 1.1: Chuẩn hóa điểm Min-Max",
                     "problem_md": """### Đề bài
 Trong tiền xử lý dữ liệu AI, chuẩn hóa Min-Max đưa giá trị `x` về đoạn `[0, 1]` theo công thức:
 `x_norm = (x - x_min) / (x_max - x_min)`.
@@ -381,6 +450,10 @@ Hãy viết chương trình đọc từ bàn phím 3 dòng:
 - Dòng 3: số thực `x_max` (đảm bảo `x_max > x_min`)
 
 **Output:** In ra 1 dòng duy nhất là giá trị `x_norm` làm tròn đúng **4 chữ số thập phân** (ví dụ `0.5000`).
+
+### Ràng buộc dữ liệu
+- `x`, `x_min`, `x_max` là số thực hợp lệ (`float`).
+- Đảm bảo `x_max > x_min` (tránh chia cho 0).
 
 ### Ví dụ
 - Input:
@@ -422,9 +495,13 @@ print(f"{x_norm:.4f}")
                     ],
                 },
                 {
-                    "title": "Bài tập 1.2: Tính phân trang API & Quy đổi giây sang HH:MM:SS",
+                    "title": "Bài tập 1.2: Quy đổi giây sang HH:MM:SS",
                     "problem_md": """### Đề bài
 Viết hàm `format_duration(total_seconds: int) -> str` quy đổi tổng số giây không âm thành chuỗi định dạng `HH:MM:SS` (mỗi thành phần luôn đủ 2 chữ số, ví dụ `01:05:09`).
+
+### Input / Output & Ràng buộc
+- **Input:** `total_seconds` (`int`), thỏa mãn `total_seconds >= 0`.
+- **Output:** Chuỗi định dạng `HH:MM:SS` (giờ có thể vượt quá `23` nếu `total_seconds >= 86400`, luôn đệm số `0` ở đầu nếu nhỏ hơn 10).
 
 ### Gợi ý thuật toán
 1. `hours = total_seconds // 3600`
@@ -460,42 +537,63 @@ Viết hàm `format_duration(total_seconds: int) -> str` quy đổi tổng số 
                     ],
                 },
                 {
-                    "title": "Bài tập 1.1C: Tính Phân trang API & Số phần tử trên trang (Pagination)",
+                    "title": "Bài tập 1.1C: Tính Phân trang API (page, per_page, total_pages, offset, has_next, has_previous)",
                     "problem_md": """### Đề bài
-Trong Backend API và phân chia mini-batch dữ liệu AI, bạn thường cần tính thông số phân trang cho một tập dữ liệu gồm `total_items` phần tử (`total_items >= 0`) với kích thước mỗi trang `page_size` (`page_size > 0`) tại trang thứ `page` (`page >= 1`).
+Trong Backend API và phân chia mini-batch dữ liệu AI, bạn thường cần tính đầy đủ các thông số phân trang cho một danh sách gồm `total_items` phần tử, mỗi trang hiển thị `per_page` phần tử, đang yêu cầu xem trang thứ `page`.
 
-Viết hàm `compute_pagination(total_items: int, page_size: int, page: int) -> str` trả về chuỗi:
-`pages=<total_pages>|offset=<offset>|count=<page_count>`
+Viết hàm `compute_pagination(total_items: int, per_page: int, page: int) -> str` thực hiện:
+1. **Kiểm tra dữ liệu đầu vào:** Nếu `total_items < 0` hoặc `per_page <= 0` hoặc `page < 1` → trả về `"INVALID"`.
+2. **Tính toán các thông số phân trang:**
+   - `total_pages`: tổng số trang tối thiểu để chứa hết `total_items` (nếu `total_items == 0` thì `total_pages = 0`, ngược lại `(total_items + per_page - 1) // per_page`).
+   - `offset`: chỉ số bắt đầu (0-based) của trang hiện tại: `(page - 1) * per_page`.
+   - `page_count`: số phần tử thực tế hiển thị trên trang `page` (`min(per_page, max(0, total_items - offset))`).
+   - `has_next`: `True` nếu còn trang kế tiếp (`page < total_pages`), ngược lại `False`.
+   - `has_previous`: `True` nếu có trang trước hợp lệ (`total_pages > 0 and 1 < page <= total_pages`), ngược lại `False`.
+3. **Output:** Trả về chuỗi đúng định dạng:
+   `page=<page>|per_page=<per_page>|total_pages=<total_pages>|offset=<offset>|count=<page_count>|has_next=<has_next>|has_previous=<has_previous>`
 
-Trong đó:
-- `total_pages`: tổng số trang tối thiểu để chứa hết `total_items` (nếu `total_items == 0` thì `total_pages = 0`).
-- `offset`: chỉ số bắt đầu (0-based) của trang hiện tại: `(page - 1) * page_size`.
-- `page_count`: số phần tử thực tế hiển thị trên trang `page` (bằng `0` nếu `offset >= total_items`).
+### Ràng buộc dữ liệu
+- `total_items`, `per_page`, `page` đều là số nguyên (`int`).
+- Trường hợp hợp lệ: `total_items >= 0`, `per_page > 0`, `page >= 1`.
 
 ### Ví dụ
-- `compute_pagination(105, 32, 4)` → `"pages=4|offset=96|count=9"`
-- `compute_pagination(0, 10, 1)` → `"pages=0|offset=0|count=0"`""",
-                    "starter_code": """def compute_pagination(total_items: int, page_size: int, page: int) -> str:
-    # Tính total_pages, offset và page_count rồi trả về chuỗi đúng định dạng
+- `compute_pagination(105, 32, 2)` → `"page=2|per_page=32|total_pages=4|offset=32|count=32|has_next=True|has_previous=True"`
+- `compute_pagination(105, 32, 4)` → `"page=4|per_page=32|total_pages=4|offset=96|count=9|has_next=False|has_previous=True"`
+- `compute_pagination(0, 10, 1)` → `"page=1|per_page=10|total_pages=0|offset=0|count=0|has_next=False|has_previous=False"`
+- `compute_pagination(20, 0, 1)` → `"INVALID"`""",
+                    "starter_code": """def compute_pagination(total_items: int, per_page: int, page: int) -> str:
+    # 1. Kiểm tra dữ liệu không hợp lệ -> "INVALID"
+    # 2. Tính total_pages, offset, page_count, has_next, has_previous
+    # 3. Trả về chuỗi đúng định dạng yêu cầu
     pass
 """,
-                    "solution_code": """def compute_pagination(total_items: int, page_size: int, page: int) -> str:
-    total_pages = 0 if total_items == 0 else (total_items + page_size - 1) // page_size
-    offset = (page - 1) * page_size
+                    "solution_code": """def compute_pagination(total_items: int, per_page: int, page: int) -> str:
+    if total_items < 0 or per_page <= 0 or page < 1:
+        return "INVALID"
+    total_pages = 0 if total_items == 0 else (total_items + per_page - 1) // per_page
+    offset = (page - 1) * per_page
     remaining = max(0, total_items - offset)
-    page_count = min(page_size, remaining)
-    return f"pages={total_pages}|offset={offset}|count={page_count}"
+    page_count = min(per_page, remaining)
+    has_next = page < total_pages
+    has_previous = total_pages > 0 and 1 < page <= total_pages
+    return (
+        f"page={page}|per_page={per_page}|total_pages={total_pages}"
+        f"|offset={offset}|count={page_count}"
+        f"|has_next={has_next}|has_previous={has_previous}"
+    )
 """,
                     "difficulty_weight": 2,
-                    "hint_level_1": "Dùng `(total_items + page_size - 1) // page_size` khi `total_items > 0` để tính tổng số trang bằng số nguyên.",
-                    "hint_level_2": "Tính phần tử còn lại từ `offset`: `remaining = max(0, total_items - offset)`, sau đó `page_count = min(page_size, remaining)`.",
+                    "hint_level_1": "Kiểm tra `total_items < 0 or per_page <= 0 or page < 1` trước tiên để trả về `'INVALID'`. Sau đó dùng công thức chia nguyên làm tròn lên `(total_items + per_page - 1) // per_page` khi `total_items > 0`.",
+                    "hint_level_2": "Tính `has_next = page < total_pages` và `has_previous = total_pages > 0 and 1 < page <= total_pages`, rồi ghép bằng f-string đúng thứ tự khóa.",
                     "primary_error_type": "logic",
                     "time_limit_sec": 3,
                     "test_cases": [
-                        {"input_data": "print(compute_pagination(105, 32, 4))", "expected_output": "pages=4|offset=96|count=9", "is_hidden": False, "order_index": 1, "description": "Mẫu 1: trang cuối lẻ phần tử"},
-                        {"input_data": "print(compute_pagination(60, 20, 2))", "expected_output": "pages=3|offset=20|count=20", "is_hidden": False, "order_index": 2, "description": "Mẫu 2: chia hết số trang"},
-                        {"input_data": "print(compute_pagination(0, 10, 1))", "expected_output": "pages=0|offset=0|count=0", "is_hidden": True, "order_index": 3, "description": "Ẩn 1: danh sách rỗng"},
-                        {"input_data": "print(compute_pagination(25, 10, 5))", "expected_output": "pages=3|offset=40|count=0", "is_hidden": True, "order_index": 4, "description": "Ẩn 2: trang vượt quá tổng số trang"},
+                        {"input_data": "print(compute_pagination(105, 32, 2))", "expected_output": "page=2|per_page=32|total_pages=4|offset=32|count=32|has_next=True|has_previous=True", "is_hidden": False, "order_index": 1, "description": "Mẫu 1: trang giữa (có cả trước và sau)"},
+                        {"input_data": "print(compute_pagination(105, 32, 4))", "expected_output": "page=4|per_page=32|total_pages=4|offset=96|count=9|has_next=False|has_previous=True", "is_hidden": False, "order_index": 2, "description": "Mẫu 2: trang cuối lẻ phần tử"},
+                        {"input_data": "print(compute_pagination(60, 20, 1))", "expected_output": "page=1|per_page=20|total_pages=3|offset=0|count=20|has_next=True|has_previous=False", "is_hidden": True, "order_index": 3, "description": "Ẩn 1: trang đầu tiên chia hết"},
+                        {"input_data": "print(compute_pagination(0, 10, 1))", "expected_output": "page=1|per_page=10|total_pages=0|offset=0|count=0|has_next=False|has_previous=False", "is_hidden": True, "order_index": 4, "description": "Ẩn 2: tập dữ liệu rỗng"},
+                        {"input_data": "print(compute_pagination(25, 10, 5))", "expected_output": "page=5|per_page=10|total_pages=3|offset=40|count=0|has_next=False|has_previous=False", "is_hidden": True, "order_index": 5, "description": "Ẩn 3: trang vượt quá total_pages"},
+                        {"input_data": "print(compute_pagination(-5, 10, 1), compute_pagination(10, 0, 1), compute_pagination(10, 5, 0))", "expected_output": "INVALID INVALID INVALID", "is_hidden": True, "order_index": 6, "description": "Ẩn 4: dữ liệu đầu vào không hợp lệ"},
                     ],
                 },
                 {
@@ -575,7 +673,7 @@ tuition = 2_450_000
 print(f"Học viên: {student} | Điểm: {score:.2f} | Học phí: {tuition:,} VNĐ")
 
 # Tùy chỉnh sep và end
-print("Python", "Data", "AI", sep=" -> ", end=" [OK]\n")
+print("Python", "Data", "AI", sep=" -> ", end=" [OK]\\n")
 
 # Căn lề báo cáo kiểu bảng (trái <, phải >, giữa ^)
 print(f"{'Môn học':<12} | {'Điểm':>6}")
@@ -741,9 +839,9 @@ Trước khi gõ code cho bài tính tiền điện lũy tiến (`1–50`: 1800�
                     "code_snippet": "match cmd:\n    case 'start': ...\n    case _: print('Unknown')",
                     "options_json": [
                         {"key": "A", "text": "Khớp với mọi giá trị còn lại (wildcard mặc định, tương tự `else`)", "distractor_error_type": None},
-                        {"key": "B", "text": "Chỉ khớp khi `cmd` là chuỗi dấu gạch dưới `'_'`", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Chỉ khớp khi `cmd` bằng `None`", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Báo lỗi cú pháp vì `_` không phải giá trị hợp lệ", "distractor_error_type": "syntax"},
+                        {"key": "B", "text": "Chỉ khớp khi `cmd` mang đúng giá trị là chuỗi dấu gạch dưới `'_'`", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Chỉ khớp khi `cmd` bằng `None` hoặc biến chưa có giá trị", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Báo lỗi cú pháp vì `_` không phải hằng hay literal hợp lệ", "distractor_error_type": "syntax"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Trong `match-case`, `case _:` là nhánh mặc định khớp với mọi trường hợp không rơi vào các `case` phía trên.",
@@ -757,9 +855,9 @@ Trước khi gõ code cho bài tính tiền điện lũy tiến (`1–50`: 1800�
                     "code_snippet": "a = input()\nb = input()\nprint(a + b)",
                     "options_json": [
                         {"key": "A", "text": "Chưa ép kiểu `int()` hoặc `float()` sau `input()`, nên `+` thực hiện nối chuỗi", "distractor_error_type": None},
-                        {"key": "B", "text": "Không được dùng toán tử `+` bên trong hàm `print()`", "distractor_error_type": "syntax"},
-                        {"key": "C", "text": "Thiếu tham số `sep` trong `print()`", "distractor_error_type": "application"},
-                        {"key": "D", "text": "Phải dùng `a & b` để cộng hai số", "distractor_error_type": "syntax"},
+                        {"key": "B", "text": "Không được dùng `+` trong `print()`; phải gán `c = a + b` ở dòng riêng trước", "distractor_error_type": "syntax"},
+                        {"key": "C", "text": "Thiếu tham số `sep=' '` trong `print()`, nên Python ghép sát hai kết quả", "distractor_error_type": "application"},
+                        {"key": "D", "text": "Phải đổi `a + b` thành `a & b` để cộng giá trị thay vì ghép hai biến", "distractor_error_type": "syntax"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "`input()` trả về chuỗi `'10'` và `'20'`. Toán tử `+` trên hai chuỗi sẽ nối chúng thành `'1020'`. Cần viết `int(input())`.",
@@ -773,9 +871,9 @@ Trước khi gõ code cho bài tính tiền điện lũy tiến (`1–50`: 1800�
                     "code_snippet": "def tax_rate(income):\n    if income < 18:\n        return 5\n    elif income < 11:\n        return 0\n    return 10",
                     "options_json": [
                         {"key": "A", "text": "Nhánh `income < 18` rộng hơn bị đặt trước `income < 11`, làm nhánh `< 11` không bao giờ chạy", "distractor_error_type": None},
-                        {"key": "B", "text": "Thiếu từ khóa `else:` trước `return 10`", "distractor_error_type": "syntax"},
-                        {"key": "C", "text": "Phải đổi `elif` thành `if` mới đúng", "distractor_error_type": "logic"},
-                        {"key": "D", "text": "Biến `income` phải là kiểu `float`", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Thiếu từ khóa `else:` trước `return 10`, khiến Python không nhận diện được ranh giới của khối `if-elif`", "distractor_error_type": "syntax"},
+                        {"key": "C", "text": "Phải đổi `elif` thành `if` riêng biệt; dùng `elif` làm nhánh sau chỉ kiểm tra khi hàm chưa gọi `return`", "distractor_error_type": "logic"},
+                        {"key": "D", "text": "Biến `income` chưa ép sang `float` nên ngưỡng `< 11` bị bỏ qua khi so sánh", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Với `income = 8`, điều kiện `8 < 18` đúng ngay nhánh đầu tiên và trả về `5`. Cần đưa `if income < 11:` lên trước.",
@@ -799,10 +897,10 @@ Trước khi gõ code cho bài tính tiền điện lũy tiến (`1–50`: 1800�
                     "prompt_md": "Trong Python, giá trị nào sau đây được đánh giá là **Truthy** (đúng) khi đặt trong điều kiện `if`?",
                     "code_snippet": "for item in [0, '', '0', None]:\n    if item:\n        print(repr(item))",
                     "options_json": [
-                        {"key": "A", "text": "`0`", "distractor_error_type": "concept"},
-                        {"key": "B", "text": "`''` (chuỗi rỗng)", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "`0` (số nguyên không)", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "`''` (chuỗi rỗng độ dài 0)", "distractor_error_type": "concept"},
                         {"key": "C", "text": "`'0'` (chuỗi gồm ký tự 0)", "distractor_error_type": None},
-                        {"key": "D", "text": "`None`", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "`None` (giá trị đặc biệt rỗng)", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "C",
                     "explanation_md": "Chỉ các giá trị rỗng/bằng 0 (`0`, `0.0`, `''`, `None`, `[]`, `{}`) là Falsy; chuỗi `'0'` có độ dài 1 nên là Truthy.",
@@ -848,9 +946,9 @@ Trước khi gõ code cho bài tính tiền điện lũy tiến (`1–50`: 1800�
                     "code_snippet": "cmd = input('Lệnh: ')\nif cmd == 'exit':\n    print('Thoát')",
                     "options_json": [
                         {"key": "A", "text": "Chuẩn hóa đầu vào: `cmd = input('Lệnh: ').strip().lower()` trước khi so sánh", "distractor_error_type": None},
-                        {"key": "B", "text": "Đổi toán tử `==` thành `is`", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Ép kiểu `int(cmd)` trước khi so sánh", "distractor_error_type": "syntax"},
-                        {"key": "D", "text": "Đặt dấu ngoặc kép thay cho dấu nháy đơn quanh `exit`", "distractor_error_type": "syntax"},
+                        {"key": "B", "text": "Đổi toán tử `==` thành `is`, vì `==` chỉ so sánh độ dài hai chuỗi chứ không so sánh nội dung", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Ép kiểu `int(cmd)` trước khi so sánh để bỏ khoảng trắng thừa hai đầu", "distractor_error_type": "syntax"},
+                        {"key": "D", "text": "Đổi `'exit'` thành nháy kép `\"exit\"`, vì nháy đơn phân biệt hoa thường", "distractor_error_type": "syntax"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Gọi `.strip().lower()` loại bỏ khoảng trắng thừa hai đầu và đưa về chữ thường giúp so sánh lệnh đầu vào ổn định.",
@@ -943,7 +1041,7 @@ Sau khi pass hết test case, hãy thử mở rộng trên máy cá nhân thành
                     ],
                 },
                 {
-                    "title": "Bài tập 1.4: Kiểm tra năm nhuận & Xếp loại học lực",
+                    "title": "Bài tập 1.4: Kiểm tra năm nhuận (Leap Year)",
                     "problem_md": """### Đề bài
 Viết hàm `is_leap_year(year: int) -> bool` trả về `True` nếu `year` là năm nhuận theo lịch Gregory, ngược lại `False`.
 
@@ -951,6 +1049,9 @@ Viết hàm `is_leap_year(year: int) -> bool` trả về `True` nếu `year` là
 - Chia hết cho `400` → Năm nhuận (`True`)
 - Hoặc chia hết cho `4` **và không** chia hết cho `100` → Năm nhuận (`True`)
 - Các trường hợp còn lại → `False`
+
+### Ràng buộc dữ liệu
+- `year` là số nguyên dương (`year >= 1`).
 
 ### Ví dụ
 - `is_leap_year(2024)` → `True`
@@ -973,6 +1074,55 @@ Viết hàm `is_leap_year(year: int) -> bool` trả về `True` nếu `year` là
                         {"input_data": "print(is_leap_year(1900))", "expected_output": "False", "is_hidden": False, "order_index": 2, "description": "Mẫu 2: năm thế kỷ không chia hết 400"},
                         {"input_data": "print(is_leap_year(2000))", "expected_output": "True", "is_hidden": True, "order_index": 3, "description": "Ẩn 1: chia hết cho 400"},
                         {"input_data": "print(is_leap_year(2026))", "expected_output": "False", "is_hidden": True, "order_index": 4, "description": "Ẩn 2: năm thường"},
+                    ],
+                },
+                {
+                    "title": "Bài tập 1.4b: Xếp loại học lực theo thang điểm 10",
+                    "problem_md": """### Đề bài
+Trong hệ thống quản lý đào tạo SmartLearn, bạn cần viết hàm `classify_score(score: float) -> str` xếp loại học lực của học viên dựa trên điểm tổng kết theo thang điểm 10.
+
+**Quy tắc xếp loại:**
+- Nếu `score < 0` hoặc `score > 10` → `"INVALID"`
+- Nếu `score >= 8.5` → `"Giỏi"`
+- Nếu `score >= 7.0` → `"Khá"`
+- Nếu `score >= 5.0` → `"Trung bình"`
+- Còn lại (`0 <= score < 5.0`) → `"Yếu"`
+
+### Input / Output & Ràng buộc
+- **Input:** `score` (`float`) là điểm số bất kỳ (có thể nằm ngoài `[0, 10]`).
+- **Output:** Chuỗi xếp loại đúng chính tả và hoa/thường như trên.
+
+### Ví dụ
+- `classify_score(9.0)` → `"Giỏi"`
+- `classify_score(7.0)` → `"Khá"`
+- `classify_score(10.5)` → `"INVALID"`""",
+                    "starter_code": """def classify_score(score: float) -> str:
+    # Kiểm tra hợp lệ [0, 10] và phân loại theo thứ tự từ cao xuống thấp
+    pass
+""",
+                    "solution_code": """def classify_score(score: float) -> str:
+    if score < 0 or score > 10:
+        return "INVALID"
+    if score >= 8.5:
+        return "Giỏi"
+    elif score >= 7.0:
+        return "Khá"
+    elif score >= 5.0:
+        return "Trung bình"
+    else:
+        return "Yếu"
+""",
+                    "difficulty_weight": 1,
+                    "hint_level_1": "Luôn kiểm tra dữ liệu không hợp lệ `score < 0 or score > 10` trước khi xét các ngưỡng điểm.",
+                    "hint_level_2": "Sắp xếp các nhánh `if / elif` giảm dần: `>= 8.5`, `>= 7.0`, `>= 5.0`, còn lại là `else`.",
+                    "primary_error_type": "logic",
+                    "time_limit_sec": 3,
+                    "test_cases": [
+                        {"input_data": "print(classify_score(9.0), classify_score(7.5))", "expected_output": "Giỏi Khá", "is_hidden": False, "order_index": 1, "description": "Mẫu 1: mức Giỏi và Khá"},
+                        {"input_data": "print(classify_score(5.5), classify_score(3.2))", "expected_output": "Trung bình Yếu", "is_hidden": False, "order_index": 2, "description": "Mẫu 2: mức Trung bình và Yếu"},
+                        {"input_data": "print(classify_score(8.5), classify_score(7.0), classify_score(5.0))", "expected_output": "Giỏi Khá Trung bình", "is_hidden": True, "order_index": 3, "description": "Ẩn 1: đúng các mốc biên dưới"},
+                        {"input_data": "print(classify_score(0.0), classify_score(10.0))", "expected_output": "Yếu Giỏi", "is_hidden": True, "order_index": 4, "description": "Ẩn 2: hai biên cực trị 0 và 10"},
+                        {"input_data": "print(classify_score(-0.1), classify_score(10.1))", "expected_output": "INVALID INVALID", "is_hidden": True, "order_index": 5, "description": "Ẩn 3: điểm ngoài khoảng hợp lệ"},
                     ],
                 },
                 {
@@ -1236,9 +1386,9 @@ Không có số nào chia hết cho 7.
                     "code_snippet": "for x in data:\n    if x < 0:\n        break\nelse:\n    print('All non-negative')",
                     "options_json": [
                         {"key": "A", "text": "Chỉ khi vòng lặp chạy hết bình thường mà KHÔNG gặp lệnh `break`", "distractor_error_type": None},
-                        {"key": "B", "text": "Chỉ khi vòng lặp thoát sớm bằng lệnh `break`", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Luôn chạy sau vòng lặp bất kể có `break` hay không", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Báo lỗi cú pháp `SyntaxError`", "distractor_error_type": "syntax"},
+                        {"key": "B", "text": "Chỉ khi vòng lặp thoát sớm bằng lệnh `break` (giống nhánh dự phòng)", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Luôn chạy một lần sau khi kết thúc vòng lặp, bất kể có `break` hay không", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Báo lỗi `SyntaxError` vì `else:` trong Python chỉ đi kèm `if`/`elif`", "distractor_error_type": "syntax"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Nhánh `else:` của `for`/`while` chỉ chạy khi vòng lặp không bị ngắt bởi `break`.",
@@ -1252,9 +1402,9 @@ Không có số nào chia hết cho 7.
                     "code_snippet": "i = 1\nwhile i <= 5:\n    if i == 3:\n        continue\n    print(i)\n    i += 1",
                     "options_json": [
                         {"key": "A", "text": "Khi `i == 3`, lệnh `continue` nhảy qua dòng `i += 1`, khiến `i` mãi bằng `3`", "distractor_error_type": None},
-                        {"key": "B", "text": "Điều kiện `i <= 5` phải đổi thành `i < 5`", "distractor_error_type": "logic"},
-                        {"key": "C", "text": "Không được dùng `continue` bên trong vòng `while`", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Phải dùng `break` thay cho `continue`", "distractor_error_type": "logic"},
+                        {"key": "B", "text": "Điều kiện `i <= 5` phải đổi thành `i < 5`, vì dấu `=` làm biến `i` tăng vượt ngưỡng và lặp mãi", "distractor_error_type": "logic"},
+                        {"key": "C", "text": "Python cấm dùng `continue` bên trong vòng `while`; lệnh này chỉ hợp lệ khi duyệt bằng `for`", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Phải thay `continue` bằng `break`, vì `break` chỉ bỏ qua lượt lặp hiện tại còn `continue` lặp lại", "distractor_error_type": "logic"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Khi `i == 3`, `continue` quay ngay lên đầu vòng `while` trước khi `i += 1` được thực thi -> lặp vô hạn! Cần tăng `i` trước `continue` hoặc dùng vòng `for`.",
@@ -1268,9 +1418,9 @@ Không có số nào chia hết cho 7.
                     "code_snippet": "def sum_to_n(n: int) -> int:\n    total = 0\n    for i in range(1, n):\n        total += i\n    return total",
                     "options_json": [
                         {"key": "A", "text": "`range(1, n)` chỉ chạy đến `n - 1`, phải sửa thành `range(1, n + 1)`", "distractor_error_type": None},
-                        {"key": "B", "text": "Phải khởi tạo `total = 1` thay vì `total = 0`", "distractor_error_type": "logic"},
-                        {"key": "C", "text": "Thiếu `return` bên trong vòng lặp `for`", "distractor_error_type": "logic"},
-                        {"key": "D", "text": "Phải dùng `while` thay cho `for`", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Phải khởi tạo `total = 1` thay vì `total = 0` để cộng bù phần tử đầu tiên bị bỏ sót", "distractor_error_type": "logic"},
+                        {"key": "C", "text": "Thiếu `return total` bên trong vòng `for` để cập nhật giá trị tổng sau mỗi lượt lặp", "distractor_error_type": "logic"},
+                        {"key": "D", "text": "Cấu trúc `for` chỉ lặp số cố định, phải dùng `while` mới tới `n`", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "`range(start, stop)` có cận trên mở nên không bao gồm `stop`. Muốn lấy cả `n` phải viết `range(1, n + 1)`.",
@@ -1310,10 +1460,10 @@ Không có số nào chia hết cho 7.
                     "prompt_md": "Khi có hai vòng lặp `for` lồng nhau, lệnh `break` đặt ở vòng lặp bên trong có tác dụng gì?",
                     "code_snippet": "for i in range(3):\n    for j in range(3):\n        if j == 1:\n            break",
                     "options_json": [
-                        {"key": "A", "text": "Thoát đồng thời cả vòng lặp ngoài và vòng lặp trong", "distractor_error_type": "concept"},
-                        {"key": "B", "text": "Chỉ thoát vòng lặp bên trong gần nhất (theo `j`), vòng ngoài vẫn tiếp tục sang lượt `i` kế tiếp", "distractor_error_type": None},
-                        {"key": "C", "text": "Chỉ bỏ qua lượt hiện tại của vòng trong giống `continue`", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Kết thúc toàn bộ chương trình Python", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "Thoát đồng thời cả vòng lặp ngoài (`i`) lẫn vòng lặp trong (`j`) ngay lập tức", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Chỉ thoát vòng lặp bên trong (theo `j`), vòng ngoài vẫn tiếp tục lượt `i` kế tiếp", "distractor_error_type": None},
+                        {"key": "C", "text": "Chỉ bỏ qua lượt hiện tại của `j` rồi tiếp tục vòng trong như lệnh `continue`", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Kết thúc toàn bộ hàm hoặc chương trình Python hiện tại giống lệnh `return`", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "B",
                     "explanation_md": "`break` luôn chỉ thoát khỏi đúng một vòng lặp gần nhất bao quanh nó.",
@@ -1343,9 +1493,9 @@ Không có số nào chia hết cho 7.
                     "code_snippet": "fact = 0\nfor i in range(1, 6):\n    fact *= i\nprint(fact)",
                     "options_json": [
                         {"key": "A", "text": "Khởi tạo `fact = 0` khiến mọi phép nhân đều bằng `0`; phải đổi thành `fact = 1`", "distractor_error_type": None},
-                        {"key": "B", "text": "`range(1, 6)` thiếu số `6`", "distractor_error_type": "logic"},
-                        {"key": "C", "text": "Không được dùng toán tử `*=` trong vòng `for`", "distractor_error_type": "syntax"},
-                        {"key": "D", "text": "Phải khởi tạo `i = 1` trước vòng `for`", "distractor_error_type": "syntax"},
+                        {"key": "B", "text": "Hàm `range(1, 6)` dừng ở `4` nên thiếu thừa số `5` và `6`, làm kết quả bị mất giá trị", "distractor_error_type": "logic"},
+                        {"key": "C", "text": "Toán tử `*=` không hợp lệ trong thân vòng `for`; phải viết tách thành `fact = fact * i`", "distractor_error_type": "syntax"},
+                        {"key": "D", "text": "Thiếu khai báo `i = 1` trước vòng `for` nên Python gán mặc định `i = 0`", "distractor_error_type": "syntax"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Phần tử đơn vị của phép nhân là `1` (còn của phép cộng là `0`). Khởi tạo `fact = 0` làm tích luôn giữ nguyên `0`.",
@@ -1703,9 +1853,9 @@ python-3.10-ai-engineer
                     "code_snippet": "s = 'python'\n# s[0] = 'P'  -> ???",
                     "options_json": [
                         {"key": "A", "text": "Bất biến (Immutable) — không thể sửa trực tiếp từng ký tự tại chỗ", "distractor_error_type": None},
-                        {"key": "B", "text": "Khả biến (Mutable) — có thể gán `s[0] = 'P'` trực tiếp", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Khả biến (Mutable) — có thể gán `s[0] = 'P'` sửa ký tự trực tiếp", "distractor_error_type": "concept"},
                         {"key": "C", "text": "Không có thứ tự nên không truy cập được theo chỉ số `s[0]`", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Chỉ chứa được ký tự ASCII, không lưu được tiếng Việt", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Chỉ lưu được ký tự ASCII, không biểu diễn trực tiếp tiếng Việt", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Chuỗi `str` trong Python là kiểu bất biến (immutable). Gán `s[0] = 'P'` sẽ báo `TypeError`.",
@@ -1735,9 +1885,9 @@ python-3.10-ai-engineer
                     "code_snippet": None,
                     "options_json": [
                         {"key": "A", "text": "Thu thập vào `list` rồi ghép 1 lần bằng `''.join(parts)` (`O(n)`)", "distractor_error_type": None},
-                        {"key": "B", "text": "Dùng `result += item` trong vòng lặp vì ít dòng code hơn", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Dùng `result = result + item` để tiết kiệm bộ nhớ", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Gọi `str.replace()` liên tục", "distractor_error_type": "application"},
+                        {"key": "B", "text": "Dùng `result += item` trong vòng lặp vì Python luôn sửa chuỗi tại chỗ (`O(n)`)", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Dùng `result = result + item` để tránh cấp phát vùng nhớ phụ", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Khởi tạo chuỗi mẫu rồi gọi `str.replace()` liên tục", "distractor_error_type": "application"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Do `str` bất biến, `+=` liên tục tạo chuỗi trung gian tốn `O(n²)`; `''.join(list)` tính tổng kích thước 1 lần rồi cấp phát bộ nhớ `O(n)`.",
@@ -1751,9 +1901,9 @@ python-3.10-ai-engineer
                     "code_snippet": "name = 'smartlearn'\nname.upper()\nprint(name)",
                     "options_json": [
                         {"key": "A", "text": "`.upper()` trả về chuỗi mới chứ không sửa tại chỗ — cần viết `name = name.upper()`", "distractor_error_type": None},
-                        {"key": "B", "text": "Tên phương thức đúng phải là `name.toUpper()`", "distractor_error_type": "syntax"},
-                        {"key": "C", "text": "Phải truyền `name` vào làm tham số: `name.upper(name)`", "distractor_error_type": "syntax"},
-                        {"key": "D", "text": "Hàm `print()` tự động chuyển chuỗi về chữ thường", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Tên phương thức bị viết sai chuẩn; trong Python phải gọi là `name.toUpper()`", "distractor_error_type": "syntax"},
+                        {"key": "C", "text": "Phương thức cần đối số đầu vào nên phải viết `name.upper(name)` để sửa biến", "distractor_error_type": "syntax"},
+                        {"key": "D", "text": "Hàm `print()` mặc định hạ chuỗi về chữ thường nếu không truyền `upper=True`", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Vì chuỗi bất biến, gọi `name.upper()` mà không gán lại biến thì kết quả sẽ bị bỏ đi.",
@@ -1767,9 +1917,9 @@ python-3.10-ai-engineer
                     "code_snippet": "def has_ai(text: str) -> bool:\n    return text.lower().index('ai') >= 0",
                     "options_json": [
                         {"key": "A", "text": "Thay `.index('ai') >= 0` bằng `'ai' in text.lower()` hoặc `.find('ai') != -1`", "distractor_error_type": None},
-                        {"key": "B", "text": "Đổi `>= 0` thành `> 0`", "distractor_error_type": "logic"},
-                        {"key": "C", "text": "Bỏ `.lower()` trước `.index()`", "distractor_error_type": "logic"},
-                        {"key": "D", "text": "Thay `.index('ai')` bằng `.count('ai') == -1`", "distractor_error_type": "logic"},
+                        {"key": "B", "text": "Đổi `>= 0` thành `> 0`, vì `.index()` trả về `0` khi không tìm thấy chuỗi con trong `text`", "distractor_error_type": "logic"},
+                        {"key": "C", "text": "Bỏ `.lower()` trước `.index()`, vì `.lower()` làm mất vị trí gốc của từ `'ai'` trong chuỗi", "distractor_error_type": "logic"},
+                        {"key": "D", "text": "Thay `.index('ai')` bằng `.count('ai') == -1` để không bị văng `ValueError`", "distractor_error_type": "logic"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "`.index()` ném ra `ValueError` nếu không tìm thấy chuỗi con, còn `.find()` trả về `-1` và toán tử `in` trả về `bool` trực tiếp.",
@@ -1793,10 +1943,10 @@ python-3.10-ai-engineer
                     "prompt_md": "Sự khác biệt chính giữa `'a  b'.split()` và `'a  b'.split(' ')` là gì?",
                     "code_snippet": "print('a  b'.split())\nprint('a  b'.split(' '))",
                     "options_json": [
-                        {"key": "A", "text": "`.split()` gom mọi khoảng trắng liên tiếp (`['a', 'b']`), còn `.split(' ')` tách theo đúng từng dấu cách nên tạo phần tử rỗng (`['a', '', 'b']`)", "distractor_error_type": None},
-                        {"key": "B", "text": "Cả hai luôn trả về danh sách giống hệt nhau", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "`.split(' ')` chỉ tách đúng 1 lần đầu tiên", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "`.split()` báo lỗi nếu gặp hai dấu cách liên tiếp", "distractor_error_type": "syntax"},
+                        {"key": "A", "text": "`.split()` gom khoảng trắng liên tiếp (`['a', 'b']`); `.split(' ')` tách từng dấu cách (`['a', '', 'b']`)", "distractor_error_type": None},
+                        {"key": "B", "text": "Cả hai luôn trả về danh sách giống hệt nhau `['a', 'b']` vì khoảng trắng thừa tự động bị bỏ khi tách chuỗi", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "`.split(' ')` chỉ tách tại dấu cách đầu tiên (`['a', ' b']`), còn `.split()` tách toàn bộ các khoảng trắng trong chuỗi", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "`.split()` báo lỗi `ValueError` khi gặp hai dấu cách liên tiếp không có ký tự ở giữa", "distractor_error_type": "syntax"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Gọi `.split()` không tham số xử lý mọi ký tự trắng liên tiếp (space, tab, newline) và tự loại bỏ khoảng trắng đầu/cuối.",
@@ -1853,9 +2003,9 @@ python-3.10-ai-engineer
                     "code_snippet": "s = 'python'\ns[0] = 'P'\nprint(s)",
                     "options_json": [
                         {"key": "A", "text": "Tạo chuỗi mới bằng slicing `s = 'P' + s[1:]` (hoặc `s = s.capitalize()`)", "distractor_error_type": None},
-                        {"key": "B", "text": "Đổi `s[0]` thành `s[1]` vì chỉ số chuỗi bắt đầu từ 1", "distractor_error_type": "logic"},
-                        {"key": "C", "text": "Gọi `s.mutate(0, 'P')`", "distractor_error_type": "syntax"},
-                        {"key": "D", "text": "Dùng nháy kép `s[0] = \"P\"` thay cho nháy đơn", "distractor_error_type": "syntax"},
+                        {"key": "B", "text": "Đổi `s[0]` thành `s[1]`, vì chỉ số chuỗi trong Python bắt đầu từ `1` giống vị trí ký tự", "distractor_error_type": "logic"},
+                        {"key": "C", "text": "Gọi `s.mutate(0, 'P')` thay vì dùng dấu `=` khi thay ký tự trong chuỗi", "distractor_error_type": "syntax"},
+                        {"key": "D", "text": "Dùng nháy kép `s[0] = \"P\"` để Python cho phép ghi đè ký tự tại vị trí `0`", "distractor_error_type": "syntax"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Chuỗi là bất biến (immutable), không thể gán trực tiếp `s[0] = ...`. Phải tạo chuỗi mới và gán lại cho `s`.",
@@ -1880,11 +2030,14 @@ python-3.10-ai-engineer
             ],
             "coding_exercises": [
                 {
-                    "title": "Bài tập 1.8: Chuẩn hóa họ tên & Tạo Email doanh nghiệp tự động",
+                    "title": "Bài tập 1.8: Chuẩn hóa họ tên",
                     "problem_md": """### Đề bài
 Viết hàm `normalize_full_name(raw: str) -> str` thực hiện:
 1. Xóa toàn bộ khoảng trắng thừa ở đầu, cuối và giữa các từ (chỉ giữ đúng 1 dấu cách giữa hai từ).
 2. Viết hoa chữ cái đầu mỗi từ, các chữ cái còn lại viết thường (chuẩn `.title()`).
+
+### Ràng buộc dữ liệu
+- `raw` là chuỗi ký tự Unicode bất kỳ (có thể rỗng hoặc chỉ gồm khoảng trắng).
 
 ### Ví dụ
 - `normalize_full_name("   nguyễn   VĂN   an   ")` → `"Nguyễn Văn An"`
@@ -1906,6 +2059,55 @@ Viết hàm `normalize_full_name(raw: str) -> str` thực hiện:
                         {"input_data": "print(normalize_full_name('LE  minh   HOANG'))", "expected_output": "Le Minh Hoang", "is_hidden": False, "order_index": 2, "description": "Mẫu 2: hỗn hợp hoa thường"},
                         {"input_data": "print(normalize_full_name('   python   '))", "expected_output": "Python", "is_hidden": True, "order_index": 3, "description": "Ẩn 1: một từ duy nhất"},
                         {"input_data": "print(normalize_full_name('   '))", "expected_output": "", "is_hidden": True, "order_index": 4, "description": "Ẩn 2: chuỗi toàn khoảng trắng"},
+                    ],
+                },
+                {
+                    "title": "Bài tập 1.8b: Tạo Email doanh nghiệp tự động từ họ tên",
+                    "problem_md": """### Đề bài
+Bộ phận nhân sự cần cấp tự động email nội bộ cho nhân viên mới từ họ tên tiếng Anh / không dấu.
+
+Viết hàm `generate_corp_email(full_name: str, domain: str = "smartlearn.vn") -> str`:
+1. Chuẩn hóa `full_name` bằng `.strip().lower().split()` để lấy danh sách từ `parts`, và chuẩn hóa `clean_domain = domain.strip().lower()`.
+2. Nếu `parts` rỗng hoặc `clean_domain` rỗng (hoặc không chứa dấu `'.'`) → trả về `"INVALID"`.
+3. Quy tắc tạo `username`:
+   - Nếu chỉ có **1 từ** (ví dụ `["minh"]`) → `"minh"`.
+   - Nếu có **từ 2 từ trở lên**: ghép `<tên_cuối>.<chữ_cái_đầu_của_từng_từ_còn_lại>` (ví dụ `["nguyen", "van", "an"]` → `"an.nv"`).
+4. Trả về `f"{username}@{clean_domain}"`.
+
+### Ràng buộc dữ liệu
+- `full_name` chỉ chứa chữ cái Latin không dấu và khoảng trắng (hoặc rỗng).
+
+### Ví dụ
+- `generate_corp_email("  Nguyen  Van   An  ")` → `"an.nv@smartlearn.vn"`
+- `generate_corp_email("Minh", "  AI.EDU.VN ")` → `"minh@ai.edu.vn"`
+- `generate_corp_email("   ")` → `"INVALID"`""",
+                    "starter_code": """def generate_corp_email(full_name: str, domain: str = "smartlearn.vn") -> str:
+    # Tách các từ chữ thường, tạo username theo quy tắc và ghép @domain
+    pass
+""",
+                    "solution_code": """def generate_corp_email(full_name: str, domain: str = "smartlearn.vn") -> str:
+    parts = full_name.strip().lower().split()
+    clean_domain = domain.strip().lower()
+    if not parts or not clean_domain or "." not in clean_domain:
+        return "INVALID"
+    if len(parts) == 1:
+        username = parts[0]
+    else:
+        initials = "".join(word[0] for word in parts[:-1])
+        username = f"{parts[-1]}.{initials}"
+    return f"{username}@{clean_domain}"
+""",
+                    "difficulty_weight": 1,
+                    "hint_level_1": "Dùng `parts = full_name.strip().lower().split()`; tên chính là `parts[-1]`, phần họ và tên đệm là `parts[:-1]`.",
+                    "hint_level_2": "Lấy chữ cái đầu của từng từ trước tên chính bằng `''.join(word[0] for word in parts[:-1])`.",
+                    "primary_error_type": "application",
+                    "time_limit_sec": 3,
+                    "test_cases": [
+                        {"input_data": "print(generate_corp_email('  Nguyen  Van   An  '))", "expected_output": "an.nv@smartlearn.vn", "is_hidden": False, "order_index": 1, "description": "Mẫu 1: họ tên 3 từ mặc định domain"},
+                        {"input_data": "print(generate_corp_email('Tran Binh'))", "expected_output": "binh.t@smartlearn.vn", "is_hidden": False, "order_index": 2, "description": "Mẫu 2: họ tên 2 từ"},
+                        {"input_data": "print(generate_corp_email('  Minh ', '  AI.EDU.VN '))", "expected_output": "minh@ai.edu.vn", "is_hidden": True, "order_index": 3, "description": "Ẩn 1: tên 1 từ và domain tùy chỉnh"},
+                        {"input_data": "print(generate_corp_email('Le Hoang Gia Bao'))", "expected_output": "bao.lhg@smartlearn.vn", "is_hidden": True, "order_index": 4, "description": "Ẩn 2: họ tên 4 từ"},
+                        {"input_data": "print(generate_corp_email('   '), generate_corp_email('An', 'nodot'))", "expected_output": "INVALID INVALID", "is_hidden": True, "order_index": 5, "description": "Ẩn 3: họ tên rỗng hoặc domain thiếu dấu chấm"},
                     ],
                 },
                 {
@@ -2235,10 +2437,10 @@ Tất cả assert edge-case đều PASS!
                     "prompt_md": "Khi gặp một Python Traceback dài nhiều dòng, nguyên tắc đọc chuẩn xác và nhanh nhất là gì?",
                     "code_snippet": None,
                     "options_json": [
-                        {"key": "A", "text": "Đọc từ trên xuống dưới và chỉ quan tâm dòng đầu tiên", "distractor_error_type": "concept"},
-                        {"key": "B", "text": "Đọc từ dưới lên trên: xem loại lỗi & thông điệp ở dòng cuối trước, rồi truy ngược lên dòng code gần nhất trong file của mình", "distractor_error_type": None},
-                        {"key": "C", "text": "Bỏ qua dòng cuối và chỉ tìm dòng có chữ `<module>`", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Xóa toàn bộ file viết lại vì Traceback không chỉ rõ số dòng", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "Đọc từ trên xuống dưới và sửa ngay dòng đầu tiên sau `Traceback`, vì đó luôn là nơi phát sinh lỗi gốc", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Đọc từ dưới lên: xem loại lỗi & thông điệp cuối trước, rồi truy ngược lên dòng code của mình", "distractor_error_type": None},
+                        {"key": "C", "text": "Bỏ qua dòng cuối và chỉ tìm dòng có `<module>`, vì Python báo lỗi chính ở đầu file", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Ưu tiên mở và chỉnh sửa các file thuộc thư viện bên ngoài (`site-packages`) được liệt kê ở gần cuối", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "B",
                     "explanation_md": "Dòng cuối Traceback luôn nêu rõ tên Exception và lý do; ngay phía trên là số dòng và hàm gần nhất nơi lỗi bùng phát.",
@@ -2251,10 +2453,10 @@ Tất cả assert edge-case đều PASS!
                     "prompt_md": "Điểm khác biệt cốt lõi giữa `SyntaxError` và lỗi thực thi (Runtime Exception như `ZeroDivisionError`) khi chạy đoạn mã dưới đây là gì?",
                     "code_snippet": "print('Bắt đầu')\nif True\n    print('Thiếu dấu hai chấm')",
                     "options_json": [
-                        {"key": "A", "text": "`SyntaxError` bị phát hiện ngay lúc phân tích cú pháp trước khi chạy bất kỳ dòng nào, nên `'Bắt đầu'` cũng không được in ra", "distractor_error_type": None},
-                        {"key": "B", "text": "`SyntaxError` chỉ xảy ra khi người dùng nhập sai dữ liệu lúc chạy", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Dòng `'Bắt đầu'` vẫn được in ra trước khi dừng ở dòng `if True`", "distractor_error_type": "code_tracing"},
-                        {"key": "D", "text": "`ZeroDivisionError` xảy ra trước khi chương trình bắt đầu chạy", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "`SyntaxError` bị phát hiện trước khi chạy mã, nên `'Bắt đầu'` không được in ra", "distractor_error_type": None},
+                        {"key": "B", "text": "`SyntaxError` chỉ ném ra khi người dùng nhập sai dữ liệu vào hàm `input()`", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Python chạy tuần tự từng dòng nên `'Bắt đầu'` vẫn in ra trước khi dừng lỗi", "distractor_error_type": "code_tracing"},
+                        {"key": "D", "text": "`ZeroDivisionError` bị chặn ngay lúc phân tích cú pháp trước khi chạy mã", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Python biên dịch toàn bộ file sang bytecode trước khi thực thi; chỉ cần 1 lỗi `SyntaxError` ở bất kỳ đâu thì toàn bộ file không chạy dòng nào.",
@@ -2300,9 +2502,9 @@ Tất cả assert edge-case đều PASS!
                     "code_snippet": "assert user_is_admin, 'Không có quyền truy cập!'",
                     "options_json": [
                         {"key": "A", "text": "Khi chạy Python với cờ tối ưu hóa `python -O`, toàn bộ lệnh `assert` sẽ bị bỏ qua hoàn toàn", "distractor_error_type": None},
-                        {"key": "B", "text": "Lệnh `assert` chỉ hoạt động với kiểu số nguyên `int`", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "`assert` tự động sửa giá trị biến sai thay vì dừng chương trình", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Python 3.10 đã loại bỏ từ khóa `assert`", "distractor_error_type": "syntax"},
+                        {"key": "B", "text": "Lệnh `assert` chỉ kiểm tra được biểu thức số nguyên `int`, không hỗ trợ biến `bool` hay chuỗi", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Khi điều kiện sai, `assert` chỉ in cảnh báo rồi tự bỏ qua thay vì ném ngoại lệ", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Từ khóa `assert` đã bị loại bỏ khỏi cú pháp Python từ phiên bản 3.10", "distractor_error_type": "syntax"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "`assert` chỉ dành cho debug/testing; với cờ `-O` (`__debug__ == False`), Python loại bỏ toàn bộ lệnh `assert`. Hãy dùng `if ...: raise ...` cho bảo mật và validate input.",
@@ -2315,10 +2517,10 @@ Tất cả assert edge-case đều PASS!
                     "prompt_md": "Trong trình gỡ lỗi tương tác `pdb` (khi dừng tại `breakpoint()`), sự khác nhau giữa lệnh `n` (next) và `s` (step) là gì?",
                     "code_snippet": "breakpoint()\nres = helper_func(x)",
                     "options_json": [
-                        {"key": "A", "text": "`n` chạy qua cả lời gọi hàm ở dòng hiện tại (step over), còn `s` đi sâu vào bên trong thân hàm `helper_func` (step into)", "distractor_error_type": None},
-                        {"key": "B", "text": "`n` thoát ngay khỏi `pdb`, còn `s` lưu file code", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "`s` chạy thẳng tới cuối chương trình, còn `n` quay ngược về dòng trước", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "`n` và `s` có hành vi giống hệt nhau trong mọi tình huống", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "`n` bước qua lời gọi hàm `helper_func` (step over), còn `s` đi sâu vào thân hàm (step into)", "distractor_error_type": None},
+                        {"key": "B", "text": "`n` đi sâu vào thân hàm `helper_func` (step into), còn `s` nhảy qua để sang dòng kế tiếp (step over)", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "`s` chạy tiếp tới hết chương trình (giống `c`), còn `n` bỏ qua hoàn toàn dòng `res = helper_func(x)`", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "`n` và `s` đều bước sang dòng tiếp theo giống nhau, chỉ khác ở việc `s` in thêm giá trị biến cục bộ", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "`n` (next) thực thi xong dòng hiện tại mà không chui vào hàm con; `s` (step) nhảy vào dòng đầu tiên bên trong hàm con để soi chi tiết.",
@@ -2332,9 +2534,9 @@ Tất cả assert edge-case đều PASS!
                     "code_snippet": "total_score = 85\ntotal_scroe += 10\nprint(total_score)",
                     "options_json": [
                         {"key": "A", "text": "Gõ sai chính tả tên biến `total_scroe` (chưa từng được gán) thay vì `total_score`", "distractor_error_type": None},
-                        {"key": "B", "text": "Không thể dùng toán tử `+=` với kiểu `int`", "distractor_error_type": "syntax"},
-                        {"key": "C", "text": "Thiếu hàm `int()` bọc quanh số `10`", "distractor_error_type": "concept"},
-                        {"key": "D", "text": "Tên biến không được chứa dấu gạch dưới `_`", "distractor_error_type": "syntax"},
+                        {"key": "B", "text": "Không thể dùng toán tử `+=` với kiểu `int`; phải viết đầy đủ là `total_score = total_score + 10`", "distractor_error_type": "syntax"},
+                        {"key": "C", "text": "Số `10` chưa được bọc `int(10)` nên Python không nhận diện đây là toán hạng cùng kiểu để cộng dồn", "distractor_error_type": "concept"},
+                        {"key": "D", "text": "Tên biến trong Python không được chứa dấu gạch dưới `_`, phải viết liền kiểu camelCase `totalScore`", "distractor_error_type": "syntax"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Dòng 2 đọc biến `total_scroe` trước khi gán nhưng tên đã khai báo ở dòng 1 là `total_score` → gây `NameError: name 'total_scroe' is not defined`.",
@@ -2359,9 +2561,9 @@ Tất cả assert edge-case đều PASS!
                     "code_snippet": "scores = [7.5, 8.0, 9.5]\nlast = scores[len(scores)]\nprint(last)",
                     "options_json": [
                         {"key": "A", "text": "Sửa `scores[len(scores)]` thành `scores[len(scores) - 1]` hoặc `scores[-1]`", "distractor_error_type": None},
-                        {"key": "B", "text": "Sửa `len(scores)` thành `len(scores) + 1`", "distractor_error_type": "logic"},
-                        {"key": "C", "text": "Thêm phần tử `None` vào cuối `scores`", "distractor_error_type": "logic"},
-                        {"key": "D", "text": "Ép kiểu `str(scores)` trước khi lấy chỉ số", "distractor_error_type": "concept"},
+                        {"key": "B", "text": "Sửa `len(scores)` thành `len(scores) + 1`, vì `len()` không tính phần tử cuối của danh sách", "distractor_error_type": "logic"},
+                        {"key": "C", "text": "Gọi `scores.append(None)` ở cuối danh sách để chỉ số `len(scores)` truy cập được", "distractor_error_type": "logic"},
+                        {"key": "D", "text": "Ép kiểu `str(scores)` trước khi lấy chỉ số để tránh lỗi tràn biên của list", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Danh sách dài `3` chỉ có chỉ số hợp lệ là `0, 1, 2`; truy cập `scores[3]` bị vượt biên (`off-by-one`). Dùng `scores[-1]` là gọn và chuẩn nhất.",
@@ -2385,10 +2587,10 @@ Tất cả assert edge-case đều PASS!
                     "prompt_md": "Đoạn mã dưới đây không văng lỗi (silent bug) nhưng lại in ra `True` cho phép kiểm tra `'10' < '2'`. Nguyên nhân gốc rễ là gì?",
                     "code_snippet": "a = '10'\nb = '2'\nprint(a < b)  # In ra True!",
                     "options_json": [
-                        {"key": "A", "text": "`a` và `b` đang là kiểu `str` nên Python so sánh theo thứ tự từ điển (ký tự `'1'` đứng trước `'2'`); cần ép kiểu `int(a) < int(b)`", "distractor_error_type": None},
-                        {"key": "B", "text": "Toán tử `<` trong Python luôn trả về `True` với số có 2 chữ số", "distractor_error_type": "concept"},
-                        {"key": "C", "text": "Phải dùng `len(a) < len(b)` để so sánh giá trị số", "distractor_error_type": "logic"},
-                        {"key": "D", "text": "Do sai số dấu phẩy động IEEE-754", "distractor_error_type": "concept"},
+                        {"key": "A", "text": "Hai biến là `str` nên Python so sánh từ điển (`'1' < '2'`); cần ép `int(a) < int(b)`", "distractor_error_type": None},
+                        {"key": "B", "text": "Toán tử `<` với chuỗi có 2 chữ số luôn ưu tiên trả về `True` khi so sánh cùng chuỗi 1 chữ số", "distractor_error_type": "concept"},
+                        {"key": "C", "text": "Cần thay bằng `len(a) < len(b)` để so sánh đúng giá trị số của hai chuỗi đầu vào", "distractor_error_type": "logic"},
+                        {"key": "D", "text": "Do sai số dấu phẩy động IEEE-754 khi Python tự chuyển ngầm `'10'` và `'2'` sang `float`", "distractor_error_type": "concept"},
                     ],
                     "correct_answer": "A",
                     "explanation_md": "Đây là silent bug cực phổ biến khi quên ép kiểu dữ liệu từ `input()` hoặc CSV. Dùng `print(f\"{a=!r}, {type(a)}\")` sẽ lộ ngay kiểu `str`.",
